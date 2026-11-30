@@ -3,6 +3,10 @@ name: 시간·숫자 문장 소리 만들기
 # scripts/tq/items.txt → 문제(tq.json) → Supertonic F1로 문장 소리 → tq-drafts 가지에 올림 (검토 후 앱에 넣음)
 on:
   workflow_dispatch:
+    inputs:
+      ids:
+        description: "다시 만들 문장 번호(0부터, 쉼표). 비우면 전부"
+        default: ""
 
 permissions:
   contents: write
@@ -22,8 +26,12 @@ jobs:
           sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
       - name: 문제 만들기
         run: python scripts/tq/build.py scripts/tq/items.txt scripts/tq/tq.json
+      - name: 이전 결과 가져오기
+        if: inputs.ids != ''
+        run: |
+          git fetch -q origin tq-drafts && mkdir -p tq_out && git archive origin/tq-drafts tq | tar -x -C /tmp && cp -r /tmp/tq/. tq_out/
       - name: 소리 만들기
-        run: python scripts/tq/tts.py scripts/tq/tq.json tq_out
+        run: python scripts/tq/tts.py scripts/tq/tq.json tq_out "${{ inputs.ids }}"
       - name: tq-drafts 가지에 올리기
         run: |
           cp scripts/tq/tq.json tq_out/

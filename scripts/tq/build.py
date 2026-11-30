@@ -31,7 +31,14 @@ def say_num(v, kind):
         mm = re.fullmatch(r"(\d+)월 (\d+)일", v); return MON(int(mm[1])) + "월 " + sino(int(mm[2])) + "일"
     if kind == "c": return nat(n) + " " + rest
     if kind == "k": return nat(n) + " " + rest
-SAY = {"t": say_t, "r": say_r, "d": lambda v: v, "p": lambda v: v}
+def say_p(v):
+    """받침 뒤에 옆·앞·안·위가 오면 이어 읽혀서(문 옆 → 무녚, 지갑 안 → 지가반) 잘 안 들림 → 살짝 쉬어 읽기"""
+    lm, rel = v.rsplit(" ", 1); last = ord(lm[-1]) - 0xAC00
+    if 0 <= last < 11172 and last % 28 not in (0, 21) and rel[0] in "옆앞안위아": return f"{lm}, {rel}"
+    return v
+def say_d(v):
+    return v
+SAY = {"t": say_t, "r": say_r, "d": say_d, "p": say_p}
 def say(kind, v): return SAY[kind](v) if kind in SAY else say_num(v, kind)
 
 # ---- 틀린 보기 ----
@@ -98,6 +105,8 @@ for ln in open(sys.argv[1], encoding="utf-8"):
     m = re.search(r"\[(\w):([^\]]+)\]", s); kind, ans = m[1], m[2]
     text = re.sub(r"[\[{]\w:([^\]}]+)[\]}]", r"\1", s)
     spoken = re.sub(r"[\[{](\w):([^\]}]+)[\]}]", lambda x: say(x[1], x[2]), s)
+    # 문장 맨 앞의 날 말은 뒤 말과 붙어 들려서(모레 친구가 → 모레친구가) 살짝 쉬어 읽기
+    spoken = re.sub(r"^(모레|어제|오늘|내일) (?!저녁|아침|오후|오전|밤)", r"\1, ", spoken)
     o = options(kind, ans, text)
     assert len(set(o)) == 3 and ans not in o, (s, o)
     out.append({"id": len(out), "lv": int(lv), "kind": kind, "text": text, "say": spoken, "q": q, "ans": ans, "wrong": o, "ans_say": say(kind, ans)})

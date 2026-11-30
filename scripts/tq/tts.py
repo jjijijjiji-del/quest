@@ -29,8 +29,13 @@ def hear(w):
 def ok(heard, it):
     h = norm(heard); a = norm(it["ans_say"]); d = norm(it["ans"])
     return a in h or d in h
+# 세 번째 인자로 번호(쉼표)를 주면 그 문장만 다시 만들고 나머지는 이전 결과를 그대로 둠
+only = set(int(x) for x in sys.argv[3].split(",")) if len(sys.argv) > 3 and sys.argv[3].strip() else None
+old = {r["id"]: r for r in json.load(open(f"{out}/report.json", encoding="utf-8"))} if only and os.path.exists(f"{out}/report.json") else {}
 report = []
 for it in items:
+    if only is not None and it["id"] not in only and it["id"] in old:
+        report.append(old[it["id"]]); continue
     rec = {"id": it["id"], "say": it["say"]}
     for tag, sp in (("d", 0.75), ("s", 0.70)):
         best = None
@@ -42,6 +47,7 @@ for it in items:
         sf.write(f"/tmp/tq.wav", w, sr)
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", "/tmp/tq.wav", "-ac", "1", "-ar", "24000", "-c:a", "libopus", "-b:a", "32k", f"{out}/{it['id']}_{tag}.ogg"], check=True)
         rec[tag] = {"heard": heard, "ok": good, "steps": steps, "sec": round(len(w) / sr, 2)}
+    rec["redo"] = only is not None
     report.append(rec); print(it["id"], rec["d"]["ok"], rec["d"]["heard"], flush=True)
 json.dump(report, open(f"{out}/report.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print("::notice::정답 부분이 받아 적기에서 안 들린 문장:", [r["id"] for r in report if not r["d"]["ok"]])
