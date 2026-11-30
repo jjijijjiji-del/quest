@@ -21,6 +21,24 @@ def synth(text, sp, steps):
     idx = np.where(a > 0.01 * max(a.max(), 1e-6))[0]
     if len(idx): w = w[max(0, idx[0] - int(sr * .03)): min(len(w), idx[-1] + int(sr * .12))]
     return w
+GAP = {"d": 0.14, "s": 0.17}   # 쉼표 자리 쉬는 길이(초): 그냥 이어 읽으면 붙고(무녚), 쉼표 그대로면 너무 길어서(우체국…옆에) 그 중간
+def shrink_pause(w, target):
+    """쉼표로 생긴 가장 긴 쉼(0.2초 넘는 것)을 target 길이로 줄임 (가운데를 잘라 내고 살짝 겹쳐 이음)"""
+    fr = int(sr * .01); n = len(w) // fr
+    r = np.array([np.sqrt(np.mean(w[i*fr:(i+1)*fr] ** 2)) for i in range(n)]); th = r.max() * .03
+    best = (0, 0); run = 0
+    for i in range(n + 1):
+        if i < n and r[i] < th: run += 1
+        else:
+            if run > best[1] and i - run > 5 and i < n - 5: best = (i - run, run)
+            run = 0
+    st, ln = best
+    if ln * .01 < .2: return w, round(ln * .01, 2)
+    keep = int(target * sr); a0, a1 = st * fr, (st + ln) * fr
+    head, tail = w[:a0 + keep // 2], w[a1 - keep // 2:]
+    x = int(sr * .01); fade = np.linspace(1, 0, x, dtype=np.float32)
+    head = head.copy(); head[-x:] *= fade; tail = tail.copy(); tail[:x] *= fade[::-1]
+    return np.concatenate([head, tail]), target
 def hear(w):
     n = int(len(w) * 16000 / sr); x = np.interp(np.linspace(0, len(w) - 1, n), np.arange(len(w)), w).astype(np.float32)
     segs, _ = asr.transcribe(x, language="ko", beam_size=3, vad_filter=False, condition_on_previous_text=False,
@@ -40,7 +58,9 @@ for it in items:
     for tag, sp in (("d", 0.75), ("s", 0.70)):
         best = None
         for steps in (10, 12, 8, 14):
-            w = synth(it["say"], sp, steps); heard = hear(w); good = ok(heard, it)
+            w = synth(it["say"], sp, steps)
+            if ", " in it["say"]: w, _ = shrink_pause(w, GAP[tag])
+            heard = hear(w); good = ok(heard, it)
             if best is None or good: best = (w, heard, good, steps)
             if good: break
         w, heard, good, steps = best
