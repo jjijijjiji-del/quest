@@ -945,8 +945,10 @@ const esc=t=>String(t).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const V_OPT=1,V_FULL=2;
 // 새 형식(여섯째 칸에 동작 설명이 있는 문제): 정답 하나 + 처음부터 설명·초성 전부(ㄷㄹㅇ) → 첫 글자(둘ㄹㅇ) → 정답 보고 따라 말하기
 const vNew=it=>!!(it&&it[5]);
-const vChoAll=a=>[...a].map(ch=>{const x=ch.charCodeAt(0)-0xAC00;return x>=0&&x<11172?VCHO[Math.floor(x/588)]:ch;}).join("");
-const vFirst=a=>a[0]+vChoAll(a.slice(1));
+// 끝의 '요'는 그대로 보여 줌 (걸어요 → ㄱㅇ요, 첫 글자 힌트 → 걸ㅇ요)
+const vChoRaw=a=>[...a].map(ch=>{const x=ch.charCodeAt(0)-0xAC00;return x>=0&&x<11172?VCHO[Math.floor(x/588)]:ch;}).join("");
+const vChoAll=a=>/요$/.test(a)?vChoRaw(a.slice(0,-1))+"요":vChoRaw(a);
+const vFirst=a=>a.length<=1?a:a[0]+vChoAll(a.slice(1));
 function vCho(a){const L=[...a],n=L.length,c0=VCHO[Math.floor((L[0].charCodeAt(0)-0xAC00)/588)]||L[0];return c0+"□".repeat(Math.max(0,n-2))+(n>1?L[n-1]:"");}
 /* 보기 = 그 문장에 맞는 말만 (틀린 말은 섞지 않음 — '다 빤 빨래를 구워요'처럼 엉뚱한 말이 보기에 있으면 헷갈림)
    맞는 말이 하나뿐이면 보기 단계 없이 바로 정답 따라 말하기 */
