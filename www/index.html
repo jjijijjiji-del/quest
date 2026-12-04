@@ -781,6 +781,7 @@ const TAGL={
   "cmd:4":"'말고' (하나만 고르기)",
   "cmd:5":"'보다 먼저' (말한 순서와 반대로)",
   "cmd:6":"'빼고 다'",
+  "cmd:7":"'하고' 세 개","cmd:8":"차례대로 세 개","cmd:9":"'말고' + 두 개","cmd:10":"두 개 '빼고 다'",
   "err:cneg":"'말고·빼고' 앞에 들은 그림을 눌러요",
   "err:corder":"그림은 맞는데 누른 순서가 달라요",
   "err:samecat":"같은 종류의 다른 그림을 눌러요 (오이 → 당근)",
@@ -971,8 +972,13 @@ const CLV=[null,
   {nm:"차례대로 두 개",ex:"사과를 누르고, 포도를 누르세요"},
   {nm:"말고 (하나만)",ex:"사과 말고 포도를 누르세요"},
   {nm:"보다 먼저 (순서 반대)",ex:"사과보다 포도를 먼저 누르세요"},
-  {nm:"빼고 다",ex:"사과 빼고 다 누르세요"}];
-const MAXOF=k=>isMath(k)?8:k==="sent"?4:k==="verb"||k==="tq"?3:k==="seq"||k==="dig"||k==="cmd"?6:k==="read"?16:MAXLV;
+  {nm:"빼고 다",ex:"사과 빼고 다 누르세요"},
+  // 7~10: 녹음해 둔 조각을 이어 붙여 지시를 길게 (새로 녹음할 것 없음)
+  {nm:"세 개 누르기 (순서 상관없음)",ex:"사과하고, 포도하고, 시계를 누르세요"},
+  {nm:"차례대로 세 개",ex:"사과를 누르고, 포도를 누르고, 시계를 누르세요"},
+  {nm:"말고 + 두 개",ex:"사과 말고, 포도하고, 시계를 누르세요"},
+  {nm:"두 개 빼고 다",ex:"사과하고, 포도 빼고 다 누르세요"}];
+const MAXOF=k=>isMath(k)?8:k==="sent"?4:k==="verb"||k==="tq"?3:k==="cmd"?10:k==="seq"||k==="dig"?6:k==="read"?16:MAXLV;
 const TN=k=>isMath(k)||k==="sent"||k==="verb"||k==="tq"||k==="seq"||k==="dig"||k==="cmd"?6:TESTN;
 const OPS={add:"+",mul:"×"};
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
@@ -1495,6 +1501,10 @@ const HV=(()=>{
   function cmd(lv){
     for(let t=0;t<300;t++){
       const a=CW[Math.floor(Math.random()*8)];let b=CW[Math.floor(Math.random()*8)];if(b===a)continue;
+      if(lv>=7){const c=CW[Math.floor(Math.random()*8)];if(c===a||c===b)continue;
+        const keys=lv===7?[CF.and(a),CF.and(b),CF.go(c)]:lv===8?[CF.then(a),CF.then(b),CF.go(c)]:lv===9?[CF.not(a),CF.and(b),CF.go(c)]:[CF.and(a),CF.exc(b)];
+        if(!keys.every(have))continue;
+        return{lv,a,b,c:lv===10?null:c,keys,ans:lv===9?[b,c]:lv===10?null:[a,b,c],ordered:lv===8};}
       const keys=cmdKeys(lv,a,b);if(!keys.every(have))continue;
       const ans=lv===1?[a]:lv===2||lv===3?[a,b]:lv===4?[b]:lv===5?[b,a]:null;  // 6단계: a 빼고 전부
       return{lv,a,b:lv===1||lv===6?null:b,keys,ans,ordered:lv===3||lv===5};
@@ -2404,18 +2414,21 @@ function bindSeq(){
    보호자 녹음으로 만든 지시를 듣고 그림판(6장, '빼고 다'는 4장)에서 누르기 */
 let cmdTok=0,cmdBusy=false;
 function genCmd(lv,mix){
-  // 지금 단계 50%, 나머지는 지난 단계들에서 고르게 — 같은 꼴만 이어지면 요령으로 풀게 됨
-  const t=mix&&lv>1&&Math.random()>=.5?1+Math.floor(Math.random()*(lv-1)):lv;
+  // 지금 단계 50%, 나머지는 바로 아래 세 단계에서 — 같은 꼴만 이어지면 요령으로 풀게 되고, 너무 쉬운 단계는 섞지 않음
+  const lo=Math.max(1,lv-3),t=mix&&lv>1&&Math.random()>=.5?lo+Math.floor(Math.random()*(lv-lo)):lv;
   const q=HV.cmd(t);if(!q||!CARDS)return null;
   const byW={};CARDS.forEach(c=>byW[c.w]=c);
-  const tgt=[q.a,q.b].filter(Boolean).map(w=>byW[w]);if(tgt.some(x=>!x))return null;
+  const tgt=[q.a,q.b,q.c].filter(Boolean).map(w=>byW[w]);if(tgt.some(x=>!x))return null;
   // 보기 그림: 지시에 나온 그림과 소리 비슷한 짝은 빼서, 낱말을 잘못 들어 틀리는 일이 없게 (지시를 알아듣는지만 봄)
   const avoid=new Set(tgt.flatMap(c=>[c.w,c.pair].filter(Boolean)));
   const size=6;  // '빼고 다'도 6장 (그림 수로 지시 꼴을 알아채지 않게)
-  const others=shuf(CARDS.filter(c=>!avoid.has(c.w))).slice(0,size-tgt.length);
-  const board=shuf([...tgt,...others].map(c=>c.id)),aid=byW[q.a].id;
-  const ans=q.lv===6?board.filter(x=>x!==aid):q.ans.map(w=>byW[w].id);
-  return{clv:q.lv,a:q.a,b:q.b,aid,keys:q.keys,board,ans,ordered:q.ordered,text:q.keys.join(" ")};
+  // 지시에 나오는 8개 낱말 중 1~2개를 일부러 섞음 — 그림만 보고 '지시에 늘 나오는 그림'을 골라 맞히지 못하게
+  const cw=shuf(CARDS.filter(c=>HV.CW.includes(c.w)&&!avoid.has(c.w))).slice(0,Math.min(2,size-tgt.length-1));
+  cw.forEach(c=>avoid.add(c.w));
+  const others=cw.concat(shuf(CARDS.filter(c=>!avoid.has(c.w))).slice(0,size-tgt.length-cw.length));
+  const board=shuf([...tgt,...others].map(c=>c.id)),aid=byW[q.a].id,bid=q.b&&byW[q.b]?byW[q.b].id:null;
+  const ans=q.lv===6?board.filter(x=>x!==aid):q.lv===10?board.filter(x=>x!==aid&&x!==bid):q.ans.map(w=>byW[w].id);
+  return{clv:q.lv,a:q.a,b:q.b,aid,bid,keys:q.keys,board,ans,ordered:q.ordered,text:q.keys.join(" ")};
 }
 // ---- 시간·숫자 듣기 ----
 let tqTok=0,tqBusy=false,tqAudio=null;
@@ -2508,11 +2521,11 @@ function checkCmd(){
   if(ok){c.mark=null;return onCorrect();}
   if(c.tries===0&&!c.rv)learnCmd(c,c.taps);
   c.tries++;save();busy=true;
-  const neg=(c.clv===4||c.clv===6)&&c.taps.includes(c.aid),order=c.ordered&&sameSet(c.taps,c.ans);
+  const neg=([4,6,9].includes(c.clv)&&c.taps.includes(c.aid))||(c.clv===10&&(c.taps.includes(c.aid)||c.taps.includes(c.bid))),order=c.ordered&&sameSet(c.taps,c.ans);
   c.mark={};c.taps.forEach((id,i)=>c.mark[id]=(c.ordered?id===c.ans[i]:c.ans.includes(id))?"good":"bad");
   const fewer=!neg&&!order&&c.taps.every(id=>c.ans.includes(id))&&c.taps.length<c.ans.length;
   const m=$("mMsg");m.dataset.keep="1";
-  m.textContent=c.rv?"표시된 그림을 다시 눌러 보세요":neg?(c.clv===4?"'말고' 앞에 들은 그림은 누르지 않아요. 다시 들어 볼까요?":"'빼고' 앞에 들은 그림은 빼고 눌러요. 다시 들어 볼까요?")
+  m.textContent=c.rv?"표시된 그림을 다시 눌러 보세요":neg?(c.clv===4||c.clv===9?"'말고' 앞에 들은 그림은 누르지 않아요. 다시 들어 볼까요?":"'빼고' 앞에 들은 그림은 빼고 눌러요. 다시 들어 볼까요?")
     :order?"그림은 맞았어요. 누르는 순서를 다시 들어 볼까요?":fewer?"맞게 눌렀는데 더 눌러야 해요. 다시 들어 볼까요?":"다시 들어 볼까요? 🔊";
   renderCmd();
   setTimeout(()=>{busy=false;c.taps=[];c.mark=null;delete m.dataset.keep;renderCmd();if(!c.rv)speak();},1700);
@@ -2522,7 +2535,7 @@ const upW=(W,key,miss)=>{const w=W[key]||(W[key]={n:0,m:0});w.n=decay(w.n,1);w.m
 function learnCmd(c,taps){
   const W=SK("cmd").weak||(SK("cmd").weak={}),miss=!!taps;
   if(c.clv>=2)upW(W,"cmd:"+c.clv,miss);
-  if(c.clv===4||c.clv===6)upW(W,"err:cneg",miss&&taps.includes(c.aid));
+  if([4,6,9,10].includes(c.clv))upW(W,"err:cneg",miss&&(taps.includes(c.aid)||(c.clv===10&&taps.includes(c.bid))));
   if(c.ordered)upW(W,"err:corder",miss&&sameSet(taps,c.ans));
 }
 // 숫자 듣기 실수 기록: 몇 번째 숫자를 놓치는지, 순서만 바뀌는지, 개수를 놓치는지
