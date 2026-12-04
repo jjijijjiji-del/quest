@@ -905,9 +905,9 @@ const MLV={
    방식은 늘 같고 단계마다 물건 수와 '얼마나 비슷하게 다른지'만 바뀜 */
 const SLV=[null,
   {nm:"물건 둘 · 확 다른 가격",ex:"가격표 3,000원 ↔ 말한 7,000원"},
-  {nm:"물건 셋 · 확 다른 가격",ex:"포도·사과·감 중 하나"},
-  {nm:"물건 셋 · 비슷한 가격",ex:"가격표 5,000원 ↔ 말한 5,500원"},
-  {nm:"물건 넷 · 비슷한 가격",ex:"같은 값 물건도 섞여요"}];
+  {nm:"물건 셋 · 확 다른 가격 · 순서 섞임",ex:"말하는 순서와 가격표 순서가 달라요"},
+  {nm:"물건 셋 · 비슷한 가격 · 순서 섞임",ex:"가격표 5,000원 ↔ 말한 5,500원"},
+  {nm:"물건 넷 · 비슷한 가격 · 순서 섞임",ex:"같은 값 물건도 섞여요"}];
 /* 동사 말하기: 상황 문장의 빈칸 동사를 말로. 같은 물건도 상황마다 답이 다름 (우산을 써요/접어요/털어요/챙겨요)
    [레벨, 문제, 목표 동사, 같이 맞는 말(쉼표, ~는 맞게는 치되 보여 주지 않는 말: 변형·구어), 묶음] — 레벨 n이면 n 이하 문제에서 냄 */
 const VLV=[null,
@@ -2054,7 +2054,9 @@ function newQ(skipIntro){
     if(!q){state.lastSkill=null;return newQ(true);}
     s.recent=recent.concat(q.id).slice(-60);
     // 가격표 확인: 가격표를 먼저 보여 주고(1.3초) 문장을 들려줌. 다르게 말한 물건(없으면 '다 맞아요')을 누름
-    state.cur={k,chk:true,id:q.id,hv:true,keys:q.keys,items:q.items,tag:q.tag,diff:q.diff,t:0,lv,tries:0,rv:false,rp:0,ts:Date.now()};
+    // 가격표 순서: 1단계는 말하는 순서 그대로, 2단계부터 섞음 (가격표에서 그 물건을 찾아가며 들어야 함)
+    const order=q.items.map((_,i)=>i);if(lv>=2)for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]];}
+    state.cur={k,chk:true,id:q.id,hv:true,keys:q.keys,items:q.items,tag:q.tag,diff:q.diff,order,t:0,lv,tries:0,rv:false,rp:0,ts:Date.now()};
     save();show("tqv");renderTq();setTimeout(tqPlay,1300);return;
   }
   if(isMath(k)){
@@ -2450,7 +2452,7 @@ function renderChk(c){
   $("qAsk").textContent="가격표와 다른 것은?";
   const t=$("qText");t.hidden=!D;if(D)t.innerHTML=c.diff<0?"다 가격표대로 말했어요":`“${chkSaid(c)}”`;
   const O=$("qOpts");O.classList.add("chk");O.classList.remove("wait");O.classList.toggle("dim",tqBusy&&!D);
-  const B=c.items.map((x,i)=>`<button type="button" data-i="${i}" class="tag${D&&i===c.diff?" ok":(c.no||[]).includes(i)?" no":""}"${D||(c.no||[]).includes(i)?" disabled":""}><span class="tn">${esc(x[0])}</span><span class="tp">${won(c.tag[i])}</span>${D&&i===c.diff?`<span class="ts">말한 값 ${won(x[1])}</span>`:""}</button>`);
+  const B=(c.order||c.items.map((_,i)=>i)).map(i=>[c.items[i],i]).map(([x,i])=>`<button type="button" data-i="${i}" class="tag${D&&i===c.diff?" ok":(c.no||[]).includes(i)?" no":""}"${D||(c.no||[]).includes(i)?" disabled":""}><span class="tn">${esc(x[0])}</span><span class="tp">${won(c.tag[i])}</span>${D&&i===c.diff?`<span class="ts">말한 값 ${won(x[1])}</span>`:""}</button>`);
   B.push(`<button type="button" data-i="-1" class="all${D&&c.diff<0?" ok":(c.no||[]).includes(-1)?" no":""}"${D||(c.no||[]).includes(-1)?" disabled":""}>✔ 다 맞아요</button>`);
   O.style.gridTemplateColumns=n===2?"1fr 1fr":"1fr 1fr";O.innerHTML=B.join("");
   O.querySelectorAll("button").forEach(b=>b.onclick=()=>chkPick(+b.dataset.i));
