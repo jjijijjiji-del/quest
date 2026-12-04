@@ -375,6 +375,12 @@ body{margin:0;-webkit-user-select:none;user-select:none}
 .tqopts{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:center}
 .tqopts button{font:inherit;font-size:24px;font-weight:800;padding:18px 8px;border-radius:16px;border:3px solid var(--line);background:var(--key);color:var(--ink);min-height:88px;word-break:keep-all}
 .tqopts.wait button{visibility:hidden}
+.tqopts.chk button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:12px 6px;min-height:84px}
+.tqopts.chk .tn{font-size:22px}
+.tqopts.chk .tp{font-size:26px;font-variant-numeric:tabular-nums}
+.tqopts.chk .ts{font-size:15px;font-weight:700;color:var(--bad)}
+.tqopts.chk .all{grid-column:1/-1;min-height:64px;font-size:22px}
+.tqopts.dim button{opacity:.85}
 .tqopts button.ok{border-color:var(--good);background:var(--good-bg, #e3f4e5);color:var(--good)}
 .tqopts button.no{opacity:.35}
 .ctext{flex:none;text-align:center;font-size:19px;font-weight:700;background:var(--soft);border-radius:12px;padding:8px}
@@ -892,11 +898,13 @@ const MLV={
     {nm:"십몇 × 한 자리",ex:[12,4],sec:10,sec2:25},
     {nm:"두 자리 × 한 자리",ex:[23,4],sec:15,sec2:40}]
 };
+/* 문장 듣기 = 가격표 확인하기: 가격표를 보면서 문장을 듣고, 가격표와 다르게 말한 물건을 누름 (다 같으면 '다 맞아요')
+   방식은 늘 같고 단계마다 물건 수와 '얼마나 비슷하게 다른지'만 바뀜 */
 const SLV=[null,
-  {nm:"상품 하나",ex:"사과는 3,000원이에요."},
-  {nm:"상품 둘 · 뒤에 나온 것 묻기",ex:"커피 4,000원, 빵 2,000원 → 빵은?"},
-  {nm:"상품 둘 · 아무거나 묻기",ex:"커피 4,000원, 빵 2,000원 → 커피는?"},
-  {nm:"상품 셋 · 하나 묻기",ex:"우유, 빵, 커피 중 → 빵은?"}];
+  {nm:"물건 둘 · 확 다른 가격",ex:"가격표 3,000원 ↔ 말한 7,000원"},
+  {nm:"물건 셋 · 확 다른 가격",ex:"포도·사과·감 중 하나"},
+  {nm:"물건 셋 · 비슷한 가격",ex:"가격표 5,000원 ↔ 말한 5,500원"},
+  {nm:"물건 넷 · 비슷한 가격",ex:"같은 값 물건도 섞여요"}];
 /* 동사 말하기: 상황 문장의 빈칸 동사를 말로. 같은 물건도 상황마다 답이 다름 (우산을 써요/접어요/털어요/챙겨요)
    [레벨, 문제, 목표 동사, 같이 맞는 말(쉼표, ~는 맞게는 치되 보여 주지 않는 말: 변형·구어), 묶음] — 레벨 n이면 n 이하 문제에서 냄 */
 const VLV=[null,
@@ -1198,7 +1206,7 @@ function sayRaw(text,rate){
     u.lang="ko-KR";u.rate=rate;if(koVoice)u.voice=koVoice;speechSynthesis.speak(u);}catch(e){}
 }
 function speak(){
-  if(state.cur&&state.cur.k==="tq")return tqPlay();
+  if(state.cur&&(state.cur.k==="tq"||state.cur.chk))return tqPlay();
   if(guardian()||!state.cur||state.cur.k==="verb")return;
   // 순서 기억·숫자 듣기는 다시 들어도 같은 빠르기 (못 들어서가 아니라 못 붙잡아 둬서 틀림 — 느리게 하면 기억할 시간만 길어짐)
   if(state.cur.k==="seq"){const c=state.cur;if(voiceMode())playSeq(c,false);return;}
@@ -1443,9 +1451,9 @@ const HV=(()=>{
   const keysFor=n=>on()?pools().keys.get(n)||null:null;
 
   // ---- 문장 만들기 ----
-  function sent(lv){
+  function sent(lv,nn){
     const prods=PROD.filter(p=>have(topic(p[0])));
-    const n=lv<=1?1:lv<=3?2:3;
+    const n=nn||(lv<=1?1:lv<=3?2:3);
     for(let t=0;t<400;t++){
       const ps=[...prods].sort(()=>Math.random()-.5).slice(0,n);if(ps.length<n)break;
       const ai=lv<=1?0:lv===2?1:Math.floor(Math.random()*n);
@@ -1457,7 +1465,16 @@ const HV=(()=>{
       if(!ok)continue;
       return{items,ask:ai,keys};
     }
-    return lv>1?sent(lv-1):null;
+    return nn?(nn>2?sent(lv,nn-1):null):lv>1?sent(lv-1):null;
+  }
+  // 가격표 확인: 말할 문장(물건 n개) + 화면 가격표(하나를 바꾸거나 그대로)
+  function check(lv){
+    const n=lv<=1?2:lv<=3?3:4,q=sent(lv,n);if(!q)return null;
+    const said=q.items.map(x=>x[1]),tag=said.slice();let diff=-1;
+    if(Math.random()<.75){diff=Math.floor(Math.random()*q.items.length);const p=said[diff],big=lv<=2;
+      const c=(big?[3000,4000,5000,-3000,-4000,-5000]:[1000,-1000,500,-500,200,-200]).map(d=>p+d).filter(x=>x>=1000&&x<=9900&&x!==p&&(big||x%100===0));
+      tag[diff]=c[Math.floor(Math.random()*c.length)];}
+    return{items:q.items,keys:q.keys,tag,diff};
   }
   const sentOK=()=>on()&&!!sent(2);
 
@@ -1637,7 +1654,7 @@ const HV=(()=>{
     for(const [k,nmf] of Object.entries(units)){const w=fs[nmf]&&unwav(fs[nmf]);if(!w)continue;w.src="web";local.set(k,w);bufs.delete(k);await DB.put(k,w);n++;}
     ver++;return n;
   }
-  return{lines,S,PROD,CW,ready,have,on,pool,keysFor,sent,sentOK,digOK,digKeys,cmd,cmdOK,play,stop,buf,split,to24k,saveLine,lineDone,lineOld,dropout,exportZip,importZip,gapAfter,
+  return{lines,S,PROD,CW,ready,have,on,pool,keysFor,sent,check,sentOK,digOK,digKeys,cmd,cmdOK,play,stop,buf,split,to24k,saveLine,lineDone,lineOld,dropout,exportZip,importZip,gapAfter,
     counts:()=>{const o={};["a","s","d","c"].forEach(t=>{const L=lines.filter(l=>l.kind===t);o[t]=L.filter(lineDone).length;o[t+"n"]=L.length;});return o;},
     any:()=>local.size>0||Object.keys(baked).length>0};
 })();
@@ -1885,6 +1902,7 @@ function startPlay(){
     if(c.k==="seq"){c.taps=[];seqBusy=voiceMode()&&!guardian();show("seqv");setTimeout(speak,300);return;}
     if(c.k==="cmd"){c.taps=[];show("cmdv");setTimeout(speak,300);return;}
     if(c.k==="tq"){show("tqv");renderTq();if(!c.done)setTimeout(tqPlay,300);return;}
+    if(c.k==="sent"&&c.chk){show("tqv");renderTq();if(!c.done)setTimeout(tqPlay,300);return;}
     if(c.k==="sent")c.askShown=true;
     const rd=c.k==="read"||c.k==="rep"||c.k==="verb";show(rd?"read":"play");if(rd)renderRead();if(c.k!=="read"&&c.k!=="verb")setTimeout(speak,300);return;}
   newQ();
@@ -2028,13 +2046,12 @@ function newQ(skipIntro){
   if(k==="sent"){
     // 문장 듣기: 보호자가 녹음한 조각으로 문장을 만듦 (기계 음성 문장은 쓰지 않음)
     const recent=s.recent||(s.recent=[]);
-    let q;for(let i=0;i<30;i++){q=HV.sent(lv);if(!q)break;q.id=q.items.map(x=>x.join(":")).join("|")+"?"+q.ask;if(!recent.includes(q.id))break;}
+    let q;for(let i=0;i<30;i++){q=HV.check(lv);if(!q)break;q.id=q.items.map(x=>x.join(":")).join("|")+"#"+q.tag.join(",");if(!recent.includes(q.id))break;}
     if(!q){state.lastSkill=null;return newQ(true);}
     s.recent=recent.concat(q.id).slice(-60);
-    // 무엇을 물을지 먼저 보여 주고 들려줌 — 다 듣고 나서 물으면 듣기보다 기억(물건 셋·가격 셋)을 시험하게 돼서
-    state.cur={k,id:q.id,hv:true,keys:q.keys,items:q.items,ask:q.ask,t:q.items[q.ask][1],lv,tries:0,rv:false,rp:0,ts:Date.now(),askShown:true};
-    input="";save();$("msg").textContent="";$("answer").className="answer";$("gtext").hidden=true;
-    show("play");setTimeout(speak,1300);return;
+    // 가격표 확인: 가격표를 먼저 보여 주고(1.3초) 문장을 들려줌. 다르게 말한 물건(없으면 '다 맞아요')을 누름
+    state.cur={k,chk:true,id:q.id,hv:true,keys:q.keys,items:q.items,tag:q.tag,diff:q.diff,t:0,lv,tries:0,rv:false,rp:0,ts:Date.now()};
+    save();show("tqv");renderTq();setTimeout(tqPlay,1300);return;
   }
   if(isMath(k)){
     const [a,b]=pickMath(k,lv,state.cur&&state.cur.k===k?[state.cur.a,state.cur.b]:null);
@@ -2060,7 +2077,7 @@ function showIntro(k){
   $("placed").innerHTML=`<div class="card center intro">
     <div class="iic">${TICON[k]}</div>
     <h2>${state.today.count?"이번엔 ":""}${TNAME[k]}${state.today.count?(isMath(k)?"이에요":"예요"):"부터 해요"}</h2>
-    <div>${k==="tq"?"짧은 문장을 들려줘요. 질문에 맞는 답을 골라요.<br>시간·요일·장소·숫자를 잘 들어 보세요.":k==="verb"?"문장을 보고 빈칸에 들어갈 말을 🎤 버튼을 누르고 말해요.<br>틀리면 첫소리부터 힌트가 하나씩 나와요.":k==="rep"?"금액을 들려줘요. 숫자는 보이지 않아요.<br>🎤 버튼을 누르고 들은 그대로 따라 말하세요.":k==="dig"?"숫자 몇 개를 차례로 들려줘요.<br>들은 순서대로 숫자를 쓰세요.":k==="cmd"?"지시를 듣고 그대로 그림을 누르세요.<br>잘 안 들리면 🔊 버튼을 다시 누르세요.":k==="seq"?"단어 몇 개를 차례로 들려줘요.<br>다 들은 다음, 들은 순서대로 그림을 누르세요.":k==="sent"?"무슨 물건 가격을 적을지 먼저 보여 줘요.<br>문장을 듣고 그 물건의 가격을 숫자로 써요.":k==="add"?"덧셈 문제의 답을 숫자로 써요.<br>천천히 생각해도 괜찮아요.":k==="mul"?"곱셈 문제의 답을 숫자로 써요.<br>구구단을 떠올려 보세요.":R?"화면에 나온 금액을 소리 내어 읽어요.<br>🎤 버튼을 누르고 읽으면 돼요.":"들려주는 금액을 숫자로 써요.<br>잘 안 들리면 🔊 버튼을 다시 누르세요."}</div>
+    <div>${k==="tq"?"짧은 문장을 들려줘요. 질문에 맞는 답을 골라요.<br>시간·요일·장소·숫자를 잘 들어 보세요.":k==="verb"?"문장을 보고 빈칸에 들어갈 말을 🎤 버튼을 누르고 말해요.<br>틀리면 첫소리부터 힌트가 하나씩 나와요.":k==="rep"?"금액을 들려줘요. 숫자는 보이지 않아요.<br>🎤 버튼을 누르고 들은 그대로 따라 말하세요.":k==="dig"?"숫자 몇 개를 차례로 들려줘요.<br>들은 순서대로 숫자를 쓰세요.":k==="cmd"?"지시를 듣고 그대로 그림을 누르세요.<br>잘 안 들리면 🔊 버튼을 다시 누르세요.":k==="seq"?"단어 몇 개를 차례로 들려줘요.<br>다 들은 다음, 들은 순서대로 그림을 누르세요.":k==="sent"?"가격표를 보면서 문장을 들어요.<br>가격표랑 다르게 말한 물건을 누르세요. 다 같으면 '다 맞아요'를 누르세요.":k==="add"?"덧셈 문제의 답을 숫자로 써요.<br>천천히 생각해도 괜찮아요.":k==="mul"?"곱셈 문제의 답을 숫자로 써요.<br>구구단을 떠올려 보세요.":R?"화면에 나온 금액을 소리 내어 읽어요.<br>🎤 버튼을 누르고 읽으면 돼요.":"들려주는 금액을 숫자로 써요.<br>잘 안 들리면 🔊 버튼을 다시 누르세요."}</div>
     ${test?`<div class="sub">먼저 실력 확인 ${TN(k)}문제로 시작 레벨을 정해요.</div>`:""}
     <button class="btn" type="button" id="introGo" style="width:100%">시작</button>
     <button class="link" type="button" id="introHome">처음 화면으로</button></div>`;
@@ -2193,7 +2210,7 @@ function onCorrect(){
   const c=state.cur,k=c.k,first=c.tries===0&&!c.rv;busy=true;
   if(k==="listen"||k==="dig")$("answer").className="answer ok";
   if(isMath(k))$("cAns").className="answer ok";
-  if(first&&k==="sent")learnSent(c,null);
+  if(first&&k==="sent"&&!c.chk)learnSent(c,null);
   else if(first&&k==="seq")learnSeq(c,c.items);
   else if(first&&k==="dig")learnDig(c,null);
   else if(first&&k==="cmd")learnCmd(c,null);
@@ -2202,11 +2219,11 @@ function onCorrect(){
   chime();
   if(k==="seq"){seqTok++;seqBusy=false;}
   if(k==="cmd"){cmdTok++;cmdBusy=false;}
-  let vx="";if(k==="verb"){const it=VERBQ[c.vi];vx=`${it[1].split(" ").pop()} ${c.hit||it[2]}`;}if(k==="tq")vx=TQ[c.qi][3];
+  let vx="";if(k==="verb"){const it=VERBQ[c.vi];vx=`${it[1].split(" ").pop()} ${c.hit||it[2]}`;}if(k==="tq")vx=TQ[c.qi][3];if(c.chk)vx=c.diff<0?"다 가격표대로 말했어요":`${c.items[c.diff][0]}: 가격표 ${won(c.tag[c.diff])} → 말한 값 ${won(c.items[c.diff][1])}`;
   overlay(c.rv?(k==="read"?"잘 따라 읽었어요!":k==="rep"||k==="verb"?"잘 따라 말했어요!":isMath(k)?"잘했어요!":k==="seq"||k==="cmd"?"잘 따라 했어요!":"잘 따라 썼어요!"):c.tries?"맞았어요!":"맞았어요! 👏",ch>0?`⭐ 레벨 업! ${SKILLS().length>1?TNAME[k]+" ":""}레벨 ${SK(k).level}`:"",
-    k==="verb"||k==="tq"?vx:(k==="read"||k==="rep")&&c.said?`들린 말: “${c.said}”`:"");
+    k==="verb"||k==="tq"||c.chk?vx:(k==="read"||k==="rep")&&c.said?`들린 말: “${c.said}”`:"");
   // 동사 말하기: 기록은 끝났지만 화면은 그대로 두고(맞는 말 전부 열림) '다음 문제'를 눌러야 넘어감
-  if(k==="verb"||k==="tq"){state.cur=c;save();setTimeout(()=>{hideOverlay();busy=false;c.fin=true;save();if(state.cur===c){if(k==="tq")renderTq();else renderRead();}},ch>0?2200:1300);return;}
+  if(k==="verb"||k==="tq"||c.chk){state.cur=c;save();setTimeout(()=>{hideOverlay();busy=false;c.fin=true;save();if(state.cur===c){if(k==="verb")renderRead();else renderTq();}},ch>0?2200:1300);return;}
   setTimeout(()=>{hideOverlay();busy=false;advance(k);},ch>0?2200:(k==="read"||k==="rep"?1900:1400));
 }
 /* 레벨: 최근 10문제 점수 평균 0.85 이상 → 업, 0.5 이하 → 다운
@@ -2396,15 +2413,19 @@ function genCmd(lv,mix){
 }
 // ---- 시간·숫자 듣기 ----
 let tqTok=0,tqBusy=false,tqAudio=null;
-function tqStop(){tqTok++;tqBusy=false;try{if(tqAudio){tqAudio.pause();tqAudio.src="";}}catch(e){}}
+function tqStop(){tqTok++;tqBusy=false;try{if(tqAudio){tqAudio.pause();tqAudio.src="";}HV.stop();}catch(e){}}
 // 처음엔 보통 빠르기, 다시 듣기 두 번째부터·틀린 뒤엔 천천히
-function tqPlay(){const c=state.cur;if(!c||c.k!=="tq")return;tqStop();const my=tqTok,slow=c.rp>=2||c.tries>0;
+function tqPlay(){const c=state.cur;if(!c||(c.k!=="tq"&&!c.chk))return;tqStop();const my=tqTok,slow=c.rp>=2||c.tries>0;
   try{HV.stop();if(vAudio)vAudio.pause();}catch(e){}
-  tqBusy=true;renderTq();const a=new Audio(`tq/${c.qi}_${slow?"s":"d"}.ogg`);tqAudio=a;
+  tqBusy=true;renderTq();
   const end=()=>{if(my!==tqTok)return;setTimeout(()=>{if(my!==tqTok)return;tqBusy=false;c.heard=true;save();renderTq();},250);};
+  if(c.chk){HV.play(c.keys,slow).then(d=>{if(my!==tqTok)return;setTimeout(end,(d||2)*1000);}).catch(end);return;}  // 문장 듣기: 보호자 녹음 조각
+  const a=new Audio(`tq/${c.qi}_${slow?"s":"d"}.ogg`);tqAudio=a;
   a.onended=end;a.onerror=end;a.play().catch(end);}
 function renderTq(){
   const c=state.cur,[info,w]=progInfo();$("qInfo").innerHTML=info;$("qBar").style.width=w+"%";
+  if(c&&c.chk)return renderChk(c);
+  $("qOpts").classList.remove("chk");
   if(!c||c.k!=="tq")return;const it=TQ[c.qi],D=c.done,show=c.heard||D;
   $("qSpeak").querySelector("span").textContent=tqBusy?"듣는 중…":c.rp>=1||c.tries?"천천히 다시":"다시 듣기";$("qSpeak").disabled=tqBusy;
   $("qMsg").textContent=tqBusy||!show?"잘 들어 보세요":D?(c.tries?"맞았어요!":"맞았어요! 👏"):c.tries?"다시 들어 보고 골라 보세요":"알맞은 답을 골라 보세요";
@@ -2415,6 +2436,25 @@ function renderTq(){
   O.querySelectorAll("button").forEach(b=>b.onclick=()=>tqPick(+b.dataset.i));
   $("qNext").hidden=!c.fin;
 }
+// 가격표 확인 화면 (시간·숫자 듣기 화면을 같이 씀): 가격표는 소리 나는 동안에도 계속 보임
+const won=v=>Number(v).toLocaleString("ko-KR")+"원";
+function chkSaid(c){return c.items.map((x,i)=>{const t=`${x[0]}${josaJS(x[0],"은","는")} ${won(x[1])}`;return i===c.diff?`<b>${esc(t)}</b>`:esc(t);}).join(", ");}
+function renderChk(c){
+  const D=c.done,n=c.items.length;
+  $("qSpeak").querySelector("span").textContent=tqBusy?"듣는 중…":c.rp>=1||c.tries?"천천히 다시":"다시 듣기";$("qSpeak").disabled=tqBusy;
+  $("qMsg").textContent=tqBusy?"가격표를 보면서 잘 들어 보세요":D?(c.tries?"맞았어요!":"맞았어요! 👏"):c.heard?(c.tries?"다시 들어 보고 골라 보세요":"다르게 말한 물건을 누르세요"):"가격표를 먼저 보세요";
+  $("qAsk").textContent="가격표랑 다르게 말한 물건은?";
+  const t=$("qText");t.hidden=!D;if(D)t.innerHTML=c.diff<0?"다 가격표대로 말했어요":`“${chkSaid(c)}”`;
+  const O=$("qOpts");O.classList.add("chk");O.classList.remove("wait");O.classList.toggle("dim",tqBusy&&!D);
+  const B=c.items.map((x,i)=>`<button type="button" data-i="${i}" class="tag${D&&i===c.diff?" ok":(c.no||[]).includes(i)?" no":""}"${D||(c.no||[]).includes(i)?" disabled":""}><span class="tn">${esc(x[0])}</span><span class="tp">${won(c.tag[i])}</span>${D&&i===c.diff?`<span class="ts">말한 값 ${won(x[1])}</span>`:""}</button>`);
+  B.push(`<button type="button" data-i="-1" class="all${D&&c.diff<0?" ok":(c.no||[]).includes(-1)?" no":""}"${D||(c.no||[]).includes(-1)?" disabled":""}>✔ 다 맞아요</button>`);
+  O.style.gridTemplateColumns=n===2?"1fr 1fr":"1fr 1fr";O.innerHTML=B.join("");
+  O.querySelectorAll("button").forEach(b=>b.onclick=()=>chkPick(+b.dataset.i));
+  $("qNext").hidden=!c.fin;
+}
+function chkPick(i){const c=state.cur;if(!c||!c.chk||c.done||tqBusy||busy||!c.heard)return;
+  if(i===c.diff){c.done=true;renderTq();onCorrect();return;}
+  c.no=(c.no||[]).concat(i);c.tries++;save();renderTq();setTimeout(()=>{if(state.cur===c&&!c.done)tqPlay();},500);}
 function tqPick(i){const c=state.cur;if(!c||c.k!=="tq"||c.done||tqBusy||busy)return;const it=TQ[c.qi];
   if(c.opts[i]===it[3]){c.done=true;learnTq(c,true);renderTq();onCorrect();return;}
   c.no=(c.no||[]).concat(i);c.tries++;if(c.tries===1)learnTq(c,false);save();
@@ -2426,7 +2466,7 @@ function learnTq(c,ok){const s=SK("tq"),M=s.tqmiss||(s.tqmiss=[]),i=M.indexOf(c.
 function bindTq(){
   $("qSpeak").onclick=()=>{const c=state.cur;if(!c||tqBusy)return;c.rp=(c.rp||0)+1;save();tqPlay();};
   $("qBack").onclick=()=>{tqStop();show("home");};
-  $("qNext").onclick=()=>{const c=state.cur;if(!c||!c.fin)return;tqStop();advance("tq");};
+  $("qNext").onclick=()=>{const c=state.cur;if(!c||!c.fin)return;tqStop();advance(c.k);};
 }
 function renderCmd(){
   const c=state.cur,[info,w]=progInfo();
