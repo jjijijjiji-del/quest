@@ -2727,11 +2727,13 @@ function renderVerb(c){
 // 처음부터 첫소리 힌트(맞는 말 전부)를 보여 줌 → 못 찾으면 전체 말을 보여 주고 따라 말하기
 function vNext(c){if(!c.tries)learnVerb(c,false);c.tries=1;c.rv=true;save();}
 function verbHeard(c,ms){
-  const it=VERBQ[c.vi],all=vAll(it),h=$("rHeard"),said=ms[0];
+  const it=VERBQ[c.vi],all=vAll(it),h=$("rHeard");
   if(c.done)return;
   let hit=all.find(v=>vSays(ms,v)),near=null;
   const wrong=hit?null:Object.keys(VNOTE).find(v=>!all.includes(v)&&vSays(ms,v));
   if(!hit&&!wrong){const T=vRight(it).concat(((SK("verb").vok||{})[c.vi])||[]);for(const v of T){const u=vNear(ms,v);if(u){hit=v;near=u;break;}}}
+  // 들린 후보 여러 개 중 판정에 쓴 것을 보여 줌 (첫 후보가 '불러요'여도 둘째 후보 '둘러요'로 판정했으면 둘러요로)
+  const said=(hit&&!near?ms.find(m=>vSays([m],hit)):wrong?ms.find(m=>vSays([m],wrong)):null)||ms[0];
   if(hit){c.said=said;c.hit=hit;c.side=!vRight(it).includes(hit)&&!vShow(it).includes(hit)&&hit!==it[2];
     c.done=true;learnVerb(c,true);
     h.className="rheard";h.innerHTML=near?`'${esc(near)}'로 들렸는데, <b>${esc(hit)}</b>로 칠게요`:`들린 말: <b>${esc(said)}</b>`;$("rbox").className="rbox ok";renderRead();verbFinish(c);return;}
