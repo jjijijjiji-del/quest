@@ -2055,8 +2055,18 @@ function logEvent(c,score,dur){
 let syncBusy=false,syncTimer=null;
 function syncSoon(ms=20000){if(!syncCfg.token)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncUp,ms);}
 const b64=s=>btoa(unescape(encodeURIComponent(s)));
-function gh(path,opt={}){return fetch("https://api.github.com/repos/"+syncCfg.repo+"/contents/"+path,Object.assign({cache:"no-store"},opt,
-  {headers:Object.assign({Authorization:"Bearer "+syncCfg.token.trim(),Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},opt.headers||{})}));}
+// 앱에서는 폰의 기본 통신(CapacitorHttp)으로 보냄 — 웹뷰 fetch는 CORS 등으로 막힐 수 있어서
+const NHTTP=isApp?((CAP.Plugins&&CAP.Plugins.CapacitorHttp)||plug("CapacitorHttp")):null;
+async function gh(path,opt={}){
+  const url="https://api.github.com/repos/"+syncCfg.repo+"/contents/"+path,
+    headers=Object.assign({Authorization:"Bearer "+syncCfg.token.trim(),Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"quest-app"},opt.headers||{});
+  if(NHTTP){
+    const r=await NHTTP.request({url,method:opt.method||"GET",headers,data:opt.body?JSON.parse(opt.body):undefined,responseType:"text",connectTimeout:15000,readTimeout:20000});
+    const txt=typeof r.data==="string"?r.data:JSON.stringify(r.data);
+    return {ok:r.status>=200&&r.status<300,status:r.status,text:async()=>txt,json:async()=>JSON.parse(txt)};
+  }
+  return fetch(url,Object.assign({cache:"no-store"},opt,{headers}));
+}
 function todaySum(d){const t=state.today;if(!t||t.date!==d)return null;
   return {count:t.count,min:Math.round((t.sec||0)/60),skills:Object.fromEntries(ALLK.filter(k=>t[k]&&t[k].n).map(k=>[k,{n:t[k].n,ok:t[k].ok,part:t[k].part,rv:t[k].rv,lv0:t[k].lv0}]))};}
 async function syncUp(){
@@ -2078,7 +2088,7 @@ async function syncUp(){
     }
     const old=dkey(new Date(Date.now()-15*864e5));for(const o of [sent,shas])for(const d in o)if(d<old)delete o[d];
     if(days.length)syncCfg.upAt=Date.now();syncCfg.err="";
-  }catch(e){syncCfg.err=String(e&&e.message||e);if(/Failed to fetch|NetworkError|network/i.test(syncCfg.err))syncCfg.err="인터넷 연결이 안 돼서 다음에 보낼게요";}
+  }catch(e){syncCfg.err=String(e&&e.message||e);if(/Failed to fetch|NetworkError|network|UnknownHost|timeout/i.test(syncCfg.err))syncCfg.err="인터넷 연결이 안 돼서 다음에 보낼게요 ("+syncCfg.err.slice(0,60)+")";}
   syncBusy=false;syncSave();renderSyncBox();
 }
 const VBASE=VERBQ.length;
