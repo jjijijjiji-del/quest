@@ -732,7 +732,9 @@ function toKo(n){if(!n)return"영";const m=Math.floor(n/10000);return (m?(m===1?
 const PLACE=["일","십","백","천","만","십만","백만"];
 /* 듣고 쓰기 힌트: 틀리면 앞자리를 알려 주고 나머지 칸만 쓰게 함
    첫 번째: 쉼표 앞 덩어리(67,???원 · 205,???원 · 4,???,???원), 세 자리 금액은 맨 앞 한 자리(3??원) · 그 뒤로 틀릴 때마다 한 자리씩 더 */
-const hintPre=c=>c&&c.k==="listen"&&!c.rv&&c.hint?String(c.t).slice(0,c.hint):"";
+const hintPre=c=>c&&(c.k==="listen"||c.k==="rep")&&!c.rv&&c.hint?String(c.t).slice(0,c.hint):"";
+// 따라 말하기 화면용: 67,???
+function hintMask(c){const T=String(c.t),hp=hintPre(c),L=T.length;return T.split("").map((_,i)=>(i&&(L-i)%3===0?",":"")+(i<hp.length?hp[i]:"?")).join("");}
 function hintMore(c){const L=String(c.t).length,first=L<=3?1:(L%3||3);c.hint=Math.min(c.hint?c.hint+1:first,L-1);}
 function toKoParts(n){
   const m=Math.floor(n/10000),r=n%10000,parts=[],u=["천","백","십",""],t=String(r).padStart(4,"0");
@@ -2682,7 +2684,7 @@ function renderRead(){
   $("rSub").textContent=R?(c.rv?"숫자를 보면서 따라 말해 보세요":"들은 금액을 그대로 따라 말해 보세요"):"소리 내어 읽어 보세요";
   $("rListen").hidden=!R;
   $("rListen").querySelector("span").textContent=c&&c.rp>=1?"천천히 다시":"다시 듣기";
-  $("rNum").textContent=c?(R&&!c.rv?"🔊 ? 원":Number(c.t).toLocaleString("ko-KR")+"원"):"";fitNum();
+  $("rNum").textContent=c?(R&&!c.rv?(hintPre(c)?hintMask(c)+"원":"🔊 ? 원"):Number(c.t).toLocaleString("ko-KR")+"원"):"";fitNum();
   $("rKo").hidden=!(c&&c.rv);if(c)$("rKo").textContent=toKo(c.t)+" 원";
   $("rHint").textContent=R?"👀 숫자 보기":"🔊 정답 듣기";
   $("rOk").hidden=!(c&&c.tries>0&&!listening);
@@ -2774,9 +2776,9 @@ function handleHeard(ms,err){
   }
   if(c.tries===0&&!c.rv&&heard!=null)c.miss=String(heard);
   {const L=state.readLog||(state.readLog=[]);L.push({t:c.t,said,at:Date.now()});if(L.length>20)L.splice(0,L.length-20);}
-  c.tries++;save();
+  c.tries++;const hn=c.k==="rep"&&!c.rv&&(c.hint||0)<String(c.t).length-1;if(hn)hintMore(c);save();
   h.className="rheard no";
-  h.innerHTML=`이렇게 들렸어요: <b>${said}</b>${heard!=null?` (${Number(heard).toLocaleString("ko-KR")}원)`:""}<br>${c.k==="rep"?(c.rv?"숫자를 보면서 따라 말해 보세요":"다시 듣고 따라 말해 볼까요?"):c.rv?"정답을 듣고 따라 읽어 보세요":"다시 한 번 읽어 볼까요?"}`;
+  h.innerHTML=`이렇게 들렸어요: <b>${said}</b>${heard!=null?` (${Number(heard).toLocaleString("ko-KR")}원)`:""}<br>${c.k==="rep"?(c.rv?"숫자를 보면서 따라 말해 보세요":hn?(c.tries===1?"앞자리를 알려 줄게요. ":"한 자리 더 알려 줄게요. ")+"다시 듣고 따라 말해 볼까요?":"다시 듣고 따라 말해 볼까요?"):c.rv?"정답을 듣고 따라 읽어 보세요":"다시 한 번 읽어 볼까요?"}`;
   if(c.k==="rep"&&!c.rv)setTimeout(()=>{if(state.cur===c&&!listening)speak();},700);
   const b=$("rbox");b.className="rbox no";b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");
   renderRead();
