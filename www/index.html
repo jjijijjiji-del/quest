@@ -196,6 +196,9 @@ body{margin:0;-webkit-user-select:none;user-select:none}
 .mrow .msg{flex:1;min-width:0;text-align:left;font-size:17px;min-height:0}
 .mini{flex:none;border:2px solid var(--accent);border-radius:12px;background:var(--surface);font-size:16px;font-weight:700;padding:7px 12px}
 .mini.primary{background:var(--accent);color:var(--accent-ink)}
+/* 맞힌 뒤 '다음 문제': 화면 아래 가운데 크게 (아무 데나 눌러 넘기면 문제를 다시 볼 때 실수로 넘어가서) */
+.bignext{flex:none;width:100%;border:none;border-radius:16px;background:var(--accent);color:var(--accent-ink);font-size:22px;font-weight:800;padding:16px;min-height:60px}
+.mini.primary.bignext{font-size:22px;padding:16px}
 #play .rev{flex:none;padding:8px 10px;gap:6px;border-width:2px}
 .revtop{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;justify-content:center}
 #play .rev .big{font-size:26px}
@@ -631,7 +634,7 @@ body.lock .app>section:not([hidden]){flex:1;min-height:0;height:auto!important}
   <div class="tqq" id="qAsk"></div>
   <div class="ctext tqt" id="qText" hidden></div>
   <div class="tqopts" id="qOpts"></div>
-  <div class="mrow"><button class="mini primary" type="button" id="qNext" hidden>다음 문제 →</button></div>
+  <button class="bignext" type="button" id="qNext" hidden>다음 문제 →</button>
 </section>
 <section id="cmdv" hidden>
   <div class="ptop">
@@ -2444,7 +2447,7 @@ function renderChk(c){
   const D=c.done,n=c.items.length;
   $("qSpeak").querySelector("span").textContent=tqBusy?"듣는 중…":c.rp>=1||c.tries?"천천히 다시":"다시 듣기";$("qSpeak").disabled=tqBusy;
   $("qMsg").textContent=tqBusy?"가격표를 보면서 잘 들어 보세요":D?(c.tries?"맞았어요!":"맞았어요! 👏"):c.heard?(c.tries?"다시 들어 보고 골라 보세요":"다르게 말한 물건을 누르세요"):"가격표를 먼저 보세요";
-  $("qAsk").textContent="가격표랑 다르게 말한 물건은?";
+  $("qAsk").textContent="가격표와 다른 것은?";
   const t=$("qText");t.hidden=!D;if(D)t.innerHTML=c.diff<0?"다 가격표대로 말했어요":`“${chkSaid(c)}”`;
   const O=$("qOpts");O.classList.add("chk");O.classList.remove("wait");O.classList.toggle("dim",tqBusy&&!D);
   const B=c.items.map((x,i)=>`<button type="button" data-i="${i}" class="tag${D&&i===c.diff?" ok":(c.no||[]).includes(i)?" no":""}"${D||(c.no||[]).includes(i)?" disabled":""}><span class="tn">${esc(x[0])}</span><span class="tp">${won(c.tag[i])}</span>${D&&i===c.diff?`<span class="ts">말한 값 ${won(x[1])}</span>`:""}</button>`);
@@ -2646,7 +2649,7 @@ function renderRead(){
   const c=state.cur,[info,w]=progInfo(),R=!!(c&&c.k==="rep");
   $("rInfo").innerHTML=info;$("rBar").style.width=w+"%";
   if(c&&c.k==="verb")return renderVerb(c);
-  $("rNum").classList.remove("vq");$("mic").disabled=false;
+  $("rNum").classList.remove("vq");$("mic").disabled=false;$("rSkip").classList.remove("bignext");$("mic").hidden=false;
   // 따라 말하기: 금액은 숨기고 들려줌. 두 번 틀려 '숫자 보기'를 누르면 보여 줌
   $("rSub").textContent=R?(c.rv?"숫자를 보면서 따라 말해 보세요":"들은 금액을 그대로 따라 말해 보세요"):"소리 내어 읽어 보세요";
   $("rListen").hidden=!R;
@@ -2674,7 +2677,7 @@ function renderVerb(c){
   $("rListen").hidden=true;
   $("rHint").hidden=!!(listening||D||k>=V_FULL);$("rHint").textContent="💡 힌트 보기";
   $("rOk").hidden=!(c.said0&&!listening&&!D);$("rOk").textContent="이것도 맞아요 ⭕";
-  $("rSkip").hidden=!(!listening&&(c.fin||(c.rv&&!D)));$("rSkip").textContent="다음 문제 →";
+  $("rSkip").hidden=!(!listening&&(c.fin||(c.rv&&!D)));$("rSkip").textContent="다음 문제 →";$("rSkip").classList.toggle("bignext",!!c.fin);$("mic").hidden=!!c.fin;
   $("mic").classList.toggle("on",listening);$("mic").disabled=!!D;
   $("micTxt").textContent=listening?"듣고 있어요…":D?"잘했어요!":c.rv?"누르고 따라 말하기":c.said0?"다시 말하기":"누르고 말하기";
 }
