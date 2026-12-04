@@ -2824,10 +2824,10 @@ function renderRead(){
 }
 // 동사 말하기 화면 (보고 읽기 화면을 같이 씀)
 function renderVerb2(c,it){
-  const m=it[1].match(/^(.*\s)?(\S+)$/),ctx=m[1]?m[1].trim():"",last=m[2],D=c.done,a=it[2];
-  $("rSub").textContent=D?(c.hit&&c.hit!==a?`맞았어요! ${a}라고도 해요`:"맞았어요!"):c.rv?"보고 따라 말해 보세요":c.tries?"첫 글자를 보고 말해 보세요":"설명과 첫소리를 보고 말해 보세요";
+  const m=it[1].match(/^(.*\s)?(\S+)$/),ctx=m[1]?m[1].trim():"",last=m[2],D=c.done,a=it[2],A=vRight(it).slice(0,2);  // 보이는 정답은 최대 둘 (걸어요 / 걸어가요)
+  $("rSub").textContent=D?(c.hit&&A.some(v=>v!==c.hit)?`맞았어요! ${A.filter(v=>v!==c.hit).join(", ")}라고도 해요`:"맞았어요!"):c.rv?"보고 따라 말해 보세요":c.tries?"첫 글자를 보고 말해 보세요":"설명과 첫소리를 보고 말해 보세요";
   const n=$("rNum");n.classList.add("vq");n.style.fontSize="";
-  const bt=D?c.hit:c.rv?a:c.tries?vFirst(a):vChoAll(a);
+  const bt=D?c.hit:A.map(v=>c.rv?v:c.tries?vFirst(v):vChoAll(v)).join(" / ");
   n.innerHTML=`${ctx?`<span class="ctx">${esc(ctx)}</span>`:""}${esc(last)}<span class="blank ${D?"full":"h"}">${esc(bt)}</span>`;
   const ko=$("rKo");ko.hidden=false;ko.innerHTML=`<div class="vdesc">💡 ${esc(it[5])}</div>`;
   $("rListen").hidden=true;
