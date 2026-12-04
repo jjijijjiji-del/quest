@@ -467,6 +467,11 @@ body.lock .app>section:not([hidden]){flex:1;min-height:0;height:auto!important}
         <div class="stepper" data-k="add"><span class="slab">덧셈</span><button type="button" data-d="-1" aria-label="덧셈 레벨 내리기">−</button><b></b><button type="button" data-d="1" aria-label="덧셈 레벨 올리기">+</button></div>
         <div class="stepper" data-k="mul"><span class="slab">곱셈</span><button type="button" data-d="-1" aria-label="곱셈 레벨 내리기">−</button><b></b><button type="button" data-d="1" aria-label="곱셈 레벨 올리기">+</button></div>
       </div>
+      <div class="row" id="syncRow"><span class="lab">기록 자동으로 보내기 · 푼 기록을 Claude가 보고 문제를 맞춰요. 이름 같은 개인 정보는 보내지 않아요</span>
+        <input id="syncTok" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="github_pat_… 토큰 붙여 넣기" style="flex:1 1 220px;font:inherit;font-size:15px;padding:8px 12px;border:2px solid var(--line);border-radius:10px;background:var(--key);color:var(--ink)">
+        <button class="chip" type="button" id="syncGo">저장하고 지금 보내기</button>
+        <span class="note" id="syncStat" style="width:100%"></span>
+      </div>
       <div class="row"><span class="lab">기타</span>
         <button class="chip" type="button" id="retest">실력 확인 다시 하기</button>
         <button class="chip warn" type="button" id="wipe">기록 모두 지우기</button>
@@ -2022,7 +2027,94 @@ function renderSync(){
   if(!canTTS)t+=" 이 기기는 소리 읽기가 안 돼서 보호자가 읽어 주는 방식으로 진행해요.";
   else if(TTS&&ttsOk===false)t+=" 한국어 음성이 설치되어 있지 않아요. 폰 설정 → 텍스트 음성 변환에서 Google 음성 엔진의 한국어 음성을 받아 주세요.";
   $("syncNote").textContent=t;
+  renderSyncBox();
 }
+/* ---------- 기록 보내기 · 문제 받기 (GitHub 비공개 저장소 quest-data) ----------
+   - 푼 문제마다 기록(무슨 문제, 뭐라고 답했는지, 몇 번 만에, 걸린 시간)을 남기고, 20초 뒤나 앱을 닫을 때 logs/날짜.json 으로 올림
+   - 앱을 켜거나 다시 볼 때 app/daily.json 을 받아 옴 ({id, verb:[[레벨,문장,정답,"다른 답",묶음],…]} → 동사 문제에 더함)
+   - 토큰은 이 폰에만, 백업·내보내기에 들어가지 않게 따로 저장. 기록에 이름 같은 개인 정보는 없음 */
+const SYNCK="lwm_sync";
+let syncCfg={repo:"jjijijjiji-del/quest-data",token:""};
+try{Object.assign(syncCfg,JSON.parse(localStorage.getItem(SYNCK)||"{}"));}catch(e){}
+const syncSave=()=>{try{localStorage.setItem(SYNCK,JSON.stringify(syncCfg));}catch(e){}};
+if(APP&&APP.getInfo)APP.getInfo().then(i=>{syncCfg.ver=i.version;}).catch(()=>{});
+function att(x){const c=state.cur;if(c&&x!=null)(c.att||(c.att=[])).push(String(x).slice(0,80));}
+function qDesc(c){try{
+  if(c.k==="verb"){const it=VERBQ[c.vi];return it[1]+" ___ ("+it[2]+(it[3]?" / "+it[3]:"")+")";}
+  if(c.k==="tq"){const it=TQ[c.qi];return it[1]+" → "+it[2]+" ("+it[3]+")";}
+  if(c.chk)return c.id;
+  if(c.k==="cmd")return (c.text||"")+" → "+(c.ans||[]).join(",");
+  if(c.k==="seq")return (c.items||[]).join(",");
+  if(isMath(c.k))return c.a+(c.k==="add"?"+":"×")+c.b+"="+c.t;
+  return String(c.t);}catch(e){return "";}}
+function logEvent(c,score,dur){
+  const L=state.elog||(state.elog=[]);
+  L.push({d:dkey(),at:new Date().toTimeString().slice(0,5),k:c.k,lv:c.lv||null,q:qDesc(c),a:c.att||[],tries:c.tries,rv:!!c.rv,sc:score,sec:Math.round(dur),rev:!!c.review||undefined});
+  if(L.length>800)L.splice(0,L.length-800);
+  syncSoon();}
+let syncBusy=false,syncTimer=null;
+function syncSoon(ms=20000){if(!syncCfg.token)return;clearTimeout(syncTimer);syncTimer=setTimeout(syncUp,ms);}
+const b64=s=>btoa(unescape(encodeURIComponent(s)));
+function gh(path,opt={}){return fetch("https://api.github.com/repos/"+syncCfg.repo+"/contents/"+path,Object.assign({cache:"no-store"},opt,
+  {headers:Object.assign({Authorization:"Bearer "+syncCfg.token.trim(),Accept:"application/vnd.github+json","X-GitHub-Api-Version":"2022-11-28"},opt.headers||{})}));}
+function todaySum(d){const t=state.today;if(!t||t.date!==d)return null;
+  return {count:t.count,min:Math.round((t.sec||0)/60),skills:Object.fromEntries(ALLK.filter(k=>t[k]&&t[k].n).map(k=>[k,{n:t[k].n,ok:t[k].ok,part:t[k].part,rv:t[k].rv,lv0:t[k].lv0}]))};}
+async function syncUp(){
+  if(!syncCfg.token||syncBusy)return;
+  syncBusy=true;clearTimeout(syncTimer);
+  try{
+    const L=state.elog||[],sent=syncCfg.sent||(syncCfg.sent={}),shas=syncCfg.sha||(syncCfg.sha={});
+    const days=[...new Set(L.map(e=>e.d))].filter(d=>L.filter(e=>e.d===d).length!==sent[d]).slice(-7);
+    for(const d of days){
+      const ev=L.filter(e=>e.d===d),path="logs/"+d+".json";
+      // 한 문제 = 한 줄 (읽기 쉽게)
+      const head=JSON.stringify({date:d,sent:new Date().toISOString(),ver:syncCfg.ver||"",levels:Object.fromEntries(ALLK.filter(k=>SK(k)&&SK(k).level!=null).map(k=>[k,SK(k).level])),today:todaySum(d)});
+      const body=head.slice(0,-1)+',"events":[\n'+ev.map(e=>JSON.stringify(e)).join(",\n")+"\n]}\n";
+      const put=sha=>gh(path,{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify({message:"기록 "+d,content:b64(body),sha})});
+      let r=await put(shas[d]);
+      if(r.status===409||r.status===422){const g=await gh(path);const sha=g.ok?(await g.json()).sha:undefined;r=await put(sha);}
+      if(!r.ok)throw new Error(r.status===401?"토큰이 틀렸거나 만료됐어요":r.status===403||r.status===404?"저장소 권한이 없어요 ("+r.status+")":"올리기 실패 ("+r.status+")");
+      shas[d]=(await r.json()).content.sha;sent[d]=ev.length;
+    }
+    const old=dkey(new Date(Date.now()-15*864e5));for(const o of [sent,shas])for(const d in o)if(d<old)delete o[d];
+    if(days.length)syncCfg.upAt=Date.now();syncCfg.err="";
+  }catch(e){syncCfg.err=String(e&&e.message||e);if(/Failed to fetch|NetworkError|network/i.test(syncCfg.err))syncCfg.err="인터넷 연결이 안 돼서 다음에 보낼게요";}
+  syncBusy=false;syncSave();renderSyncBox();
+}
+const VBASE=VERBQ.length;
+// 받은 동사 문제를 기본 문제 뒤에 붙임. 풀고 있는 문제가 받은 문제면 다음에 바꿈
+function applyDaily(d,force){
+  const c=state.cur;if(!force&&c&&c.k==="verb"&&c.vi>=VBASE)return;
+  VERBQ.length=VBASE;
+  if(d&&Array.isArray(d.verb))d.verb.forEach(x=>{if(Array.isArray(x)&&typeof x[1]==="string"&&typeof x[2]==="string")VERBQ.push([Math.min(3,Math.max(1,+x[0]||1)),x[1],x[2],typeof x[3]==="string"?x[3]:"",x[4]||"추가"]);});
+  const s=SK("verb"),id=d&&d.id||"";
+  if(s&&s.dailyId!==id){if(s.vmiss)s.vmiss=s.vmiss.filter(i=>i<VBASE);if(s.vok)for(const i in s.vok)if(+i>=VBASE)delete s.vok[i];s.dailyId=id;save();}
+}
+let downBusy=false;
+async function syncDown(){
+  if(!syncCfg.token||downBusy)return;downBusy=true;
+  try{const r=await gh("app/daily.json",{headers:{Accept:"application/vnd.github.raw+json"}});
+    if(r.status===404){syncCfg.daily=null;}
+    else if(!r.ok)throw new Error(r.status===401?"토큰이 틀렸거나 만료됐어요":"받기 실패 ("+r.status+")");
+    else syncCfg.daily=JSON.parse(await r.text());
+    syncCfg.downAt=Date.now();syncCfg.derr="";applyDaily(syncCfg.daily);
+  }catch(e){syncCfg.derr=String(e&&e.message||e);if(/Failed to fetch|NetworkError|network/i.test(syncCfg.derr))syncCfg.derr="인터넷 연결이 안 돼서 받지 못했어요";}
+  downBusy=false;syncSave();renderSyncBox();
+}
+const shm=t=>{const d=new Date(t);return (d.getMonth()+1)+"/"+d.getDate()+" "+String(d.getHours()).padStart(2,"0")+":"+String(d.getMinutes()).padStart(2,"0");};
+function renderSyncBox(){
+  const el=$("syncStat");if(!el)return;
+  $("syncTok").placeholder=syncCfg.token?"토큰 저장됨 · 바꾸려면 새로 붙여 넣기":"github_pat_… 토큰 붙여 넣기";
+  if(!syncCfg.token){el.textContent="아직 연결 안 됨";return;}
+  const L=state.elog||[],wait=L.filter(e=>e.d===dkey()).length-((syncCfg.sent||{})[dkey()]||0);
+  const nv=syncCfg.daily&&Array.isArray(syncCfg.daily.verb)?syncCfg.daily.verb.length:0;
+  el.textContent=[syncCfg.err?"⚠️ "+syncCfg.err:"✅ 연결됨"+(syncCfg.upAt?" · 마지막 보냄 "+shm(syncCfg.upAt):"")+(wait>0?" · 보낼 기록 "+wait+"개":""),
+    syncCfg.derr?"⚠️ "+syncCfg.derr:syncCfg.downAt?"받은 문제: 동사 "+nv+"개 ("+shm(syncCfg.downAt)+" 확인)":""].filter(Boolean).join("\n");
+  el.style.whiteSpace="pre-line";
+}
+$("syncGo").onclick=()=>{const v=$("syncTok").value.trim();if(v){syncCfg.token=v;syncCfg.err="";$("syncTok").value="";}syncSave();renderSyncBox();if(syncCfg.token){$("syncStat").textContent="보내는 중…";syncUp();syncDown();}};
+applyDaily(syncCfg.daily,true);
+setTimeout(()=>{syncDown();syncUp();},2500);
 $("retest").onclick=()=>{SKILLS().forEach(k=>{const s=SK(k);s.placement={lv:s.level||startLv(k),hist:[]};});state.cur=null;state.lastSkill=null;save();startPlay();};
 $("wipe").onclick=()=>{if(!wipeArmed){wipeArmed=true;renderSettings();setTimeout(()=>{wipeArmed=false;renderSettings();},4000);return;}
   wipeArmed=false;const s=state.settings;state=fresh();state.settings=s;save();renderHome();};
@@ -2222,6 +2314,7 @@ function check(){
   if(busy||!input||!state.cur)return;
   const c=state.cur;
   const full=hintPre(c)+input;if(hintPre(c)&&full.length!==String(c.t).length)return;
+  att(c.k==="dig"?input:full);
   if(c.k==="dig"?input===c.t:+full===c.t)return onCorrect();
   const cue=c.rv||guardian()?null:errCue(c,full);
   if(c.tries===0&&!c.rv){if(c.k==="sent")learnSent(c,input);else if(c.k==="dig")learnDig(c,input);else learn("listen",c.t,input);}
@@ -2279,6 +2372,7 @@ function record(score){
   const dur=Math.min(150,Math.max(1,(Date.now()-(c.ts||Date.now()))/1000))+1.6;
   t.sec=(t.sec||0)+dur;s.avgSec=s.avgSec?+(s.avgSec*.8+dur*.2).toFixed(1):+dur.toFixed(1);
   t.count++;tk.n++;
+  try{logEvent(c,score,dur);}catch(e){}
   if(c.tries===0&&!c.rv)tk.ok++;else if(score>0)tk.part++;
   if(c.rv)tk.rv++;
   if(tk.lv0==null&&s.level!=null)tk.lv0=s.level;
@@ -2498,10 +2592,10 @@ function renderChk(c){
   O.querySelectorAll("button").forEach(b=>b.onclick=()=>chkPick(+b.dataset.i));
   $("qNext").hidden=!c.fin;
 }
-function chkPick(i){const c=state.cur;if(!c||!c.chk||c.done||tqBusy||busy||!c.heard)return;
+function chkPick(i){const c=state.cur;if(!c||!c.chk||c.done||tqBusy||busy||!c.heard)return;att(i<0?"다 맞아요":c.items[i]&&c.items[i][0]);
   if(i===c.diff){c.done=true;renderTq();onCorrect();return;}
   c.no=(c.no||[]).concat(i);c.tries++;save();renderTq();setTimeout(()=>{if(state.cur===c&&!c.done)tqPlay();},500);}
-function tqPick(i){const c=state.cur;if(!c||c.k!=="tq"||c.done||tqBusy||busy)return;const it=TQ[c.qi];
+function tqPick(i){const c=state.cur;if(!c||c.k!=="tq"||c.done||tqBusy||busy)return;const it=TQ[c.qi];att(c.opts[i]);
   if(c.opts[i]===it[3]){c.done=true;learnTq(c,true);renderTq();onCorrect();return;}
   c.no=(c.no||[]).concat(i);c.tries++;if(c.tries===1)learnTq(c,false);save();
   // 틀리면 천천히 한 번 더 들려줌
@@ -2544,6 +2638,7 @@ function tapCmd(id){
 const sameSet=(a,b)=>a.slice().sort().join()===b.slice().sort().join();
 function checkCmd(){
   const c=state.cur;if(!c||busy)return;
+  att(c.taps.join(","));
   const ok=c.ordered?c.taps.length===c.ans.length&&c.taps.every((id,i)=>id===c.ans[i]):sameSet(c.taps,c.ans);
   if(ok){c.mark=null;return onCorrect();}
   if(c.tries===0&&!c.rv)learnCmd(c,c.taps);
@@ -2733,7 +2828,7 @@ function verbHeard(c,ms){
   const wrong=hit?null:Object.keys(VNOTE).find(v=>!all.includes(v)&&vSays(ms,v));
   if(!hit&&!wrong){const T=vRight(it).concat(((SK("verb").vok||{})[c.vi])||[]);for(const v of T){const u=vNear(ms,v);if(u){hit=v;near=u;break;}}}
   // 들린 후보 여러 개 중 판정에 쓴 것을 보여 줌 (첫 후보가 '불러요'여도 둘째 후보 '둘러요'로 판정했으면 둘러요로)
-  const said=(hit&&!near?ms.find(m=>vSays([m],hit)):wrong?ms.find(m=>vSays([m],wrong)):null)||ms[0];
+  const said=(hit&&!near?ms.find(m=>vSays([m],hit)):wrong?ms.find(m=>vSays([m],wrong)):null)||ms[0];att(ms.slice(0,3).join(" | "));
   if(hit){c.said=said;c.hit=hit;c.side=!vRight(it).includes(hit)&&!vShow(it).includes(hit)&&hit!==it[2];
     c.done=true;learnVerb(c,true);
     h.className="rheard";h.innerHTML=near?`'${esc(near)}'로 들렸는데, <b>${esc(hit)}</b>로 칠게요`:`들린 말: <b>${esc(said)}</b>`;$("rbox").className="rbox ok";renderRead();verbFinish(c);return;}
@@ -2777,7 +2872,7 @@ function handleHeard(ms,err){
   // 인식기가 가장 그럴듯하다고 고른 첫 번째 결과로만 판정 (숫자가 하나도 없을 때만 다음 후보를 봄)
   let said=ms[0];if(!NUMCH.test(said)){const alt=ms.find(m=>NUMCH.test(m));if(alt)said=alt;}
   if(c.cont){said=c.cont+" "+said;c.cont=null;}
-  let heard=parseKoNum(said);
+  let heard=parseKoNum(said);att(said);
   // 첫 후보가 틀려도 다른 후보 중에 정답으로 읽히는 게 있으면 맞게 (오만구천팔 원 → '59,800원' / '5만 9천8원' 처럼 갈리는 경우)
   if(heard!==c.t&&!c.cont){const alt=ms.find(m=>parseKoNum(m)===c.t);if(alt){said=alt;heard=c.t;}}
   // 앞부분만 들렸으면(중간에 쉬어서 인식이 끝남) 저절로 이어서 들음 — 한 번만
@@ -2985,7 +3080,7 @@ document.addEventListener("keydown",e=>{
   if(screen!=="play")return;
   if(/^[0-9]$/.test(e.key))press(e.key);else if(e.key==="Backspace")press("⌫");else if(e.key==="Enter")check();
 });
-document.addEventListener("visibilitychange",()=>{if(!document.hidden&&screen==="home")renderHome();});
+document.addEventListener("visibilitychange",()=>{if(document.hidden)syncUp();else{if(screen==="home")renderHome();syncDown();}});
 buildPad();
 bindSeq();
 bindCmd();bindTq();
@@ -3000,7 +3095,7 @@ if(APP){
     if(!$("ov").hidden)return;
     if(screen==="home")APP.exitApp();else{try{TTS&&TTS.stop();}catch(e){}show("home");}
   });
-  APP.addListener("appStateChange",s=>{if(s.isActive){scheduleReminders();if(screen==="home")renderHome();}});
+  APP.addListener("appStateChange",s=>{if(s.isActive){scheduleReminders();if(screen==="home")renderHome();}else syncUp();});
 }
 </script>
 
