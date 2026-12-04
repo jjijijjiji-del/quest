@@ -2099,7 +2099,7 @@ function showIntro(k){
   $("placed").innerHTML=`<div class="card center intro">
     <div class="iic">${TICON[k]}</div>
     <h2>${state.today.count?"이번엔 ":""}${TNAME[k]}${state.today.count?(isMath(k)?"이에요":"예요"):"부터 해요"}</h2>
-    <div>${k==="tq"?"짧은 문장을 들려줘요. 질문에 맞는 답을 골라요.<br>시간·요일·장소·숫자를 잘 들어 보세요.":k==="verb"?"문장을 보고 빈칸에 들어갈 말을 🎤 버튼을 누르고 말해요.<br>틀리면 첫소리부터 힌트가 하나씩 나와요.":k==="rep"?"금액을 들려줘요. 숫자는 보이지 않아요.<br>🎤 버튼을 누르고 들은 그대로 따라 말하세요.":k==="dig"?"숫자 몇 개를 차례로 들려줘요.<br>들은 순서대로 숫자를 쓰세요.":k==="cmd"?"지시를 듣고 그대로 그림을 누르세요.<br>잘 안 들리면 🔊 버튼을 다시 누르세요.":k==="seq"?"단어 몇 개를 차례로 들려줘요.<br>다 들은 다음, 들은 순서대로 그림을 누르세요.":k==="sent"?"가격표를 보면서 문장을 들어요.<br>가격표랑 다르게 말한 물건을 누르세요. 다 같으면 '다 맞아요'를 누르세요.":k==="add"?"덧셈 문제의 답을 숫자로 써요.<br>천천히 생각해도 괜찮아요.":k==="mul"?"곱셈 문제의 답을 숫자로 써요.<br>구구단을 떠올려 보세요.":R?"화면에 나온 금액을 소리 내어 읽어요.<br>🎤 버튼을 누르고 읽으면 돼요.":"들려주는 금액을 숫자로 써요.<br>잘 안 들리면 🔊 버튼을 다시 누르세요."}</div>
+    <div>${k==="tq"?"짧은 문장을 들려줘요. 질문에 맞는 답을 골라요.<br>시간·요일·장소·숫자를 잘 들어 보세요.":k==="verb"?"문장을 보고 빈칸에 들어갈 말을 🎤 버튼을 누르고 말해요.<br>첫소리 힌트 중에서 떠오르는 말 하나를 말하면 돼요.":k==="rep"?"금액을 들려줘요. 숫자는 보이지 않아요.<br>🎤 버튼을 누르고 들은 그대로 따라 말하세요.":k==="dig"?"숫자 몇 개를 차례로 들려줘요.<br>들은 순서대로 숫자를 쓰세요.":k==="cmd"?"지시를 듣고 그대로 그림을 누르세요.<br>잘 안 들리면 🔊 버튼을 다시 누르세요.":k==="seq"?"단어 몇 개를 차례로 들려줘요.<br>다 들은 다음, 들은 순서대로 그림을 누르세요.":k==="sent"?"가격표를 보면서 문장을 들어요.<br>가격표랑 다르게 말한 물건을 누르세요. 다 같으면 '다 맞아요'를 누르세요.":k==="add"?"덧셈 문제의 답을 숫자로 써요.<br>천천히 생각해도 괜찮아요.":k==="mul"?"곱셈 문제의 답을 숫자로 써요.<br>구구단을 떠올려 보세요.":R?"화면에 나온 금액을 소리 내어 읽어요.<br>🎤 버튼을 누르고 읽으면 돼요.":"들려주는 금액을 숫자로 써요.<br>잘 안 들리면 🔊 버튼을 다시 누르세요."}</div>
     ${test?`<div class="sub">먼저 실력 확인 ${TN(k)}문제로 시작 레벨을 정해요.</div>`:""}
     <button class="btn" type="button" id="introGo" style="width:100%">시작</button>
     <button class="link" type="button" id="introHome">처음 화면으로</button></div>`;
@@ -2693,7 +2693,7 @@ function renderRead(){
 }
 // 동사 말하기 화면 (보고 읽기 화면을 같이 씀)
 function renderVerb(c){
-  const it=VERBQ[c.vi],k=Math.min(c.tries,V_FULL),m=it[1].match(/^(.*\s)?(\S+)$/),ctx=m[1]?m[1].trim():"",last=m[2],D=c.done;
+  const it=VERBQ[c.vi],k=c.tries?V_FULL:V_OPT,m=it[1].match(/^(.*\s)?(\S+)$/),ctx=m[1]?m[1].trim():"",last=m[2],D=c.done;
   const R=c.opts||(c.opts=vOpts(it));
   $("rSub").textContent=D?(c.side?"맞아요! 이런 말도 돼요":R.length>1?"맞았어요! 이런 말들이 다 맞아요":"맞았어요!"):c.rv?(R.length>1?"이 중에서 하나 보고 말해 보세요":"보고 따라 말해 보세요"):k===V_OPT?(R.length>1?"이 중에서 하나 떠오르는 말을 해 보세요":"첫소리를 보고 말해 보세요"):"떠오르는 말을 편하게 말해 보세요 · 맞는 말이 여러 개예요";
   const n=$("rNum");n.classList.add("vq");n.style.fontSize="";
@@ -2710,7 +2710,8 @@ function renderVerb(c){
   $("micTxt").textContent=listening?"듣고 있어요…":D?"잘했어요!":c.rv?"누르고 따라 말하기":c.said0?"다시 말하기":"누르고 말하기";
 }
 // 힌트 한 칸 넘기기 (말을 하든, 힌트 버튼을 누르든)
-function vNext(c){c.tries=Math.min(c.tries+1,V_FULL);if(c.tries>=V_FULL)c.rv=true;if(c.tries===1)learnVerb(c,false);save();}
+// 처음부터 첫소리 힌트(맞는 말 전부)를 보여 줌 → 못 찾으면 전체 말을 보여 주고 따라 말하기
+function vNext(c){if(!c.tries)learnVerb(c,false);c.tries=1;c.rv=true;save();}
 function verbHeard(c,ms){
   const it=VERBQ[c.vi],all=vAll(it),h=$("rHeard"),said=ms[0];
   if(c.done)return;
@@ -2719,10 +2720,10 @@ function verbHeard(c,ms){
     c.done=true;learnVerb(c,true);
     h.className="rheard";h.innerHTML=`들린 말: <b>${esc(said)}</b>`;$("rbox").className="rbox ok";renderRead();verbFinish(c);return;}
   const wrong=Object.keys(VNOTE).find(v=>!all.includes(v)&&vSays(ms,v));
-  c.said0=said;const was=c.tries;vNext(c);
+  c.said0=said;const was=c.tries;if(!was)c.mine=true;vNext(c);
   // 틀려도 빨간 표시나 흔들기 없이, 다음 힌트만 차분히
   h.className="rheard";
-  h.innerHTML=`이렇게 들렸어요: <b>${esc(said)}</b><br>${wrong?esc(VNOTE[wrong])+"<br>":"그 말도 될 수 있어요. 여기서 찾는 말은 따로 있어요.<br>"}${was>=V_FULL?"보이는 말 중에서 하나 따라 말해 보세요. 어려우면 다음 문제로 넘어가도 돼요.":c.tries===V_FULL?"보이는 말 중에서 하나 따라 말해 보세요.":"첫소리를 보고 말해 볼까요?"}`;
+  h.innerHTML=`이렇게 들렸어요: <b>${esc(said)}</b><br>${wrong?esc(VNOTE[wrong])+"<br>":"그 말도 될 수 있어요. 여기서는 아래 말 중 하나를 연습해 봐요.<br>"}${was?"보이는 말 중에서 하나 따라 말해 보세요. 어려우면 다음 문제로 넘어가도 돼요.":"보이는 말 중에서 하나 말해 보세요."}`;
   $("rbox").className="rbox";
   renderRead();
 }
@@ -2787,12 +2788,12 @@ function bindRead(){
     if(c.k==="verb"){if(c.done)return;const it=VERBQ[c.vi];
       const w=(c.said0||"").replace(/[^가-힣\s]/g," ").trim().split(/\s+/).pop();  // 마지막 낱말 (달이 예뻐요 → 예뻐요)
       if(w&&/요$/.test(w)&&!vAll(it).includes(w)){const S=SK("verb"),o=S.vok||(S.vok={});(o[c.vi]=o[c.vi]||[]).push(w);}
-      if(c.tries<=1&&!c.rv)c.tries=0;c.hit=w&&/요$/.test(w)?w:it[2];c.done=true;c.side=c.hit!==it[2]&&!vShow(it).includes(c.hit);learnVerb(c,true);
+      if(c.mine){c.tries=0;c.rv=false;}c.hit=w&&/요$/.test(w)?w:it[2];c.done=true;c.side=c.hit!==it[2]&&!vShow(it).includes(c.hit);learnVerb(c,true);
       $("rHeard").className="rheard";$("rHeard").innerHTML="<b>좋아요! 다음부터 그 말도 맞게 칠게요.</b>";$("rbox").className="rbox ok";renderRead();verbFinish(c);return;}
     if(c.tries<=1&&!c.rv){c.tries=0;c.miss=null;}else flushMiss(c);
     $("rHeard").className="rheard";$("rHeard").textContent="";$("rbox").className="rbox ok";onCorrect();};
   $("rHint").onclick=()=>{const c=state.cur;if(!c)return;
-    if(c.k==="verb"){if(listening||c.done)return;vNext(c);$("rHeard").className="rheard";$("rHeard").textContent=c.tries===V_FULL?"정답을 보고 따라 말해 보세요.":"";renderRead();return;}
+    if(c.k==="verb"){if(listening||c.done)return;vNext(c);$("rHeard").className="rheard";$("rHeard").textContent="보이는 말 중에서 하나 따라 말해 보세요.";renderRead();return;}
     flushMiss(c);c.rv=true;save();
     $("rHeard").className="rheard";$("rHeard").textContent=c.k==="rep"?"숫자를 보면서 들은 대로 따라 말해 보세요":guardian()?"보호자가 정답을 읽어 주세요. 그다음 따라 읽어 보세요.":"듣고 따라 읽어 보세요";renderRead();speak();};
   $("rListen").onclick=()=>{const c=state.cur;if(!c||listening)return;c.rp=(c.rp||0)+1;save();renderRead();speak();};
