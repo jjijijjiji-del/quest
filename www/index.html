@@ -1476,7 +1476,8 @@ const HV=(()=>{
       tag[diff]=c[Math.floor(Math.random()*c.length)];}
     return{items:q.items,keys:q.keys,tag,diff};
   }
-  const sentOK=()=>on()&&!!sent(2);
+  // 문장(가격표 확인)은 보호자 녹음으로만 들려줘서, '앱 목소리'로 바꿔 둬도 녹음만 있으면 보이게
+  const sentOK=()=>(local.size>0||Object.keys(baked).length>0)&&!!sent(2);
 
   // ---- 숫자 듣기: 숫자 줄 → 조각과 쉬는 시간 ----
   // 한 묶음(2~5개)은 숫자마다 반 박자, 묶음이 있으면 묶음 안은 짧게·묶음 사이는 길게 (전화번호 불러 주듯)
