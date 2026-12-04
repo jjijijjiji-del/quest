@@ -97,6 +97,12 @@ public class SpeechInputPlugin extends Plugin {
 
     private void startListening(PluginCall call) {
         final long silenceMs = call.getInt("silenceMs", 3000).longValue();
+        // 정답 쪽으로 인식을 끌어 달라는 단어 목록 (안드로이드 13+, 인식기가 지원할 때만 반영됨)
+        final ArrayList<String> bias = new ArrayList<>();
+        try {
+            JSArray b = call.getArray("bias");
+            if (b != null) for (int i = 0; i < b.length(); i++) bias.add(b.getString(i));
+        } catch (Exception ignored) {}
         getActivity().runOnUiThread(() -> {
             if (pending != null) {
                 finish(null, 8);
@@ -152,6 +158,9 @@ public class SpeechInputPlugin extends Plugin {
             intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, silenceMs);
             intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, silenceMs);
             intent.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 1500L);
+            if (!bias.isEmpty() && android.os.Build.VERSION.SDK_INT >= 33) {
+                intent.putStringArrayListExtra(RecognizerIntent.EXTRA_BIASING_STRINGS, bias);
+            }
             try {
                 recognizer.startListening(intent);
             } catch (Exception e) {

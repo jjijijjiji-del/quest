@@ -950,6 +950,16 @@ function vSays(cands,v){
   return cands.some(m=>{const T=vN(m).replace(/[^가-힣\s]/g," ").split(/\s+/).filter(Boolean),U=T.concat(T.slice(1).map((t,i)=>T[i]+t));
     return U.some(u=>(u.startsWith(core)&&/^(요|서|야|도|줘|놔|주|봐|버|볼|드|라|$)/.test(u.slice(core.length)))||(past&&u.startsWith(past)&&/^(어|다|습|$)/.test(u.slice(past.length))));});
 }
+/* 초성이 같고 모음·받침만 조금 다르면 그 말을 한 걸로 침 — 음성인식이 둘러요를 들려요로 잡는 경우
+   두 글자 말은 한 군데, 세 글자 이상은 두 군데까지 달라도 됨 */
+const vJ=ch=>{const x=ch.charCodeAt(0)-0xAC00;return x>=0&&x<11172?[Math.floor(x/588),Math.floor(x%588/28),x%28]:null;};
+function vNear(cands,v){
+  const t=v.replace(/\s/g,""),tj=[...t].map(vJ);if(tj.some(j=>!j))return null;const lim=t.length<=2?1:2;
+  for(const m of cands){const T=m.replace(/[^가-힣\s]/g," ").split(/\s+/).filter(Boolean),U=T.concat(T.slice(1).map((x,i)=>T[i]+x));
+    for(const u of U){if(u.length!==t.length)continue;const uj=[...u].map(vJ);let d=0,ok=true;
+      for(let i=0;i<t.length;i++){if(uj[i][0]!==tj[i][0]){ok=false;break;}d+=(uj[i][1]!==tj[i][1])+(uj[i][2]!==tj[i][2]);}
+      if(ok&&d>0&&d<=lim)return u;}}
+  return null;}
 const vAll=it=>[it[2]].concat(it[3]?it[3].split(",").map(v=>v.replace(/^~/,"")):[]).concat(((SK("verb").vok||{})[VERBQ.indexOf(it)])||[]);
 // 보여 주고 따라 말해 볼 다른 정답 (~ 붙은 변형·구어는 빼고)
 const vShow=it=>it[3]?it[3].split(",").filter(v=>v&&v[0]!=="~"):[];
@@ -2719,11 +2729,12 @@ function vNext(c){if(!c.tries)learnVerb(c,false);c.tries=1;c.rv=true;save();}
 function verbHeard(c,ms){
   const it=VERBQ[c.vi],all=vAll(it),h=$("rHeard"),said=ms[0];
   if(c.done)return;
-  const hit=all.find(v=>vSays(ms,v));
+  let hit=all.find(v=>vSays(ms,v)),near=null;
+  const wrong=hit?null:Object.keys(VNOTE).find(v=>!all.includes(v)&&vSays(ms,v));
+  if(!hit&&!wrong){const T=vRight(it).concat(((SK("verb").vok||{})[c.vi])||[]);for(const v of T){const u=vNear(ms,v);if(u){hit=v;near=u;break;}}}
   if(hit){c.said=said;c.hit=hit;c.side=!vRight(it).includes(hit)&&!vShow(it).includes(hit)&&hit!==it[2];
     c.done=true;learnVerb(c,true);
-    h.className="rheard";h.innerHTML=`들린 말: <b>${esc(said)}</b>`;$("rbox").className="rbox ok";renderRead();verbFinish(c);return;}
-  const wrong=Object.keys(VNOTE).find(v=>!all.includes(v)&&vSays(ms,v));
+    h.className="rheard";h.innerHTML=near?`'${esc(near)}'로 들렸는데, <b>${esc(hit)}</b>로 칠게요`:`들린 말: <b>${esc(said)}</b>`;$("rbox").className="rbox ok";renderRead();verbFinish(c);return;}
   c.said0=said;const was=c.tries;if(!was)c.mine=true;vNext(c);
   // 틀려도 빨간 표시나 흔들기 없이, 다음 힌트만 차분히
   h.className="rheard";
@@ -2742,7 +2753,9 @@ async function doListen(){
   if(listening){try{await SPEECH.stop();}catch(e){}return;}
   HV.stop();try{if(vAudio)vAudio.pause();}catch(e){}try{TTS?TTS.stop():speechSynthesis.cancel();}catch(e){}
   speechEnd=0;listening=true;$("rHeard").className="rheard";$("rHeard").textContent=state.cur.k==="verb"?"다 말하면 잠깐 기다리면 돼요":"다 읽으면 잠깐 기다리면 돼요";$("rbox").className="rbox";renderRead();
-  let r;try{r=await SPEECH.listen({silenceMs:3000});}catch(e){r={matches:[],error:-1};}
+  const vc=state.cur.k==="verb"?state.cur:null,vi=vc&&VERBQ[vc.vi],vl=vi&&vi[1].split(/\s+/).pop();
+  const bias=vi?[...new Set(vRight(vi).concat(((SK("verb").vok||{})[vc.vi])||[]))].flatMap(v=>[v,vl+" "+v]):undefined;
+  let r;try{r=await SPEECH.listen(bias?{silenceMs:3000,bias}:{silenceMs:3000});}catch(e){r={matches:[],error:-1};}
   listening=false;$("micIc").style.transform="";
   handleHeard(r.matches||[],r.error);
 }
