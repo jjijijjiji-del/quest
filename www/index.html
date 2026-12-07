@@ -2694,11 +2694,11 @@ const DTLV=[null,
 let dictAudio=null,dictTok=0,dictBusy=false;
 const dNorm=t=>t.trim().replace(/\s+/g," ");
 function dictStop(){dictTok++;dictBusy=false;try{if(dictAudio)dictAudio.pause();}catch(e){}}
-function dictPlay(){const c=state.cur;if(!c||c.k!=="dict")return;dictStop();const my=dictTok,slow=c.rp>=2||c.tries>0;
+function dictPlay(){const c=state.cur;if(!c||c.k!=="dict")return;dictStop();const my=dictTok;   // 받아쓰기는 늘 천천히(0.7배) 한 가지 소리
   try{HV.stop();if(vAudio)vAudio.pause();if(tqAudio)tqAudio.pause();}catch(e){}
   dictBusy=true;renderDict();
   const end=()=>{if(my!==dictTok)return;dictBusy=false;c.heard=true;save();renderDict();if(!c.done&&!c.fin)setTimeout(()=>{try{$("dIn").focus();}catch(e){}},50);};
-  const a=new Audio(`dict/${c.di}_${slow?"s":"d"}.ogg`);dictAudio=a;a.onended=end;a.onerror=end;a.play().catch(end);}
+  const a=new Audio(`dict/${c.di}_s.ogg`);dictAudio=a;a.onended=end;a.onerror=end;a.play().catch(end);}
 // 친 문장(T)과 정답(A)을 글자 단위로 맞춰서, 정답 칸마다 ok / bad(틀림·빠짐) / ins(앞에 더 친 글자 있음) 표시
 function dAlign(T,A){
   const n=T.length,m=A.length,D=[];for(let i=0;i<=n;i++){D.push(new Array(m+1).fill(0));D[i][0]=i;}for(let j=0;j<=m;j++)D[0][j]=j;
@@ -2718,7 +2718,7 @@ const dChoHint=a=>[...a].map(ch=>{const x=ch.charCodeAt(0)-0xAC00;return x>=0&&x
 function renderDict(){
   const c=state.cur,[info,w]=progInfo();$("dInfo").innerHTML=info;$("dBar").style.width=w+"%";
   if(!c||c.k!=="dict")return;const it=DICT[c.di],A=it[2],D=c.done,inp=$("dIn");
-  $("dSpeak").querySelector("span").textContent=dictBusy?"듣는 중…":c.rp>=1||c.tries?"천천히 다시":"다시 듣기";$("dSpeak").disabled=dictBusy;
+  $("dSpeak").querySelector("span").textContent=dictBusy?"듣는 중…":"다시 듣기";$("dSpeak").disabled=dictBusy;
   $("dMsg").textContent=dictBusy?"잘 들어 보세요":D?(c.alt?"맞았어요! 붙여 써도 되지만 띄어 쓰는 게 원칙이에요":c.tries||c.rv?"맞았어요!":"맞았어요! 👏"):c.rv?"정답을 보고 똑같이 쳐 보세요":c.marked?"빨간 칸을 고쳐 보세요":c.heard?"들은 문장을 쳐 보세요":"잘 들어 보세요";
   const ht=$("dHintTxt");ht.hidden=!(c.hint||c.rv)||D;ht.textContent=c.rv?A:dChoHint(A);
   // 칸: 확인 전에는 친 글자를 앞에서부터 채워 보여 주고, 확인 뒤에는 맞춰서 틀린 칸 표시
