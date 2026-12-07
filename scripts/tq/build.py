@@ -39,7 +39,7 @@ def say_p(v):
 def say_d(v):
     return v
 SAY = {"t": say_t, "r": say_r, "d": say_d, "p": say_p}
-def say(kind, v): return SAY[kind](v) if kind in SAY else say_num(v, kind)
+def say(kind, v): return v if kind == "w" else SAY[kind](v) if kind in SAY else say_num(v, kind)
 
 # ---- 틀린 보기 ----
 WD = ["월요일","화요일","수요일","목요일","금요일","토요일","일요일"]
@@ -56,7 +56,7 @@ def opts_t(v):
     c = [f"{p}{hh[0]}시{half}"]
     if p: c.append(f"{sw[p]}{h}시{half}")
     c.append(f"{p}{h}시{'' if half else ' 반'}")
-    if len(c) < 3 or not p: c.append(f"{p}{hh[-1] if len(hh)>1 else h-2}시{half}")
+    if len(c) < 3 or not p: c.append(f"{p}{hh[-1] if len(hh)>1 else (h-2 if h > 2 else h+2)}시{half}")
     if h == 12: c[0] = f"{p}2시{half}"          # 열두 시 ↔ 두 시 (소리가 비슷)
     return c[:3]
 def opts_d(v, sent=""):
@@ -101,13 +101,15 @@ def options(kind, v, sent):
 out = []
 for ln in open(sys.argv[1], encoding="utf-8"):
     if ln.startswith("#") or not ln.strip(): continue
-    lv, s, q = ln.rstrip("\n").split("|")
+    f = ln.rstrip("\n").split("|"); lv, s, q = f[:3]
+    manual = f[3].split(";") if len(f) > 3 and f[3].strip() else None   # [w:…] 문제는 틀린 보기를 직접 적음
     m = re.search(r"\[(\w):([^\]]+)\]", s); kind, ans = m[1], m[2]
     text = re.sub(r"[\[{]\w:([^\]}]+)[\]}]", r"\1", s)
     spoken = re.sub(r"[\[{](\w):([^\]}]+)[\]}]", lambda x: say(x[1], x[2]), s)
     # 문장 맨 앞의 날 말은 뒤 말과 붙어 들려서(모레 친구가 → 모레친구가) 살짝 쉬어 읽기
     spoken = re.sub(r"^(모레|어제|오늘|내일) (?!저녁|아침|오후|오전|밤)", r"\1, ", spoken)
-    o = options(kind, ans, text)
+    o = manual if manual else options(kind, ans, text)
+    assert ans in text, (s, ans)
     assert len(set(o)) == 3 and ans not in o, (s, o)
     out.append({"id": len(out), "lv": int(lv), "kind": kind, "text": text, "say": spoken, "q": q, "ans": ans, "wrong": o, "ans_say": say(kind, ans)})
 json.dump(out, open(sys.argv[2], "w", encoding="utf-8"), ensure_ascii=False, indent=1)
