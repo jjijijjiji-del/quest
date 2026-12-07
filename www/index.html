@@ -376,7 +376,7 @@ body{margin:0;-webkit-user-select:none;user-select:none}
   height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 42px);gap:8px}
 .cboard{width:100%;grid-template-rows:none!important;align-content:center}
 .cboard .ptile{aspect-ratio:1}
-#dictv{display:flex;flex-direction:column;gap:12px}
+#dictv{display:flex;flex-direction:column;gap:10px}
 #dictv[hidden]{display:none}
 .dgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;padding:6px 0}
 .dgrid .bx{width:40px;height:48px;border:2px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:var(--ink);background:var(--key)}
@@ -386,10 +386,15 @@ body{margin:0;-webkit-user-select:none;user-select:none}
 .dgrid .bx.ins{box-shadow:-4px 0 0 0 var(--bad,#d9534f)}
 .dgrid .bx.inse{box-shadow:4px 0 0 0 var(--bad,#d9534f)}
 .dgrid .bx.cur{border-color:var(--gold)}
-.dslow{align-self:center}
+.dplay{display:flex;gap:8px}
+.dsp{flex:1;font:inherit;font-size:20px;font-weight:800;padding:12px 8px;border:none;border-radius:14px;background:var(--accent);color:var(--accent-ink)}
+.dsp.slow{flex:0 0 38%;background:var(--key);color:var(--ink);border:2px solid var(--line)}
+.dsp.wait,.dgo.wait{opacity:.5}
+.dmsg{text-align:center;font-size:18px;font-weight:700;min-height:1.4em}
 .dhint{text-align:center;font-size:24px;font-weight:800;color:var(--gold);letter-spacing:.08em}
 #dIn{font:inherit;font-size:24px;padding:12px 14px;border:3px solid var(--line);border-radius:14px;background:var(--key);color:var(--ink);width:100%;box-sizing:border-box}
 #dIn:focus{outline:none;border-color:var(--accent)}
+#dIn.done{color:var(--muted)}
 .drow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
 .dgo{font:inherit;font-size:22px;font-weight:800;padding:12px 26px;border:none;border-radius:14px;background:var(--accent);color:var(--accent-ink)}
 .dgo:disabled{opacity:.4}
@@ -669,14 +674,14 @@ body.lock .app>section:not([hidden]){flex:1;min-height:0;height:auto!important}
     <div class="pinfo" id="dInfo"></div>
   </div>
   <div class="pbar"><i id="dBar"></i></div>
-  <div class="shead">
-    <button class="speak sq" id="dSpeak" type="button">🔊<span>다시 듣기</span></button>
-    <div class="smsg" id="dMsg" aria-live="polite"></div>
+  <div class="dplay">
+    <button class="dsp" id="dSpeak" type="button">🔊 <span>다시 듣기</span></button>
+    <button class="dsp slow" id="dSlow" type="button">🐢 천천히</button>
   </div>
-  <button class="chip dslow" type="button" id="dSlow">🐢 천천히 듣기</button>
+  <div class="dmsg" id="dMsg" aria-live="polite"></div>
   <div class="dhint" id="dHintTxt" hidden></div>
   <div class="dgrid" id="dGrid"></div>
-  <input id="dIn" type="text" lang="ko" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="들은 문장을 쳐 보세요" aria-label="받아쓰기 입력">
+  <input id="dIn" type="text" lang="ko" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="enter" placeholder="들은 문장을 쳐 보세요" aria-label="받아쓰기 입력">
   <div class="drow">
     <button class="chip" type="button" id="dHint">💡 첫소리 힌트</button>
     <button class="chip" type="button" id="dShow">👀 정답 보기</button>
@@ -1855,7 +1860,7 @@ function bindHRec(){
 
 const LOCKED=["play","read","calc","seqv","cmdv","tqv"];
 document.addEventListener("touchmove",e=>{if(document.body.classList.contains("lock")&&e.cancelable)e.preventDefault();},{passive:false});
-function show(s){screen=s;document.body.classList.toggle("lock",LOCKED.includes(s));["home","play","placed","done","stats","rec","read","calc","seqv","cmdv","tqv","dictv","hrec"].forEach(x=>$(x).hidden=x!==s);window.scrollTo(0,0);
+function show(s){if(s!=="dictv"){try{$("dIn").blur();}catch(e){}}screen=s;document.body.classList.toggle("lock",LOCKED.includes(s));["home","play","placed","done","stats","rec","read","calc","seqv","cmdv","tqv","dictv","hrec"].forEach(x=>$(x).hidden=x!==s);window.scrollTo(0,0);
   if(s==="home")renderHome();if(s==="stats")renderStats();if(s==="play")renderPlay();if(s==="read")renderRead();if(s==="calc")renderCalc();if(s==="seqv")renderSeq();if(s==="cmdv")renderCmd();if(s==="tqv")renderTq();if(s==="dictv")renderDict();}
 const fmt=v=>state.settings.comma?Number(v).toLocaleString("ko-KR"):String(Number(v));
 
@@ -2218,7 +2223,7 @@ function newQ(skipIntro){
     if(di<0){const cur=Math.random()<.6||lv===1,pool=[];DICT.forEach((it,i)=>{if(cur?it[0]===lv:it[0]<lv)pool.push(i);});
       const fresh=pool.filter(i=>!recent.includes(i)),use=fresh.length?fresh:pool;di=use[Math.floor(Math.random()*use.length)];}
     s.recent=recent.concat(di).slice(-60);
-    state.cur={k,di,t:0,lv,tries:0,rv:false,rp:0,ts:Date.now(),typed:""};
+    state.cur={k,di,t:0,lv,tries:0,rv:false,rp:0,ts:Date.now(),typed:""};$("dIn").value="";
     save();show("dictv");renderDict();setTimeout(dictPlay,400);return;
   }
   if(k==="verb"){
@@ -2721,7 +2726,7 @@ const dChoHint=a=>[...a].map(ch=>{const x=ch.charCodeAt(0)-0xAC00;return x>=0&&x
 function renderDict(){
   const c=state.cur,[info,w]=progInfo();$("dInfo").innerHTML=info;$("dBar").style.width=w+"%";
   if(!c||c.k!=="dict")return;const it=DICT[c.di],A=it[2],D=c.done,inp=$("dIn");
-  $("dSpeak").querySelector("span").textContent=dictBusy?"듣는 중…":"다시 듣기";$("dSpeak").disabled=dictBusy;$("dSlow").disabled=dictBusy;$("dSlow").hidden=!!D;
+  $("dSpeak").querySelector("span").textContent=dictBusy?"듣는 중…":"다시 듣기";$("dSpeak").classList.toggle("wait",dictBusy);$("dSlow").classList.toggle("wait",dictBusy);$("dSlow").hidden=!!D;
   $("dMsg").textContent=dictBusy?"잘 들어 보세요":D?(c.alt?"맞았어요! 붙여 써도 되지만 띄어 쓰는 게 원칙이에요":c.tries||c.rv?"맞았어요!":"맞았어요! 👏"):c.rv?"정답을 보고 똑같이 쳐 보세요":c.marked?"빨간 칸을 고쳐 보세요":c.heard?"들은 문장을 쳐 보세요":"잘 들어 보세요";
   const ht=$("dHintTxt");ht.hidden=!(c.hint||c.rv)||D;ht.textContent=c.rv?A:dChoHint(A);
   // 칸: 확인 전에는 친 글자를 앞에서부터 채워 보여 주고, 확인 뒤에는 맞춰서 틀린 칸 표시
@@ -2730,8 +2735,9 @@ function renderDict(){
   else if(c.marked&&c.typed===inp.value){cells=dAlign(c.typed,A);const O=dOptSp(it);cells.forEach((x,i)=>{if(O.has(i)&&!x.ch)x.st="";});}
   else cells=A.split("").map((_,i)=>({ch:T[i]||"",st:i===T.length?"cur":""}));
   $("dGrid").innerHTML=cells.map((x,i)=>`<span class="bx${A[i]===" "?" sp":""}${x.st?" "+x.st:""}${x.ins?" ins":""}${x.insE?" inse":""}">${x.ch===" "?"":esc(x.ch)}</span>`).join("")+(!D&&T.length>A.length&&!(c.marked&&c.typed===inp.value)?`<span class="bx bad">+${T.length-A.length}</span>`:"");
-  inp.hidden=!!D;inp.disabled=!!D;
-  $("dHint").hidden=!!(D||c.hint||c.rv);$("dShow").hidden=!!(D||c.rv||!c.tries&&!c.hint);$("dGo").hidden=!!D;$("dGo").disabled=dictBusy||!inp.value.trim();
+  // 키보드가 계속 올라와 있게: 입력칸은 끝나도 숨기거나 막지 않음 (엔터 = 다음 문제)
+  inp.classList.toggle("done",!!D);
+  $("dHint").hidden=!!(D||c.hint||c.rv);$("dShow").hidden=!!(D||c.rv||!c.tries&&!c.hint);$("dGo").hidden=!!D;$("dGo").classList.toggle("wait",dictBusy||!inp.value.trim());
   $("dNext").hidden=!c.fin;
 }
 function dictCheck(){
@@ -2745,11 +2751,14 @@ function dictLearn(c){const s=SK("dict");if(c.tries||c.rv||c.hint)s.dfollow={g:D
 function bindDict(){
   $("dSpeak").onclick=()=>{const c=state.cur;if(!c||dictBusy)return;c.rp=(c.rp||0)+1;save();dictPlay();};
   $("dSlow").onclick=()=>{const c=state.cur;if(!c||dictBusy)return;c.rp=(c.rp||0)+1;save();dictPlay(true);};
-  $("dBack").onclick=()=>{dictStop();show("home");};
+  $("dBack").onclick=()=>{dictStop();$("dIn").blur();show("home");};
   $("dNext").onclick=()=>{const c=state.cur;if(!c||!c.fin)return;dictStop();advance(c.k);};
   $("dGo").onclick=dictCheck;
   $("dIn").addEventListener("input",()=>renderDict());
-  $("dIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();dictCheck();}});
+  $("dIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();const c=state.cur;if(c&&c.k==="dict"&&c.fin){$("dNext").click();return;}dictCheck();}});
+  // 버튼을 눌러도 입력칸 포커스가 안 빠지게 → 키보드가 내려갔다 올라오지 않음
+  // (버튼을 막아 두면(disabled) 누를 때 포커스가 빠지므로 막지 않고 흐리게만 표시)
+  $("dictv").addEventListener("mousedown",e=>{if(e.target!==$("dIn")&&document.activeElement===$("dIn"))e.preventDefault();});
   $("dHint").onclick=()=>{const c=state.cur;if(!c||c.done)return;c.hint=true;if(!c.tries)c.tries=1;save();renderDict();$("dIn").focus();};
   $("dShow").onclick=()=>{const c=state.cur;if(!c||c.done)return;c.rv=true;save();renderDict();$("dIn").focus();};
 }
