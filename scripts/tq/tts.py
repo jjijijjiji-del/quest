@@ -44,6 +44,9 @@ def hear(w):
                              initial_prompt="숫자는 한글로 적어요. 세 시, 오 분, 삼 층.")
     return " ".join(s.text for s in segs).strip()
 def ok(heard, it):
+    if it.get("full"):   # 받아쓰기: 문장 전체가 거의 그대로 들리면 통과
+        import difflib
+        return difflib.SequenceMatcher(None, norm(heard), norm(it["say"])).ratio() >= 0.85
     h = norm(heard); a = norm(it["ans_say"]); d = norm(it["ans"])
     return a in h or d in h
 # 세 번째 인자로 번호(쉼표)를 주면 그 문장만 다시 만들고 나머지는 이전 결과를 그대로 둠
