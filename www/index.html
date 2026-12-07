@@ -376,6 +376,23 @@ body{margin:0;-webkit-user-select:none;user-select:none}
   height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - 42px);gap:8px}
 .cboard{width:100%;grid-template-rows:none!important;align-content:center}
 .cboard .ptile{aspect-ratio:1}
+#dictv{display:flex;flex-direction:column;gap:12px}
+#dictv[hidden]{display:none}
+.dgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;padding:6px 0}
+.dgrid .bx{width:40px;height:48px;border:2px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:var(--ink);background:var(--key)}
+.dgrid .bx.sp{width:22px;border-style:dashed;background:transparent}
+.dgrid .bx.ok{border-color:var(--good);color:var(--good)}
+.dgrid .bx.bad{border-color:var(--bad,#d9534f);background:rgba(217,83,79,.14);color:var(--bad,#d9534f)}
+.dgrid .bx.ins{box-shadow:-4px 0 0 0 var(--bad,#d9534f)}
+.dgrid .bx.inse{box-shadow:4px 0 0 0 var(--bad,#d9534f)}
+.dgrid .bx.cur{border-color:var(--gold)}
+.dhint{text-align:center;font-size:24px;font-weight:800;color:var(--gold);letter-spacing:.08em}
+#dIn{font:inherit;font-size:24px;padding:12px 14px;border:3px solid var(--line);border-radius:14px;background:var(--key);color:var(--ink);width:100%;box-sizing:border-box}
+#dIn:focus{outline:none;border-color:var(--accent)}
+.drow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
+.dgo{font:inherit;font-size:22px;font-weight:800;padding:12px 26px;border:none;border-radius:14px;background:var(--accent);color:var(--accent-ink)}
+.dgo:disabled{opacity:.4}
+.dans{text-align:center;font-size:24px;font-weight:800}
 .tqq{flex:none;text-align:center;font-size:26px;font-weight:800;min-height:1.4em}
 .tqt b{color:var(--good);font-weight:900}
 .tqopts{flex:1;display:grid;grid-template-columns:1fr 1fr;gap:12px;align-content:center}
@@ -645,6 +662,26 @@ body.lock .app>section:not([hidden]){flex:1;min-height:0;height:auto!important}
   <div class="tqopts" id="qOpts"></div>
   <button class="bignext" type="button" id="qNext" hidden>다음 문제 →</button>
 </section>
+<section id="dictv" hidden>
+  <div class="ptop">
+    <button class="link" type="button" id="dBack">← 처음으로</button>
+    <div class="pinfo" id="dInfo"></div>
+  </div>
+  <div class="pbar"><i id="dBar"></i></div>
+  <div class="shead">
+    <button class="speak sq" id="dSpeak" type="button">🔊<span>다시 듣기</span></button>
+    <div class="smsg" id="dMsg" aria-live="polite"></div>
+  </div>
+  <div class="dhint" id="dHintTxt" hidden></div>
+  <div class="dgrid" id="dGrid"></div>
+  <input id="dIn" type="text" lang="ko" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="done" placeholder="들은 문장을 쳐 보세요" aria-label="받아쓰기 입력">
+  <div class="drow">
+    <button class="chip" type="button" id="dHint">💡 첫소리 힌트</button>
+    <button class="chip" type="button" id="dShow">👀 정답 보기</button>
+    <button class="dgo" type="button" id="dGo">확인</button>
+  </div>
+  <button class="bignext" type="button" id="dNext" hidden>다음 문제 →</button>
+</section>
 <section id="cmdv" hidden>
   <div class="ptop">
     <button class="link" type="button" id="mBack">← 처음으로</button>
@@ -729,7 +766,7 @@ const MAXLV=14, TESTN=8;
 Object.defineProperty(window,"DAILY",{get:()=>planTotal()});
 const MINS=()=>state.settings.minutes||20;
 // 한 문제에 걸리는 시간(초) 처음 짐작값. 실제로 푼 시간으로 계속 고쳐 감
-const DEFSEC={listen:40,sent:45,tq:30,rep:30,verb:30,dig:25,seq:40,cmd:25,read:25,add:20,mul:15};
+const DEFSEC={listen:40,sent:45,tq:30,dict:45,rep:30,verb:30,dig:25,seq:40,cmd:25,read:25,add:20,mul:15};
 
 /* ---------- 숫자 → 한글 ---------- */
 const DN="영일이삼사오육칠팔구";
@@ -1011,8 +1048,8 @@ const CLV=[null,
   {nm:"차례대로 세 개",ex:"사과를 누르고, 포도를 누르고, 시계를 누르세요"},
   {nm:"말고 + 두 개",ex:"사과 말고, 포도하고, 시계를 누르세요"},
   {nm:"두 개 빼고 다",ex:"사과하고, 포도 빼고 다 누르세요"}];
-const MAXOF=k=>isMath(k)?8:k==="sent"?4:k==="verb"||k==="tq"?3:k==="cmd"?10:k==="seq"||k==="dig"?6:k==="read"?16:MAXLV;
-const TN=k=>isMath(k)||k==="sent"||k==="verb"||k==="tq"||k==="seq"||k==="dig"||k==="cmd"?6:TESTN;
+const MAXOF=k=>isMath(k)?8:k==="sent"||k==="dict"?4:k==="verb"||k==="tq"?3:k==="cmd"?10:k==="seq"||k==="dig"?6:k==="read"?16:MAXLV;
+const TN=k=>isMath(k)||k==="sent"||k==="verb"||k==="tq"||k==="dict"||k==="seq"||k==="dig"||k==="cmd"?6:TESTN;
 const OPS={add:"+",mul:"×"};
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const ansOf=(k,a,b)=>k==="add"?a+b:a*b;
@@ -1102,9 +1139,9 @@ function gen(lv,prev){
    실력(레벨·약점)은 듣고 쓰기 / 보고 읽기 따로, 하루 문제는 하나로 이어서 */
 const KEY="lwm2";
 const dkey=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const TNAME={listen:"듣고 쓰기",sent:"문장 듣기",tq:"시간·숫자 듣기",rep:"따라 말하기",verb:"동사 말하기",dig:"숫자 듣기",seq:"순서 기억",cmd:"지시 따르기",read:"보고 읽기",add:"덧셈",mul:"곱셈"};
-const TICON={listen:"👂",sent:"🛒",tq:"🕒",rep:"🗣️",verb:"💬",dig:"🔢",seq:"🧩",cmd:"👉",read:"👀",add:"➕",mul:"✖️"};
-const ALLK=["listen","sent","tq","rep","verb","dig","seq","cmd","read","add","mul"];
+const TNAME={listen:"듣고 쓰기",sent:"문장 듣기",tq:"시간·숫자 듣기",dict:"받아쓰기",rep:"따라 말하기",verb:"동사 말하기",dig:"숫자 듣기",seq:"순서 기억",cmd:"지시 따르기",read:"보고 읽기",add:"덧셈",mul:"곱셈"};
+const TICON={listen:"👂",sent:"🛒",tq:"🕒",dict:"⌨️",rep:"🗣️",verb:"💬",dig:"🔢",seq:"🧩",cmd:"👉",read:"👀",add:"➕",mul:"✖️"};
+const ALLK=["listen","sent","tq","dict","rep","verb","dig","seq","cmd","read","add","mul"];
 const freshSkill=()=>({level:null,firstLevel:null,placement:null,weak:{},pair:{},seen:{},win:[],since:0,lastDown:null});
 const freshTk=()=>({n:0,ok:0,part:0,rv:0,lv0:null});
 function fresh(){return{v:3,updatedAt:0,skills:Object.fromEntries(ALLK.map(k=>[k,freshSkill()])),cur:null,today:null,days:{},lastSkill:null,
@@ -1816,8 +1853,8 @@ function bindHRec(){
 
 const LOCKED=["play","read","calc","seqv","cmdv","tqv"];
 document.addEventListener("touchmove",e=>{if(document.body.classList.contains("lock")&&e.cancelable)e.preventDefault();},{passive:false});
-function show(s){screen=s;document.body.classList.toggle("lock",LOCKED.includes(s));["home","play","placed","done","stats","rec","read","calc","seqv","cmdv","tqv","hrec"].forEach(x=>$(x).hidden=x!==s);window.scrollTo(0,0);
-  if(s==="home")renderHome();if(s==="stats")renderStats();if(s==="play")renderPlay();if(s==="read")renderRead();if(s==="calc")renderCalc();if(s==="seqv")renderSeq();if(s==="cmdv")renderCmd();if(s==="tqv")renderTq();}
+function show(s){screen=s;document.body.classList.toggle("lock",LOCKED.includes(s));["home","play","placed","done","stats","rec","read","calc","seqv","cmdv","tqv","dictv","hrec"].forEach(x=>$(x).hidden=x!==s);window.scrollTo(0,0);
+  if(s==="home")renderHome();if(s==="stats")renderStats();if(s==="play")renderPlay();if(s==="read")renderRead();if(s==="calc")renderCalc();if(s==="seqv")renderSeq();if(s==="cmdv")renderCmd();if(s==="tqv")renderTq();if(s==="dictv")renderDict();}
 const fmt=v=>state.settings.comma?Number(v).toLocaleString("ko-KR"):String(Number(v));
 
 function ensureToday(){
@@ -1837,10 +1874,10 @@ function streak(){
 }
 const readOK=()=>!!SPEECH;
 // 항목을 쓸 수 있는지: 음성 인식(보고 읽기·따라 말하기), 보호자 녹음(문장 듣기·숫자 듣기·지시 따르기), 그림 카드(순서 기억·지시 따르기)
-const AVAIL={read:readOK,rep:readOK,verb:readOK,sent:()=>HV.sentOK(),dig:()=>HV.digOK(),seq:()=>seqOK(),cmd:()=>!!CARDS&&HV.cmdOK()};
+const AVAIL={dict:()=>DICT_READY,read:readOK,rep:readOK,verb:readOK,sent:()=>HV.sentOK(),dig:()=>HV.digOK(),seq:()=>seqOK(),cmd:()=>!!CARDS&&HV.cmdOK()};
 const avail=k=>!AVAIL[k]||AVAIL[k]();
 const SKILLS=()=>{const P=state.settings.parts||{};const ks=ALLK.filter(k=>P[k]!==false&&avail(k));return ks.length?ks:["listen"];};
-const WEIGHT={listen:3,sent:2,tq:2,rep:2,verb:2,dig:1.5,seq:2,cmd:2,read:1.5,add:1.5,mul:1.5};
+const WEIGHT={listen:3,sent:2,tq:2,dict:2,rep:2,verb:2,dig:1.5,seq:2,cmd:2,read:1.5,add:1.5,mul:1.5};
 // 하루 문제를 고른 항목들에 고르게 나눔 (앞 항목부터 하나씩 더)
 // 하루 문제를 비중대로 나눔 (듣고 쓰기 3 : 문장 듣기 2 : 나머지 1.5)
 /* 실력에 따라 문제 수 조절
@@ -1892,11 +1929,13 @@ function skillFor(){
 const placing=k=>{const p=SK(k).placement;return !!p&&p.hist.length>0&&p.hist.length<TN(k);};
 function nextSkill(){
   for(const k of SKILLS())if(placing(k))return k; // 실력 확인은 끝날 때까지 이어서
+  // 받아쓰기에서 틀린 문장이 있으면 같은 묶음 문장 두 개를 바로 이어서
+  if(state.lastSkill==="dict"&&SKILLS().includes("dict")){const F=SK("dict").dfollow;if(F&&F.n>0)return "dict";}
   return skillFor();
 }
 
 /* ---------- 홈 ---------- */
-function lvName(k,lv){return isMath(k)?MLV[k][lv].nm:k==="sent"?SLV[lv].nm:k==="seq"?SQLV[lv].nm:k==="dig"?DLV[lv].nm:k==="cmd"?CLV[lv].nm:k==="verb"?VLV[lv].nm:k==="tq"?TQLV[lv].nm:LV[lv].nm;}
+function lvName(k,lv){return isMath(k)?MLV[k][lv].nm:k==="sent"?SLV[lv].nm:k==="seq"?SQLV[lv].nm:k==="dig"?DLV[lv].nm:k==="cmd"?CLV[lv].nm:k==="verb"?VLV[lv].nm:k==="tq"?TQLV[lv].nm:k==="dict"?DTLV[lv].nm:LV[lv].nm;}
 function lvEx(k,lv){
   if(k==="dig")return DLV[lv].ex;
   if(k==="cmd")return CLV[lv].ex;
@@ -1904,6 +1943,7 @@ function lvEx(k,lv){
   if(k==="sent")return SLV[lv].ex;
   if(k==="verb")return VLV[lv].ex;
   if(k==="tq")return TQLV[lv].ex;
+  if(k==="dict")return DTLV[lv].ex;
   if(isMath(k)){const [a,b]=MLV[k][lv].ex;return `${mathText(k,a,b)} = ${Number(ansOf(k,a,b)).toLocaleString("ko-KR")}`;}
   const e=LV[lv].ex,n=Number(e).toLocaleString("ko-KR")+"원";
   return k==="read"?`${n} → "${toKo(e)} 원"`:k==="rep"?`"${toKo(e)} 원" → 따라 말하기`:`${toKo(e)} 원 → ${n}`;
@@ -1949,6 +1989,7 @@ function startPlay(){
     if(c.k==="seq"){c.taps=[];seqBusy=voiceMode()&&!guardian();show("seqv");setTimeout(speak,300);return;}
     if(c.k==="cmd"){c.taps=[];show("cmdv");setTimeout(speak,300);return;}
     if(c.k==="tq"){show("tqv");renderTq();if(!c.done)setTimeout(tqPlay,300);return;}
+    if(c.k==="dict"){show("dictv");renderDict();if(!c.done)setTimeout(dictPlay,300);return;}
     if(c.k==="sent"&&c.chk){show("tqv");renderTq();if(!c.done)setTimeout(tqPlay,300);return;}
     if(c.k==="sent")c.askShown=true;
     const rd=c.k==="read"||c.k==="rep"||c.k==="verb";show(rd?"read":"play");if(rd)renderRead();if(c.k!=="read"&&c.k!=="verb")setTimeout(speak,300);return;}
@@ -2052,6 +2093,7 @@ function att(x){const c=state.cur;if(c&&x!=null)(c.att||(c.att=[])).push(String(
 function qDesc(c){try{
   if(c.k==="verb"){const it=VERBQ[c.vi];return it[1]+" ___ ("+it[2]+(it[3]?" / "+it[3]:"")+")";}
   if(c.k==="tq"){const it=TQ[c.qi];return it[1]+" → "+it[2]+" ("+it[3]+")";}
+  if(c.k==="dict")return DICT[c.di][2]+(c.hint?" [첫소리 힌트]":"");
   if(c.chk)return c.id;
   if(c.k==="cmd")return (c.text||"")+" → "+(c.ans||[]).join(",");
   if(c.k==="seq")return (c.items||[]).join(",");
@@ -2166,6 +2208,17 @@ function newQ(skipIntro){
     state.cur={k,qi,opts:o,t:0,lv,tries:0,rv:false,rp:0,ts:Date.now()};
     save();show("tqv");renderTq();setTimeout(tqPlay,400);return;
   }
+  if(k==="dict"){
+    // 받아쓰기: 지금 레벨 이하에서 지금 레벨 60%. 틀린 문장이 있으면 같은 묶음 문장 두 개를 바로 이어서 냄 (한컴타자처럼)
+    const recent=s.recent||(s.recent=[]);let di=-1;const F=s.dfollow;
+    if(!P&&F&&F.n>0){const m=[];DICT.forEach((it,i)=>{if(it[1]===F.g&&!recent.slice(-12).includes(i))m.push(i);});
+      if(m.length){di=m[Math.floor(Math.random()*m.length)];F.n--;}else s.dfollow=null;}
+    if(di<0){const cur=Math.random()<.6||lv===1,pool=[];DICT.forEach((it,i)=>{if(cur?it[0]===lv:it[0]<lv)pool.push(i);});
+      const fresh=pool.filter(i=>!recent.includes(i)),use=fresh.length?fresh:pool;di=use[Math.floor(Math.random()*use.length)];}
+    s.recent=recent.concat(di).slice(-60);
+    state.cur={k,di,t:0,lv,tries:0,rv:false,rp:0,ts:Date.now(),typed:""};
+    save();show("dictv");renderDict();setTimeout(dictPlay,400);return;
+  }
   if(k==="verb"){
     // 동사 말하기: 지금 레벨 이하 문제에서 고르되 지금 레벨 문제를 60%. 정답을 보고서야 말한 문제는 30% 확률로 다시 냄
     const recent=s.recent||(s.recent=[]),miss=s.vmiss||(s.vmiss=[]);
@@ -2222,14 +2275,14 @@ function newQ(skipIntro){
   show("play");setTimeout(speak,250);
 }
 // 듣고 쓰기 ↔ 보고 읽기가 바뀔 때 안내
-const startLv=k=>k==="mul"||k==="sent"||k==="verb"||k==="tq"||k==="cmd"||k==="dig"?1:k==="add"||k==="seq"?2:k==="rep"?3:4;
+const startLv=k=>k==="dict"?2:k==="mul"||k==="sent"||k==="verb"||k==="tq"||k==="cmd"||k==="dig"?1:k==="add"||k==="seq"?2:k==="rep"?3:4;
 function showIntro(k){
   const s=SK(k),test=s.level==null||(s.placement&&!s.placement.hist.length);
   const R=k==="read";
   $("placed").innerHTML=`<div class="card center intro">
     <div class="iic">${TICON[k]}</div>
     <h2>${state.today.count?"이번엔 ":""}${TNAME[k]}${state.today.count?(isMath(k)?"이에요":"예요"):"부터 해요"}</h2>
-    <div>${k==="tq"?"짧은 문장을 들려줘요. 질문에 맞는 답을 골라요.<br>시간·요일·장소·숫자를 잘 들어 보세요.":k==="verb"?"문장을 보고 빈칸에 들어갈 말을 🎤 버튼을 누르고 말해요.<br>첫소리 힌트 중에서 떠오르는 말 하나를 말하면 돼요.":k==="rep"?"금액을 들려줘요. 숫자는 보이지 않아요.<br>🎤 버튼을 누르고 들은 그대로 따라 말하세요.":k==="dig"?"숫자 몇 개를 차례로 들려줘요.<br>들은 순서대로 숫자를 쓰세요.":k==="cmd"?"지시를 듣고 그대로 그림을 누르세요.<br>잘 안 들리면 🔊 버튼을 다시 누르세요.":k==="seq"?"단어 몇 개를 차례로 들려줘요.<br>다 들은 다음, 들은 순서대로 그림을 누르세요.":k==="sent"?"가격표를 보면서 문장을 들어요.<br>가격표랑 다르게 말한 물건을 누르세요. 다 같으면 '다 맞아요'를 누르세요.":k==="add"?"덧셈 문제의 답을 숫자로 써요.<br>천천히 생각해도 괜찮아요.":k==="mul"?"곱셈 문제의 답을 숫자로 써요.<br>구구단을 떠올려 보세요.":R?"화면에 나온 금액을 소리 내어 읽어요.<br>🎤 버튼을 누르고 읽으면 돼요.":"들려주는 금액을 숫자로 써요.<br>잘 안 들리면 🔊 버튼을 다시 누르세요."}</div>
+    <div>${k==="dict"?"문장을 들려줘요. 들은 문장을 그대로 쳐요.<br>띄어쓰기와 맞춤법도 맞혀 보세요. 틀린 칸은 빨갛게 보여요.":k==="tq"?"짧은 문장을 들려줘요. 질문에 맞는 답을 골라요.<br>시간·요일·장소·숫자를 잘 들어 보세요.":k==="verb"?"문장을 보고 빈칸에 들어갈 말을 🎤 버튼을 누르고 말해요.<br>첫소리 힌트 중에서 떠오르는 말 하나를 말하면 돼요.":k==="rep"?"금액을 들려줘요. 숫자는 보이지 않아요.<br>🎤 버튼을 누르고 들은 그대로 따라 말하세요.":k==="dig"?"숫자 몇 개를 차례로 들려줘요.<br>들은 순서대로 숫자를 쓰세요.":k==="cmd"?"지시를 듣고 그대로 그림을 누르세요.<br>잘 안 들리면 🔊 버튼을 다시 누르세요.":k==="seq"?"단어 몇 개를 차례로 들려줘요.<br>다 들은 다음, 들은 순서대로 그림을 누르세요.":k==="sent"?"가격표를 보면서 문장을 들어요.<br>가격표랑 다르게 말한 물건을 누르세요. 다 같으면 '다 맞아요'를 누르세요.":k==="add"?"덧셈 문제의 답을 숫자로 써요.<br>천천히 생각해도 괜찮아요.":k==="mul"?"곱셈 문제의 답을 숫자로 써요.<br>구구단을 떠올려 보세요.":R?"화면에 나온 금액을 소리 내어 읽어요.<br>🎤 버튼을 누르고 읽으면 돼요.":"들려주는 금액을 숫자로 써요.<br>잘 안 들리면 🔊 버튼을 다시 누르세요."}</div>
     ${test?`<div class="sub">먼저 실력 확인 ${TN(k)}문제로 시작 레벨을 정해요.</div>`:""}
     <button class="btn" type="button" id="introGo" style="width:100%">시작</button>
     <button class="link" type="button" id="introHome">처음 화면으로</button></div>`;
@@ -2374,16 +2427,16 @@ function onCorrect(){
   else if(first&&k==="seq")learnSeq(c,c.items);
   else if(first&&k==="dig")learnDig(c,null);
   else if(first&&k==="cmd")learnCmd(c,null);
-  else if(first&&!isMath(k)&&k!=="seq"&&k!=="cmd"&&k!=="verb"&&k!=="tq")learn(k,c.t,null);
+  else if(first&&!isMath(k)&&k!=="seq"&&k!=="cmd"&&k!=="verb"&&k!=="tq"&&k!=="dict")learn(k,c.t,null);
   const ch=record(scoreOf(c));
   chime();
   if(k==="seq"){seqTok++;seqBusy=false;}
   if(k==="cmd"){cmdTok++;cmdBusy=false;}
-  let vx="";if(k==="verb"){const it=VERBQ[c.vi];vx=`${it[1].split(" ").pop()} ${c.hit||it[2]}`;}if(k==="tq")vx=TQ[c.qi][3];if(c.chk)vx=c.diff<0?"다 가격표대로 말했어요":`${c.items[c.diff][0]}: 가격표 ${won(c.tag[c.diff])} → 말한 값 ${won(c.items[c.diff][1])}`;
+  let vx="";if(k==="verb"){const it=VERBQ[c.vi];vx=`${it[1].split(" ").pop()} ${c.hit||it[2]}`;}if(k==="tq")vx=TQ[c.qi][3];if(k==="dict")vx=DICT[c.di][2];if(c.chk)vx=c.diff<0?"다 가격표대로 말했어요":`${c.items[c.diff][0]}: 가격표 ${won(c.tag[c.diff])} → 말한 값 ${won(c.items[c.diff][1])}`;
   overlay(c.rv?(k==="read"?"잘 따라 읽었어요!":k==="rep"||k==="verb"?"잘 따라 말했어요!":isMath(k)?"잘했어요!":k==="seq"||k==="cmd"?"잘 따라 했어요!":"잘 따라 썼어요!"):c.tries?"맞았어요!":"맞았어요! 👏",ch>0?`⭐ 레벨 업! ${SKILLS().length>1?TNAME[k]+" ":""}레벨 ${SK(k).level}`:"",
-    k==="verb"||k==="tq"||c.chk?vx:(k==="read"||k==="rep")&&c.said?`들린 말: “${c.said}”`:"");
+    k==="verb"||k==="tq"||k==="dict"||c.chk?vx:(k==="read"||k==="rep")&&c.said?`들린 말: “${c.said}”`:"");
   // 동사 말하기: 기록은 끝났지만 화면은 그대로 두고(맞는 말 전부 열림) '다음 문제'를 눌러야 넘어감
-  if(k==="verb"||k==="tq"||c.chk){state.cur=c;save();setTimeout(()=>{hideOverlay();busy=false;c.fin=true;save();if(state.cur===c){if(k==="verb")renderRead();else renderTq();}},ch>0?2200:1300);return;}
+  if(k==="verb"||k==="tq"||k==="dict"||c.chk){state.cur=c;save();setTimeout(()=>{hideOverlay();busy=false;c.fin=true;save();if(state.cur===c){if(k==="verb")renderRead();else if(k==="dict")renderDict();else renderTq();}},ch>0?2200:1300);return;}
   setTimeout(()=>{hideOverlay();busy=false;advance(k);},ch>0?2200:(k==="read"||k==="rep"?1900:1400));
 }
 /* 레벨: 최근 10문제 점수 평균 0.85 이상 → 업, 0.5 이하 → 다운
@@ -2627,6 +2680,76 @@ function tqPick(i){const c=state.cur;if(!c||c.k!=="tq"||c.done||tqBusy||busy)ret
 // 처음에 틀린 문제는 나중에 다시
 function learnTq(c,ok){const s=SK("tq"),M=s.tqmiss||(s.tqmiss=[]),i=M.indexOf(c.qi);
   if(ok&&c.tries===0){if(i>=0)M.splice(i,1);}else if(!ok&&i<0){M.push(c.qi);if(M.length>40)M.shift();}}
+/* ---------- 받아쓰기 ----------
+   한컴타자 받아쓰기처럼: 문장을 듣고 원고지 칸에 맞춰 침. 띄어쓰기·맞춤법까지 맞아야 정답
+   틀린 칸만 빨갛게 (빠진 글자나 더 친 글자가 있어도 뒤 칸이 줄줄이 빨개지지 않게 맞춰서 비교)
+   틀린 문장이 있으면 같은 묶음(예: '해 보다') 문장 두 개가 바로 이어서 나옴 */
+const DICT_READY=false;
+const DICT=[[1,"기본","밥을 먹어요",[]],[1,"기본","물을 마셔요",[]],[1,"기본","창문을 열어요",[]],[1,"기본","문을 닫아요",[]],[1,"기본","손을 씻어요",[]],[1,"기본","불을 꺼요",[]],[1,"기본","텔레비전을 봐요",[]],[1,"기본","노래를 들어요",[]],[1,"기본","신발을 신어요",[]],[1,"기본","모자를 써요",[]],[1,"기본","버스를 타요",[]],[1,"기본","커피를 마셔요",[]],[1,"기본","책을 읽어요",[]],[1,"기본","이를 닦아요",[]],[1,"기본","옷을 입어요",[]],[1,"기본","날씨가 좋아요",[]],[1,"기본","배가 고파요",[]],[1,"기본","잠이 와요",[]],[1,"기본","비가 와요",[]],[1,"기본","꽃이 예뻐요",[]],[2,"조사","엄마가 시장에 가요",[]],[2,"조사","아침에 빵을 먹었어요",[]],[2,"조사","딸이랑 공원에 갔어요",[]],[2,"조사","오늘은 날씨가 추워요",[]],[2,"조사","내일 병원에 가요",[]],[2,"조사","친구한테 전화했어요",[]],[2,"조사","강아지가 밖에서 놀아요",[]],[2,"조사","저녁에 산책을 해요",[]],[2,"조사","우산을 가지고 가요",[]],[2,"조사","동생이 집에 왔어요",[]],[2,"조사","사과를 깎아서 먹어요",[]],[2,"조사","주말에 영화를 봤어요",[]],[2,"조사","버스에서 친구를 만났어요",[]],[2,"조사","냉장고에 우유가 있어요",[]],[2,"조사","할머니 댁에 가요",[]],[2,"조사","방을 깨끗하게 치웠어요",[]],[2,"조사","커피에 설탕을 넣어요",[]],[2,"조사","아빠가 신문을 읽어요",[]],[2,"조사","식탁 위에 컵이 있어요",[]],[2,"조사","밤에 잠을 잘 잤어요",[]],[2,"조사","어제 김밥을 만들었어요",[]],[2,"조사","차가 많이 막혀요",[]],[2,"조사","은행에서 돈을 찾았어요",[]],[2,"조사","아들이 회사에 가요",[]],[3,"해 보다","시작해 보자",["시작해보자"]],[3,"해 보다","이 옷을 입어 볼게요",["이 옷을 입어볼게요"]],[3,"해 보다","새 반찬을 먹어 봐요",["새 반찬을 먹어봐요"]],[3,"해 보다","같이 걸어 볼까요",["같이 걸어볼까요"]],[3,"수 있다","혼자 갈 수 있어요",[]],[3,"수 있다","이건 먹을 수 없어요",[]],[3,"수 있다","내일은 만날 수 있어요",[]],[3,"수 있다","지금은 말할 수 없어요",[]],[3,"안 못","오늘은 안 가요",[]],[3,"안 못","매운 건 안 먹어요",[]],[3,"안 못","어제 잠을 못 잤어요",[]],[3,"안 못","전화를 못 받았어요",[]],[3,"때","밥 먹을 때 물을 마셔요",[]],[3,"때","잘 때 불을 꺼요",[]],[3,"때","나갈 때 문을 잠가요",[]],[3,"때","비가 올 때 우산을 써요",[]],[3,"거예요","내일 시장에 갈 거예요",[]],[3,"거예요","이건 제 거예요",[]],[3,"거예요","주말에 집에서 쉴 거예요",[]],[3,"거예요","저녁은 제가 할 거예요",[]],[3,"게요","제가 먼저 갈게요",[]],[3,"게요","이따가 전화할게요",[]],[3,"게요","내일 다시 올게요",[]],[3,"게요","설거지는 제가 할게요",[]],[3,"줄 알다","김치찌개 끓일 줄 알아요",[]],[3,"줄 알다","운전할 줄 몰라요",[]],[3,"줄 알다","자전거 탈 줄 알아요",[]],[3,"줄 알다","컴퓨터 쓸 줄 알아요",[]],[4,"웬 왠","이게 웬일이야",[]],[4,"웬 왠","웬일로 일찍 왔어요",[]],[4,"웬 왠","오늘은 왠지 기분이 좋아요",[]],[4,"웬 왠","웬 사람이 이렇게 많아요",[]],[4,"돼 되","그러면 안 돼요",[]],[4,"돼 되","이제 다 됐어요",[]],[4,"돼 되","이렇게 하면 돼요",[]],[4,"돼 되","물이 얼음이 됐어요",[]],[4,"어떡해","이제 어떡해요",[]],[4,"어떡해","이거 어떻게 해요",[]],[4,"어떡해","열쇠를 잃어버려서 어떡해요",[]],[4,"어떡해","어떻게 오셨어요",[]],[4,"며칠 몇","오늘이 며칠이에요",[]],[4,"며칠 몇","며칠 동안 아팠어요",[]],[4,"며칠 몇","지금 몇 시예요",[]],[4,"며칠 몇","사과 몇 개 샀어요",[]],[4,"헷갈리는 말","정말 오랜만이에요",[]],[4,"헷갈리는 말","금세 다 먹었어요",[]],[4,"헷갈리는 말","일부러 그런 거 아니에요",[]],[4,"헷갈리는 말","방을 깨끗이 닦았어요",[]],[4,"헷갈리는 말","굳이 안 와도 돼요",[]],[4,"헷갈리는 말","빨리 낫기를 바라요",[]],[4,"헷갈리는 말","설거지를 다 했어요",[]],[4,"헷갈리는 말","금방 갈게요",[]]];
+const DTLV=[null,
+  {nm:"짧은 문장",ex:"밥을 먹어요"},
+  {nm:"조사가 있는 문장",ex:"엄마가 시장에 가요"},
+  {nm:"띄어쓰기",ex:"혼자 갈 수 있어요 · 제가 먼저 갈게요"},
+  {nm:"헷갈리는 맞춤법",ex:"이게 웬일이야 · 그러면 안 돼요"}];
+let dictAudio=null,dictTok=0,dictBusy=false;
+const dNorm=t=>t.trim().replace(/\s+/g," ");
+function dictStop(){dictTok++;dictBusy=false;try{if(dictAudio)dictAudio.pause();}catch(e){}}
+function dictPlay(){const c=state.cur;if(!c||c.k!=="dict")return;dictStop();const my=dictTok,slow=c.rp>=2||c.tries>0;
+  try{HV.stop();if(vAudio)vAudio.pause();if(tqAudio)tqAudio.pause();}catch(e){}
+  dictBusy=true;renderDict();
+  const end=()=>{if(my!==dictTok)return;dictBusy=false;c.heard=true;save();renderDict();if(!c.done&&!c.fin)setTimeout(()=>{try{$("dIn").focus();}catch(e){}},50);};
+  const a=new Audio(`dict/${c.di}_${slow?"s":"d"}.ogg`);dictAudio=a;a.onended=end;a.onerror=end;a.play().catch(end);}
+// 친 문장(T)과 정답(A)을 글자 단위로 맞춰서, 정답 칸마다 ok / bad(틀림·빠짐) / ins(앞에 더 친 글자 있음) 표시
+function dAlign(T,A){
+  const n=T.length,m=A.length,D=[];for(let i=0;i<=n;i++){D.push(new Array(m+1).fill(0));D[i][0]=i;}for(let j=0;j<=m;j++)D[0][j]=j;
+  for(let i=1;i<=n;i++)for(let j=1;j<=m;j++)D[i][j]=Math.min(D[i-1][j]+1,D[i][j-1]+1,D[i-1][j-1]+(T[i-1]===A[j-1]?0:1));
+  const out=A.split("").map(()=>({ch:"",st:"bad",ins:false}));let i=n,j=m;
+  while(i>0||j>0){
+    if(i>0&&j>0&&D[i][j]===D[i-1][j-1]+(T[i-1]===A[j-1]?0:1)){out[j-1].ch=T[i-1];out[j-1].st=T[i-1]===A[j-1]?"ok":"bad";i--;j--;}
+    else if(j>0&&D[i][j]===D[i][j-1]+1){out[j-1].ch="";out[j-1].st="bad";j--;}
+    else{if(j<m)out[j].ins=true;else if(m)out[m-1].insE=true;i--;}
+  }
+  return out;}
+// 붙여 써도 되는 띄어쓰기 자리 (허용 표기와 비교해서): 이 자리는 비어 있어도 빨갛게 안 함
+function dOptSp(it){const A=it[2],o=new Set();for(const alt of it[3]){let j=0;const opt=[];let good=true;
+  for(let i=0;i<A.length;i++){if(alt[j]===A[i]){j++;continue;}if(A[i]===" "){opt.push(i);continue;}good=false;break;}
+  if(good&&j===alt.length)opt.forEach(i=>o.add(i));}return o;}
+const dChoHint=a=>[...a].map(ch=>{const x=ch.charCodeAt(0)-0xAC00;return x>=0&&x<11172?VCHO[Math.floor(x/588)]:ch;}).join("");
+function renderDict(){
+  const c=state.cur,[info,w]=progInfo();$("dInfo").innerHTML=info;$("dBar").style.width=w+"%";
+  if(!c||c.k!=="dict")return;const it=DICT[c.di],A=it[2],D=c.done,inp=$("dIn");
+  $("dSpeak").querySelector("span").textContent=dictBusy?"듣는 중…":c.rp>=1||c.tries?"천천히 다시":"다시 듣기";$("dSpeak").disabled=dictBusy;
+  $("dMsg").textContent=dictBusy?"잘 들어 보세요":D?(c.alt?"맞았어요! 붙여 써도 되지만 띄어 쓰는 게 원칙이에요":c.tries||c.rv?"맞았어요!":"맞았어요! 👏"):c.rv?"정답을 보고 똑같이 쳐 보세요":c.marked?"빨간 칸을 고쳐 보세요":c.heard?"들은 문장을 쳐 보세요":"잘 들어 보세요";
+  const ht=$("dHintTxt");ht.hidden=!(c.hint||c.rv)||D;ht.textContent=c.rv?A:dChoHint(A);
+  // 칸: 확인 전에는 친 글자를 앞에서부터 채워 보여 주고, 확인 뒤에는 맞춰서 틀린 칸 표시
+  const T=D?A:(c.marked&&c.typed===inp.value?c.typed:inp.value);let cells;
+  if(D)cells=A.split("").map(ch=>({ch,st:"ok"}));
+  else if(c.marked&&c.typed===inp.value){cells=dAlign(c.typed,A);const O=dOptSp(it);cells.forEach((x,i)=>{if(O.has(i)&&!x.ch)x.st="";});}
+  else cells=A.split("").map((_,i)=>({ch:T[i]||"",st:i===T.length?"cur":""}));
+  $("dGrid").innerHTML=cells.map((x,i)=>`<span class="bx${A[i]===" "?" sp":""}${x.st?" "+x.st:""}${x.ins?" ins":""}${x.insE?" inse":""}">${x.ch===" "?"":esc(x.ch)}</span>`).join("")+(!D&&T.length>A.length&&!(c.marked&&c.typed===inp.value)?`<span class="bx bad">+${T.length-A.length}</span>`:"");
+  inp.hidden=!!D;inp.disabled=!!D;
+  $("dHint").hidden=!!(D||c.hint||c.rv);$("dShow").hidden=!!(D||c.rv||!c.tries&&!c.hint);$("dGo").hidden=!!D;$("dGo").disabled=dictBusy||!inp.value.trim();
+  $("dNext").hidden=!c.fin;
+}
+function dictCheck(){
+  const c=state.cur;if(!c||c.k!=="dict"||c.done||busy)return;const it=DICT[c.di],v=dNorm($("dIn").value);if(!v)return;
+  att(v);
+  if(v===it[2]||it[3].includes(v)){c.done=true;c.alt=v!==it[2];c.typed=v;dictStop();renderDict();dictLearn(c);onCorrect();return;}
+  c.tries++;c.typed=$("dIn").value;c.marked=true;save();renderDict();
+}
+// 틀린 문장이 있으면 같은 묶음 두 개 더
+function dictLearn(c){const s=SK("dict");if(c.tries||c.rv||c.hint)s.dfollow={g:DICT[c.di][1],n:2};save();}
+function bindDict(){
+  $("dSpeak").onclick=()=>{const c=state.cur;if(!c||dictBusy)return;c.rp=(c.rp||0)+1;save();dictPlay();};
+  $("dBack").onclick=()=>{dictStop();show("home");};
+  $("dNext").onclick=()=>{const c=state.cur;if(!c||!c.fin)return;dictStop();advance(c.k);};
+  $("dGo").onclick=dictCheck;
+  $("dIn").addEventListener("input",()=>renderDict());
+  $("dIn").addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.isComposing){e.preventDefault();dictCheck();}});
+  $("dHint").onclick=()=>{const c=state.cur;if(!c||c.done)return;c.hint=true;if(!c.tries)c.tries=1;save();renderDict();$("dIn").focus();};
+  $("dShow").onclick=()=>{const c=state.cur;if(!c||c.done)return;c.rv=true;save();renderDict();$("dIn").focus();};
+}
+bindDict();
 function bindTq(){
   $("qSpeak").onclick=()=>{const c=state.cur;if(!c||tqBusy)return;c.rp=(c.rp||0)+1;save();tqPlay();};
   $("qBack").onclick=()=>{tqStop();show("home");};
