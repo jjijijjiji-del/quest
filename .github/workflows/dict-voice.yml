@@ -31,6 +31,9 @@ jobs:
         run: |
           git fetch -q origin dict-drafts && mkdir -p dict_out && git archive origin/dict-drafts dict | tar -x -C /tmp && cp -r /tmp/dict/. dict_out/
       - name: 소리 만들기
+        env:
+          TAGS: "s"
+          STRETCH: "n:0.62,x:0.50"   # n = 기본(0.62배), x = 천천히 듣기(0.5배)
         run: python scripts/tq/tts.py scripts/dict/dict.json dict_out "${{ inputs.ids }}"
       - name: dict-drafts 가지에 올리기
         run: |

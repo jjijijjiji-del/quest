@@ -52,12 +52,17 @@ def ok(heard, it):
 # 세 번째 인자로 번호(쉼표)를 주면 그 문장만 다시 만들고 나머지는 이전 결과를 그대로 둠
 only = set(int(x) for x in sys.argv[3].split(",")) if len(sys.argv) > 3 and sys.argv[3].strip() else None
 old = {r["id"]: r for r in json.load(open(f"{out}/report.json", encoding="utf-8"))} if only and os.path.exists(f"{out}/report.json") else {}
+# 받아쓰기용: TAGS="s" 면 천천히(0.7배)만, STRETCH="n:0.62,x:0.50" 이면 0.7배 소리를 음높이 그대로 늘려서 더 만듦
+# (Supertonic은 0.7배보다 느리게 못 만들어서 ffmpeg atempo로 늘림)
+TAGS = os.environ.get("TAGS", "d,s").split(",")
+STRETCH = [(a.split(":")[0], float(a.split(":")[1])) for a in os.environ.get("STRETCH", "").split(",") if ":" in a]
 report = []
 for it in items:
     if only is not None and it["id"] not in only and it["id"] in old:
         report.append(old[it["id"]]); continue
     rec = {"id": it["id"], "say": it["say"]}
     for tag, sp in (("d", 0.75), ("s", 0.70)):
+        if tag not in TAGS: continue
         best = None
         for steps in (10, 12, 8, 14):
             w = synth(it["say"], sp, steps)
@@ -69,7 +74,10 @@ for it in items:
         sf.write(f"/tmp/tq.wav", w, sr)
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", "/tmp/tq.wav", "-ac", "1", "-ar", "24000", "-c:a", "libopus", "-b:a", "32k", f"{out}/{it['id']}_{tag}.ogg"], check=True)
         rec[tag] = {"heard": heard, "ok": good, "steps": steps, "sec": round(len(w) / sr, 2)}
+        if tag == "s":
+            for name, f in STRETCH:
+                subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", "/tmp/tq.wav", "-af", f"atempo={f / sp:.4f}", "-ac", "1", "-ar", "24000", "-c:a", "libopus", "-b:a", "32k", f"{out}/{it['id']}_{name}.ogg"], check=True)
     rec["redo"] = only is not None
-    report.append(rec); print(it["id"], rec["d"]["ok"], rec["d"]["heard"], flush=True)
+    k0 = TAGS[0]; report.append(rec); print(it["id"], rec[k0]["ok"], rec[k0]["heard"], flush=True)
 json.dump(report, open(f"{out}/report.json", "w", encoding="utf-8"), ensure_ascii=False, indent=1)
-print("::notice::정답 부분이 받아 적기에서 안 들린 문장:", [r["id"] for r in report if not r["d"]["ok"]])
+print("::notice::정답 부분이 받아 적기에서 안 들린 문장:", [r["id"] for r in report if not r[TAGS[0]]["ok"]])
