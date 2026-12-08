@@ -379,24 +379,28 @@ body{margin:0;-webkit-user-select:none;user-select:none}
 #dictv{display:flex;flex-direction:column;gap:10px}
 #dictv[hidden]{display:none}
 .dgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;padding:6px 0}
-.dgrid .bx{width:40px;height:48px;border:2px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:var(--ink);background:var(--key)}
-.dgrid .bx.sp{width:22px;border-style:dashed;background:transparent}
+.dgrid .bx{width:36px;height:42px;border:2px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:var(--ink);background:var(--key)}
+.dgrid .bx.sp{width:18px;border-style:dashed;background:transparent}
 .dgrid .bx.ok{border-color:var(--good);color:var(--good)}
 .dgrid .bx.bad{border-color:var(--bad,#d9534f);background:rgba(217,83,79,.14);color:var(--bad,#d9534f)}
 .dgrid .bx.ins{box-shadow:-4px 0 0 0 var(--bad,#d9534f)}
 .dgrid .bx.inse{box-shadow:4px 0 0 0 var(--bad,#d9534f)}
 .dgrid .bx.cur{border-color:var(--gold)}
-.dplay{display:flex;gap:8px}
-.dsp{flex:1;font:inherit;font-size:20px;font-weight:800;padding:12px 8px;border:none;border-radius:14px;background:var(--accent);color:var(--accent-ink)}
-.dsp.slow{flex:0 0 38%;background:var(--key);color:var(--ink);border:2px solid var(--line)}
+.dplay{display:flex;gap:6px}
+.dsp{flex:1.4;font:inherit;font-size:17px;font-weight:800;padding:10px 4px;border:none;border-radius:12px;background:var(--accent);color:var(--accent-ink);white-space:nowrap}
+.dsp.slow,.dsp.tip{flex:1;background:var(--key);color:var(--ink);border:2px solid var(--line)}
+.dinrow{display:flex;gap:8px}.dinrow #dIn{flex:1}
+.dgrid .bx{position:relative}
+.dgrid .bx .hc{color:var(--gold);opacity:.6;font-weight:700}
+.dgrid .bx .hc.sm{position:absolute;top:1px;left:3px;font-size:12px;line-height:1;opacity:.9}
 .dsp.wait,.dgo.wait{opacity:.5}
-.dmsg{text-align:center;font-size:18px;font-weight:700;min-height:1.4em}
+.dmsg{text-align:center;font-size:16px;font-weight:700;min-height:1.3em}
 .dhint{text-align:center;font-size:24px;font-weight:800;color:var(--gold);letter-spacing:.08em}
-#dIn{font:inherit;font-size:24px;padding:12px 14px;border:3px solid var(--line);border-radius:14px;background:var(--key);color:var(--ink);width:100%;box-sizing:border-box}
+#dIn{font:inherit;font-size:22px;padding:10px 12px;border:3px solid var(--line);border-radius:14px;background:var(--key);color:var(--ink);width:100%;box-sizing:border-box}
 #dIn:focus{outline:none;border-color:var(--accent)}
 #dIn.done{color:var(--muted)}
 .drow{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;align-items:center}
-.dgo{font:inherit;font-size:22px;font-weight:800;padding:12px 26px;border:none;border-radius:14px;background:var(--accent);color:var(--accent-ink)}
+.dgo{font:inherit;font-size:20px;font-weight:800;padding:10px 16px;white-space:nowrap;border:none;border-radius:14px;background:var(--accent);color:var(--accent-ink)}
 .dgo:disabled{opacity:.4}
 .dans{text-align:center;font-size:24px;font-weight:800}
 .tqq{flex:none;text-align:center;font-size:26px;font-weight:800;min-height:1.4em}
@@ -674,20 +678,20 @@ body.lock .app>section:not([hidden]){flex:1;min-height:0;height:auto!important}
     <div class="pinfo" id="dInfo"></div>
   </div>
   <div class="pbar"><i id="dBar"></i></div>
+  <!-- 키보드가 올라와도 다 보이게 한 줄씩 아껴 씀: 듣기·힌트 한 줄, 칸, 입력칸+확인 한 줄. 힌트 글자는 빈칸 안에 흐리게 -->
   <div class="dplay">
     <button class="dsp" id="dSpeak" type="button">🔊 <span>다시 듣기</span></button>
     <button class="dsp slow" id="dSlow" type="button">🐢 천천히</button>
+    <button class="dsp tip" id="dHint" type="button">💡 힌트</button>
+    <button class="dsp tip" id="dShow" type="button">👀 정답</button>
   </div>
   <div class="dmsg" id="dMsg" aria-live="polite"></div>
-  <div class="dhint" id="dHintTxt" hidden></div>
   <div class="dgrid" id="dGrid"></div>
-  <input id="dIn" type="text" lang="ko" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="enter" placeholder="들은 문장을 쳐 보세요" aria-label="받아쓰기 입력">
-  <div class="drow">
-    <button class="chip" type="button" id="dHint">💡 첫소리 힌트</button>
-    <button class="chip" type="button" id="dShow">👀 정답 보기</button>
+  <div class="dinrow">
+    <input id="dIn" type="text" lang="ko" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="enter" placeholder="들은 문장을 쳐 보세요" aria-label="받아쓰기 입력">
     <button class="dgo" type="button" id="dGo">확인</button>
+    <button class="dgo" type="button" id="dNext" hidden>다음 →</button>
   </div>
-  <button class="bignext" type="button" id="dNext" hidden>다음 문제 →</button>
 </section>
 <section id="cmdv" hidden>
   <div class="ptop">
@@ -2729,16 +2733,16 @@ function renderDict(){
   if(!c||c.k!=="dict")return;const it=DICT[c.di],A=it[2],D=c.done,inp=$("dIn");
   $("dSpeak").querySelector("span").textContent=dictBusy?"듣는 중…":"다시 듣기";$("dSpeak").classList.toggle("wait",dictBusy);$("dSlow").classList.toggle("wait",dictBusy);$("dSlow").hidden=!!D;
   $("dMsg").textContent=dictBusy?"잘 들어 보세요":D?(c.alt?"맞았어요! 붙여 써도 되지만 띄어 쓰는 게 원칙이에요":c.tries||c.rv?"맞았어요!":"맞았어요! 👏"):c.rv?"정답을 보고 똑같이 쳐 보세요":c.marked?"빨간 칸을 고쳐 보세요":c.heard?"들은 문장을 쳐 보세요":"잘 들어 보세요";
-  const ht=$("dHintTxt");ht.hidden=!(c.hint||c.rv)||D;ht.textContent=c.rv?A:dChoHint(A);
+  const HT=c.rv?A:c.hint?dChoHint(A):"";   // 힌트(첫소리)나 정답은 빈칸 안에 흐리게
   // 칸: 확인 전에는 친 글자를 앞에서부터 채워 보여 주고, 확인 뒤에는 맞춰서 틀린 칸 표시
   const T=D?A:(c.marked&&c.typed===inp.value?c.typed:inp.value);let cells;
   if(D)cells=A.split("").map(ch=>({ch,st:"ok"}));
   else if(c.marked&&c.typed===inp.value){cells=dAlign(c.typed,A);const O=dOptSp(it);cells.forEach((x,i)=>{if(O.has(i)&&!x.ch)x.st="";});}
   else cells=A.split("").map((_,i)=>({ch:T[i]||"",st:i===T.length?"cur":""}));
-  $("dGrid").innerHTML=cells.map((x,i)=>`<span class="bx${A[i]===" "?" sp":""}${x.st?" "+x.st:""}${x.ins?" ins":""}${x.insE?" inse":""}">${x.ch===" "?"":esc(x.ch)}</span>`).join("")+(!D&&T.length>A.length&&!(c.marked&&c.typed===inp.value)?`<span class="bx bad">+${T.length-A.length}</span>`:"");
+  $("dGrid").innerHTML=cells.map((x,i)=>`<span class="bx${A[i]===" "?" sp":""}${x.st?" "+x.st:""}${x.ins?" ins":""}${x.insE?" inse":""}">${x.ch===" "?"":esc(x.ch)}${HT&&A[i]!==" "&&!D?`<span class="hc${x.ch&&x.ch!==" "?" sm":""}">${esc(HT[i])}</span>`:""}</span>`).join("")+(!D&&T.length>A.length&&!(c.marked&&c.typed===inp.value)?`<span class="bx bad">+${T.length-A.length}</span>`:"");
   // 키보드가 계속 올라와 있게: 입력칸은 끝나도 숨기거나 막지 않음 (엔터 = 다음 문제)
   inp.classList.toggle("done",!!D);
-  $("dHint").hidden=!!(D||c.hint||c.rv);$("dShow").hidden=!!(D||c.rv||!c.tries&&!c.hint);$("dGo").hidden=!!D;$("dGo").classList.toggle("wait",dictBusy||!inp.value.trim());
+  $("dHint").hidden=!!(D||c.hint||c.rv);$("dShow").hidden=!!(D||c.rv||!c.hint);$("dGo").hidden=!!D;$("dGo").classList.toggle("wait",dictBusy||!inp.value.trim());
   $("dNext").hidden=!c.fin;
 }
 function dictCheck(){
