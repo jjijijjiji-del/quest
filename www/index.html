@@ -380,7 +380,7 @@ body{margin:0;-webkit-user-select:none;user-select:none}
 #dictv[hidden]{display:none}
 .dgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;padding:6px 0}
 .dgrid .bx{width:36px;height:42px;border:2px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:var(--ink);background:var(--key)}
-.dgrid .bx.sp{border-style:dashed;background:transparent}
+/* 띄어쓰기 칸도 글자 칸과 똑같이 보임 — 칸 모양으로 띄어쓰기 자리를 미리 알려 주지 않게 */
 .dgrid .bx.ok{border-color:var(--good);color:var(--good)}
 .dgrid .bx.bad{border-color:var(--bad,#d9534f);background:rgba(217,83,79,.14);color:var(--bad,#d9534f)}
 .dgrid .bx.ins{box-shadow:-4px 0 0 0 var(--bad,#d9534f)}
