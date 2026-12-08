@@ -378,8 +378,8 @@ body{margin:0;-webkit-user-select:none;user-select:none}
 .cboard .ptile{aspect-ratio:1}
 #dictv{display:flex;flex-direction:column;gap:10px}
 #dictv[hidden]{display:none}
-.dgrid{display:flex;flex-wrap:wrap;justify-content:center;gap:3px;padding:6px 0}
-.dgrid .bx{width:36px;height:42px;border:2px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:var(--ink);background:var(--key)}
+.dgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;padding:4px 0;max-width:360px;margin:0 auto;width:100%}
+.dgrid .bx{height:44px;border:2px solid var(--line);border-radius:6px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:800;color:var(--ink);background:var(--key)}
 /* 띄어쓰기 칸도 글자 칸과 똑같이 보임 — 칸 모양으로 띄어쓰기 자리를 미리 알려 주지 않게 */
 .dgrid .bx.ok{border-color:var(--good);color:var(--good)}
 .dgrid .bx.bad{border-color:var(--bad,#d9534f);background:rgba(217,83,79,.14);color:var(--bad,#d9534f)}
@@ -2698,6 +2698,8 @@ function learnTq(c,ok){const s=SK("tq"),M=s.tqmiss||(s.tqmiss=[]),i=M.indexOf(c.
    틀린 문장이 있으면 같은 묶음(예: '해 보다') 문장 두 개가 바로 이어서 나옴 */
 const DICT_READY=true;
 const DICT=[[1,"기본","밥을 먹어요",[]],[1,"기본","물을 마셔요",[]],[1,"기본","창문을 열어요",[]],[1,"기본","문을 닫아요",[]],[1,"기본","손을 씻어요",[]],[1,"기본","불을 꺼요",[]],[1,"기본","텔레비전을 봐요",[]],[1,"기본","노래를 들어요",[]],[1,"기본","신발을 신어요",[]],[1,"기본","모자를 써요",[]],[1,"기본","버스를 타요",[]],[1,"기본","커피를 마셔요",[]],[1,"기본","책을 읽어요",[]],[1,"기본","이를 닦아요",[]],[1,"기본","옷을 입어요",[]],[1,"기본","날씨가 좋아요",[]],[1,"기본","배가 고파요",[]],[1,"기본","잠이 와요",[]],[1,"기본","비가 와요",[]],[1,"기본","꽃이 예뻐요",[]],[2,"조사","엄마가 시장에 가요",[]],[2,"조사","아침에 빵을 먹었어요",[]],[2,"조사","딸이랑 공원에 갔어요",[]],[2,"조사","오늘은 날씨가 추워요",[]],[2,"조사","내일 병원에 가요",[]],[2,"조사","친구한테 전화했어요",[]],[2,"조사","강아지가 밖에서 놀아요",[]],[2,"조사","저녁에 산책을 해요",[]],[2,"조사","우산을 가지고 가요",[]],[2,"조사","동생이 집에 왔어요",[]],[2,"조사","사과를 깎아서 먹어요",[]],[2,"조사","주말에 영화를 봤어요",[]],[2,"조사","버스에서 친구를 만났어요",[]],[2,"조사","냉장고에 우유가 있어요",[]],[2,"조사","할머니 댁에 가요",[]],[2,"조사","방을 깨끗하게 치웠어요",[]],[2,"조사","커피에 설탕을 넣어요",[]],[2,"조사","아빠가 신문을 읽어요",[]],[2,"조사","식탁 위에 컵이 있어요",[]],[2,"조사","밤에 잠을 잘 잤어요",[]],[2,"조사","어제 김밥을 만들었어요",[]],[2,"조사","차가 많이 막혀요",[]],[2,"조사","은행에서 돈을 찾았어요",[]],[2,"조사","아들이 회사에 가요",[]],[3,"해 보다","시작해 보자",["시작해보자"]],[3,"해 보다","이 옷을 입어 볼게요",["이 옷을 입어볼게요"]],[3,"해 보다","새 반찬을 먹어 봐요",["새 반찬을 먹어봐요"]],[3,"해 보다","같이 걸어 볼까요",["같이 걸어볼까요"]],[3,"수 있다","혼자 갈 수 있어요",[]],[3,"수 있다","이건 먹을 수 없어요",[]],[3,"수 있다","내일은 만날 수 있어요",[]],[3,"수 있다","지금은 말할 수 없어요",[]],[3,"안 못","오늘은 안 가요",[]],[3,"안 못","매운 건 안 먹어요",[]],[3,"안 못","어제 잠을 못 잤어요",[]],[3,"안 못","전화를 못 받았어요",[]],[3,"때","밥 먹을 때 물을 마셔요",[]],[3,"때","잘 때 불을 꺼요",[]],[3,"때","나갈 때 문을 잠가요",[]],[3,"때","비가 올 때 우산을 써요",[]],[3,"거예요","내일 시장에 갈 거예요",[]],[3,"거예요","이건 제 거예요",[]],[3,"거예요","주말에 집에서 쉴 거예요",[]],[3,"거예요","저녁은 제가 할 거예요",[]],[3,"게요","제가 먼저 갈게요",[]],[3,"게요","이따가 전화할게요",[]],[3,"게요","내일 다시 올게요",[]],[3,"게요","설거지는 제가 할게요",[]],[3,"줄 알다","김치찌개 끓일 줄 알아요",[]],[3,"줄 알다","운전할 줄 몰라요",[]],[3,"줄 알다","자전거 탈 줄 알아요",[]],[3,"줄 알다","컴퓨터 쓸 줄 알아요",[]],[4,"웬 왠","이게 웬일이야",[]],[4,"웬 왠","웬일로 일찍 왔어요",[]],[4,"웬 왠","오늘은 왠지 기분이 좋아요",[]],[4,"웬 왠","웬 사람이 이렇게 많아요",[]],[4,"돼 되","그러면 안 돼요",[]],[4,"돼 되","이제 다 됐어요",[]],[4,"돼 되","이렇게 하면 돼요",[]],[4,"돼 되","물이 얼음이 됐어요",[]],[4,"어떡해","이제 어떡해요",[]],[4,"어떡해","이거 어떻게 해요",[]],[4,"어떡해","열쇠를 잃어버려서 어떡해요",[]],[4,"어떡해","어떻게 오셨어요",[]],[4,"며칠 몇","오늘이 며칠이에요",[]],[4,"며칠 몇","며칠 동안 아팠어요",[]],[4,"며칠 몇","지금 몇 시예요",[]],[4,"며칠 몇","사과 몇 개 샀어요",[]],[4,"헷갈리는 말","정말 오랜만이에요",[]],[4,"헷갈리는 말","금세 다 먹었어요",[]],[4,"헷갈리는 말","일부러 그런 거 아니에요",[]],[4,"헷갈리는 말","방을 깨끗이 닦았어요",[]],[4,"헷갈리는 말","굳이 안 와도 돼요",[]],[4,"헷갈리는 말","빨리 낫기를 바라요",[]],[4,"헷갈리는 말","설거지를 다 했어요",[]],[4,"헷갈리는 말","금방 갈게요",[]]];
+// 칸 수는 문제와 상관없이 늘 같게 (가장 긴 문장 길이) — 칸 수로 정답 길이가 드러나지 않게
+const DMAX=Math.max(...DICT.map(x=>x[2].length));
 const DTLV=[null,
   {nm:"짧은 문장",ex:"밥을 먹어요"},
   {nm:"조사가 있는 문장",ex:"엄마가 시장에 가요"},
@@ -2739,7 +2741,10 @@ function renderDict(){
   if(D)cells=A.split("").map(ch=>({ch,st:"ok"}));
   else if(c.marked&&c.typed===inp.value){cells=dAlign(c.typed,A);const O=dOptSp(it);cells.forEach((x,i)=>{if(O.has(i)&&!x.ch)x.st="";});}
   else cells=A.split("").map((_,i)=>({ch:T[i]||"",st:i===T.length?"cur":""}));
-  $("dGrid").innerHTML=cells.map((x,i)=>`<span class="bx${A[i]===" "?" sp":""}${x.st?" "+x.st:""}${x.ins?" ins":""}${x.insE?" inse":""}">${x.ch===" "?"":esc(x.ch)}${HT&&A[i]!==" "&&!D?`<span class="hc${x.ch&&x.ch!==" "?" sm":""}">${esc(HT[i])}</span>`:""}</span>`).join("")+(!D&&T.length>A.length&&!(c.marked&&c.typed===inp.value)?`<span class="bx bad">+${T.length-A.length}</span>`:"");
+  // 정답보다 뒤 칸: 치는 중이면 친 글자, 확인 뒤에 더 길게 쳤으면 넘친 만큼 빨강
+  const marked=!D&&c.marked&&c.typed===inp.value,over=marked?Math.max(0,c.typed.length-A.length):0;
+  for(let i=A.length;i<Math.max(DMAX,T.length);i++)cells.push(D?{ch:"",st:""}:marked?{ch:"",st:i<A.length+over?"bad":""}:{ch:T[i]||"",st:i===T.length?"cur":""});
+  $("dGrid").innerHTML=cells.map((x,i)=>`<span class="bx${(A[i]||"")===" "?" sp":""}${x.st?" "+x.st:""}${x.ins?" ins":""}${x.insE?" inse":""}">${x.ch===" "?"":esc(x.ch)}${HT&&i<A.length&&A[i]!==" "&&!D?`<span class="hc${x.ch&&x.ch!==" "?" sm":""}">${esc(HT[i])}</span>`:""}</span>`).join("");
   // 키보드가 계속 올라와 있게: 입력칸은 끝나도 숨기거나 막지 않음 (엔터 = 다음 문제)
   inp.classList.toggle("done",!!D);
   $("dHint").hidden=!!(D||c.hint||c.rv);$("dShow").hidden=!!(D||c.rv||!c.hint);$("dGo").hidden=!!D;$("dGo").classList.toggle("wait",dictBusy||!inp.value.trim());
