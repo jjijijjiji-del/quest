@@ -678,19 +678,20 @@ body.lock .app>section:not([hidden]){flex:1;min-height:0;height:auto!important}
     <div class="pinfo" id="dInfo"></div>
   </div>
   <div class="pbar"><i id="dBar"></i></div>
-  <!-- 키보드가 올라와도 다 보이게 한 줄씩 아껴 씀: 듣기·힌트 한 줄, 칸, 입력칸+확인 한 줄. 힌트 글자는 빈칸 안에 흐리게 -->
-  <div class="dplay">
-    <button class="dsp" id="dSpeak" type="button">🔊 <span>다시 듣기</span></button>
-    <button class="dsp slow" id="dSlow" type="button">🐢 천천히</button>
-    <button class="dsp tip" id="dHint" type="button">💡 힌트</button>
-    <button class="dsp tip" id="dShow" type="button">👀 정답</button>
-  </div>
+  <!-- 키보드가 올라와도 다 보이게 한 줄씩 아껴 씀: 칸, 입력칸+확인, 듣기·힌트. 힌트 글자는 빈칸 안에 흐리게 -->
   <div class="dmsg" id="dMsg" aria-live="polite"></div>
   <div class="dgrid" id="dGrid"></div>
   <div class="dinrow">
     <input id="dIn" type="text" lang="ko" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="enter" placeholder="들은 문장을 쳐 보세요" aria-label="받아쓰기 입력">
     <button class="dgo" type="button" id="dGo">확인</button>
     <button class="dgo" type="button" id="dNext" hidden>다음 →</button>
+  </div>
+  <!-- 듣기·힌트 버튼은 키보드 바로 위(엄지가 닿는 곳)에 -->
+  <div class="dplay">
+    <button class="dsp" id="dSpeak" type="button">🔊 <span>다시 듣기</span></button>
+    <button class="dsp slow" id="dSlow" type="button">🐢 천천히</button>
+    <button class="dsp tip" id="dHint" type="button">💡 힌트</button>
+    <button class="dsp tip" id="dShow" type="button">👀 정답</button>
   </div>
 </section>
 <section id="cmdv" hidden>
@@ -2736,14 +2737,13 @@ function renderDict(){
   $("dSpeak").querySelector("span").textContent=dictBusy?"듣는 중…":"다시 듣기";$("dSpeak").classList.toggle("wait",dictBusy);$("dSlow").classList.toggle("wait",dictBusy);$("dSlow").hidden=!!D;
   $("dMsg").textContent=dictBusy?"잘 들어 보세요":D?(c.alt?"맞았어요! 붙여 써도 되지만 띄어 쓰는 게 원칙이에요":c.tries||c.rv?"맞았어요!":"맞았어요! 👏"):c.rv?"정답을 보고 똑같이 쳐 보세요":c.marked?"빨간 칸을 고쳐 보세요":c.heard?"들은 문장을 쳐 보세요":"잘 들어 보세요";
   const HT=c.rv?A:c.hint?dChoHint(A):"";   // 힌트(첫소리)나 정답은 빈칸 안에 흐리게
-  // 칸: 확인 전에는 친 글자를 앞에서부터 채워 보여 주고, 확인 뒤에는 맞춰서 틀린 칸 표시
-  const T=D?A:(c.marked&&c.typed===inp.value?c.typed:inp.value);let cells;
+  // 칸: 치는 동안에는 따라 바뀌지 않음. 확인을 누르면 그때 친 것을 맞춰서 틀린 칸 표시 → 다음 확인까지 그대로 남겨 둠
+  let cells;
   if(D)cells=A.split("").map(ch=>({ch,st:"ok"}));
-  else if(c.marked&&c.typed===inp.value){cells=dAlign(c.typed,A);const O=dOptSp(it);cells.forEach((x,i)=>{if(O.has(i)&&!x.ch)x.st="";});}
-  else cells=A.split("").map((_,i)=>({ch:T[i]||"",st:i===T.length?"cur":""}));
-  // 정답보다 뒤 칸: 치는 중이면 친 글자, 확인 뒤에 더 길게 쳤으면 넘친 만큼 빨강
-  const marked=!D&&c.marked&&c.typed===inp.value,over=marked?Math.max(0,c.typed.length-A.length):0;
-  for(let i=A.length;i<Math.max(DMAX,T.length);i++)cells.push(D?{ch:"",st:""}:marked?{ch:"",st:i<A.length+over?"bad":""}:{ch:T[i]||"",st:i===T.length?"cur":""});
+  else if(c.marked){cells=dAlign(c.typed,A);const O=dOptSp(it);cells.forEach((x,i)=>{if(O.has(i)&&!x.ch)x.st="";});}
+  else cells=A.split("").map(()=>({ch:"",st:""}));
+  const over=!D&&c.marked?Math.max(0,c.typed.length-A.length):0;
+  for(let i=A.length;i<DMAX;i++)cells.push({ch:"",st:i<A.length+over?"bad":""});
   $("dGrid").innerHTML=cells.map((x,i)=>`<span class="bx${(A[i]||"")===" "?" sp":""}${x.st?" "+x.st:""}${x.ins?" ins":""}${x.insE?" inse":""}">${x.ch===" "?"":esc(x.ch)}${HT&&i<A.length&&A[i]!==" "&&!D?`<span class="hc${x.ch&&x.ch!==" "?" sm":""}">${esc(HT[i])}</span>`:""}</span>`).join("");
   // 키보드가 계속 올라와 있게: 입력칸은 끝나도 숨기거나 막지 않음 (엔터 = 다음 문제)
   inp.classList.toggle("done",!!D);
