@@ -6,8 +6,8 @@ items = []
 for ln in open(src, encoding="utf-8"):
     ln = ln.strip()
     if not ln or ln.startswith("#"): continue
-    lv, g, text, alts = (ln.split("|") + [""])[:4]
+    lv, g, text, alts, say = (ln.split("|") + ["", ""])[:5]   # 다섯째 칸 = 읽을 때만 다르게 (물음표 억양 등)
     items.append({"id": len(items), "lv": int(lv), "g": g, "text": text, "alts": [a for a in alts.split(";") if a],
-                  "say": text, "ans": text, "ans_say": text, "full": True})
+                  "say": say or text, "ans": text, "ans_say": text, "full": True})
 json.dump(items, open(out, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
 print(len(items), "문장")
