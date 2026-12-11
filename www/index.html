@@ -1929,7 +1929,13 @@ function planFor(ks,needF){
 }
 function quotas(){
   const ks=SKILLS(),t=state.today,sig=ks.join()+"|m"+MINS();
-  if(t&&t.quota&&t.quota.sig===sig)return t.quota.q;
+  if(t&&t.quota&&t.quota.sig===sig){const q=t.quota.q;
+    // 정한 문제를 다 풀었는데 시간이 1분 반 넘게 남으면: 오늘 푼 빠르기로 남은 시간만큼 문제를 더 정함 (정한 시간만큼 연습하게)
+    const tot=Object.values(q).reduce((a,b)=>a+b,0);
+    if(t.count>=tot&&t.count>0&&timeLeft()>90&&!t.doneShown){const per=Math.max(5,(t.sec||0)/t.count),more=Math.max(1,Math.round(timeLeft()/per)),
+        on=ks.filter(k=>q[k]>0),w=on.reduce((a,k)=>a+q[k],0);let left=more;
+      on.forEach((k,i)=>{const n=i===on.length-1?left:Math.min(left,Math.round(more*q[k]/w));q[k]+=n;left-=n;});save();}
+    return q;}
   const q=planFor(ks,skillNeed);
   if(t&&t.count>0)t.quota={sig,q};
   return q;
@@ -1937,9 +1943,16 @@ function quotas(){
 const planTotal=()=>{const q=quotas();return Object.values(q).reduce((a,b)=>a+b,0);};
 const timeLeft=()=>{const t=state.today;return Math.max(0,MINS()*60-((t&&t.sec)||0));};
 const timeUp=()=>timeLeft()<=0;
+// 안 나온 문제가 없으면: 가장 오래전에 나온 문제들 중에서 (방금 낸 문제가 바로 또 나오지 않게)
+function oldest(pool,recent){const last=i=>recent.lastIndexOf(i);const o=pool.slice().sort((a,b)=>last(a)-last(b));return o.slice(0,Math.max(1,Math.ceil(o.length/3)));}
+// 오늘 과목 순서: 듣고 쓰기는 몸풀기로 맨 앞, 나머지는 날마다 섞음 (힘든 과목이 늘 끝에 몰리지 않게)
+function dayOrder(ks){const t=state.today;if(!t)return ks;
+  if(!t.order||ks.some(k=>!t.order.includes(k))){const r=ks.filter(k=>k!=="listen");for(let i=r.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[r[i],r[j]]=[r[j],r[i]];}
+    t.order=(ks.includes("listen")?["listen"]:[]).concat(r);}
+  return t.order.filter(k=>ks.includes(k));}
 // 순서대로: 듣고 쓰기 → 보고 읽기 → 덧셈 → 곱셈. 다 풀고 더 풀면 5문제씩 돌아가며
 function skillFor(){
-  const t=state.today,q=quotas(),ks=SKILLS();
+  const t=state.today,q=quotas(),ks=dayOrder(SKILLS());
   for(const k of ks)if(t[k].n<q[k])return k;
   return ks[Math.floor(Math.max(0,t.count-DAILY)/5)%ks.length];
 }
@@ -2219,7 +2232,7 @@ function newQ(skipIntro){
     const recent=s.recent||(s.recent=[]),miss=s.tqmiss||(s.tqmiss=[]);let qi=-1;
     if(!P&&miss.length&&Math.random()<.3){const m=miss.filter(i=>!recent.slice(-8).includes(i)&&TQ[i]&&TQ[i][0]<=lv&&!TQ_OFF.includes(i));if(m.length)qi=m[Math.floor(Math.random()*m.length)];}
     if(qi<0){const cur=Math.random()<.6||lv===1,pool=[];TQ.forEach((it,i)=>{if(!TQ_OFF.includes(i)&&(cur?it[0]===lv:it[0]<lv))pool.push(i);});
-      const fresh=pool.filter(i=>!recent.includes(i)),use=fresh.length?fresh:pool;qi=use[Math.floor(Math.random()*use.length)];}
+      const fresh=pool.filter(i=>!recent.includes(i)),use=fresh.length?fresh:oldest(pool,recent);qi=use[Math.floor(Math.random()*use.length)];}
     s.recent=recent.concat(qi).slice(-60);
     const o=[TQ[qi][3]].concat(TQ[qi][4]);for(let i=o.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[o[i],o[j]]=[o[j],o[i]];}
     state.cur={k,qi,opts:o,t:0,lv,tries:0,rv:false,rp:0,ts:Date.now()};
@@ -2231,7 +2244,7 @@ function newQ(skipIntro){
     if(!P&&F&&F.n>0){const m=[];DICT.forEach((it,i)=>{if(it[1]===F.g&&!DICT_OFF.includes(i)&&!recent.slice(-12).includes(i))m.push(i);});
       if(m.length){di=m[Math.floor(Math.random()*m.length)];F.n--;}else s.dfollow=null;}
     if(di<0){const cur=Math.random()<.6||lv===1,pool=[];DICT.forEach((it,i)=>{if(!DICT_OFF.includes(i)&&(cur?it[0]===lv:it[0]<lv))pool.push(i);});
-      const fresh=pool.filter(i=>!recent.includes(i)),use=fresh.length?fresh:pool;di=use[Math.floor(Math.random()*use.length)];}
+      const fresh=pool.filter(i=>!recent.includes(i)),use=fresh.length?fresh:oldest(pool,recent);di=use[Math.floor(Math.random()*use.length)];}
     s.recent=recent.concat(di).slice(-60);
     state.cur={k,di,t:0,lv,tries:0,rv:false,rp:0,ts:Date.now(),typed:""};$("dIn").value="";
     save();show("dictv");renderDict();setTimeout(dictPlay,400);return;
@@ -2244,7 +2257,7 @@ function newQ(skipIntro){
     {const nw=[];VERBQ.forEach((it,i)=>{if(vNew(it)&&!(s.vnewSeen||[]).includes(i))nw.push(i);});if(!P&&nw.length){vi=nw[Math.floor(Math.random()*nw.length)];s.vnewSeen=(s.vnewSeen||[]).concat(vi).slice(-300);}}
     if(vi<0&&!P&&miss.length&&Math.random()<.3){const m=miss.filter(i=>!recent.slice(-8).includes(i)&&VERBQ[i]&&VERBQ[i][0]<=lv);if(m.length)vi=m[Math.floor(Math.random()*m.length)];}
     if(vi<0){const cur=Math.random()<.6||lv===1,pool=[];VERBQ.forEach((it,i)=>{if(cur?it[0]===lv:it[0]<lv)pool.push(i);});
-      const fresh=pool.filter(i=>!recent.includes(i)),use=fresh.length?fresh:pool;vi=use[Math.floor(Math.random()*use.length)];}
+      const fresh=pool.filter(i=>!recent.includes(i)),use=fresh.length?fresh:oldest(pool,recent);vi=use[Math.floor(Math.random()*use.length)];}
     s.recent=recent.concat(vi).slice(-80);
     state.cur={k,vi,t:0,lv,tries:0,rv:false,rp:0,ts:Date.now()};
     save();$("rHeard").className="rheard";$("rHeard").textContent="";$("rbox").className="rbox";show("read");renderRead();return;
