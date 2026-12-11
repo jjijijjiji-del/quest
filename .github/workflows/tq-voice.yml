@@ -31,6 +31,9 @@ jobs:
         run: |
           git fetch -q origin tq-drafts && mkdir -p tq_out && git archive origin/tq-drafts tq | tar -x -C /tmp && cp -r /tmp/tq/. tq_out/
       - name: 소리 만들기
+        env:
+          TAGS: "s"
+          STRETCH: "n:0.62,x:0.50"   # 받아쓰기와 같게: n = 기본(0.62배), x = 다시 들을 때(0.5배)
         run: python scripts/tq/tts.py scripts/tq/tq.json tq_out "${{ inputs.ids }}"
       - name: tq-drafts 가지에 올리기
         run: |
