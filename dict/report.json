@@ -1,0 +1,1509 @@
+[
+ {
+  "id": 0,
+  "say": "밥을 먹어요",
+  "s": {
+   "heard": "밥을 먹어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.03
+  },
+  "redo": false
+ },
+ {
+  "id": 1,
+  "say": "물을 마셔요",
+  "s": {
+   "heard": "물을 마셔요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.04
+  },
+  "redo": false
+ },
+ {
+  "id": 2,
+  "say": "창문을 열어요",
+  "s": {
+   "heard": "창문을 열어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.14
+  },
+  "redo": false
+ },
+ {
+  "id": 3,
+  "say": "문을 닫아요",
+  "s": {
+   "heard": "문을 닫아요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 0.95
+  },
+  "redo": false
+ },
+ {
+  "id": 4,
+  "say": "손을 씻어요",
+  "s": {
+   "heard": "손을 씻어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.03
+  },
+  "redo": false
+ },
+ {
+  "id": 5,
+  "say": "불을 꺼요",
+  "s": {
+   "heard": "불을 꺼요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 0.93
+  },
+  "redo": false
+ },
+ {
+  "id": 6,
+  "say": "텔레비전을 봐요",
+  "s": {
+   "heard": "텔레비전을 봐요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.23
+  },
+  "redo": false
+ },
+ {
+  "id": 7,
+  "say": "노래를 들어요",
+  "s": {
+   "heard": "노래를 들어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.1
+  },
+  "redo": false
+ },
+ {
+  "id": 8,
+  "say": "신발을 신어요",
+  "s": {
+   "heard": "신발을 신어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.14
+  },
+  "redo": false
+ },
+ {
+  "id": 9,
+  "say": "모자를 써요",
+  "s": {
+   "heard": "모자를 써요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.02
+  },
+  "redo": false
+ },
+ {
+  "id": 10,
+  "say": "버스를 타요",
+  "s": {
+   "heard": "버스를 타요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.0
+  },
+  "redo": false
+ },
+ {
+  "id": 11,
+  "say": "커피를 마셔요",
+  "s": {
+   "heard": "커피를 마셔요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.09
+  },
+  "redo": false
+ },
+ {
+  "id": 12,
+  "say": "책을 읽어요",
+  "s": {
+   "heard": "책을 읽어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.02
+  },
+  "redo": false
+ },
+ {
+  "id": 13,
+  "say": "이를 닦아요",
+  "s": {
+   "heard": "일을 닦아요.",
+   "ok": false,
+   "steps": 10,
+   "sec": 0.95
+  },
+  "redo": false
+ },
+ {
+  "id": 14,
+  "say": "옷을 입어요",
+  "s": {
+   "heard": "옷을 입어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 0.96
+  },
+  "redo": false
+ },
+ {
+  "id": 15,
+  "say": "날씨가 좋아요",
+  "s": {
+   "heard": "날씨가 좋아요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.2
+  },
+  "redo": false
+ },
+ {
+  "id": 16,
+  "say": "배가 고파요",
+  "s": {
+   "heard": "배가 고파요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.09
+  },
+  "redo": false
+ },
+ {
+  "id": 17,
+  "say": "잠이 와요",
+  "s": {
+   "heard": "잠이 와요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 0.9
+  },
+  "redo": false
+ },
+ {
+  "id": 18,
+  "say": "비가 와요",
+  "s": {
+   "heard": "비가 와요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 0.87
+  },
+  "redo": false
+ },
+ {
+  "id": 19,
+  "say": "꽃이 예뻐요",
+  "s": {
+   "heard": "꽃이 예뻐요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.09
+  },
+  "redo": false
+ },
+ {
+  "id": 20,
+  "say": "엄마가 시장에 가요",
+  "s": {
+   "heard": "엄마가 시장에 가요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.74
+  },
+  "redo": false
+ },
+ {
+  "id": 21,
+  "say": "아침에 빵을 먹었어요",
+  "s": {
+   "heard": "아침에 빵을 먹었어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.83
+  },
+  "redo": false
+ },
+ {
+  "id": 22,
+  "say": "딸이랑 공원에 갔어요",
+  "s": {
+   "heard": "딸이랑 공원에 갔어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.81
+  },
+  "redo": false
+ },
+ {
+  "id": 23,
+  "say": "오늘은 날씨가 추워요",
+  "s": {
+   "heard": "오늘은 날씨가 추워요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.98
+  },
+  "redo": false
+ },
+ {
+  "id": 24,
+  "say": "내일 병원에 가요",
+  "s": {
+   "heard": "내일 병원에 가요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.47
+  },
+  "redo": false
+ },
+ {
+  "id": 25,
+  "say": "친구한테 전화했어요",
+  "s": {
+   "heard": "친구한테 전화했어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.71
+  },
+  "redo": false
+ },
+ {
+  "id": 26,
+  "say": "강아지가 밖에서 놀아요",
+  "s": {
+   "heard": "강아지가 밖에서 놀아요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 2.11
+  },
+  "redo": false
+ },
+ {
+  "id": 27,
+  "say": "저녁에 산책을 해요",
+  "s": {
+   "heard": "저녁에 산책을 해요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.64
+  },
+  "redo": false
+ },
+ {
+  "id": 28,
+  "say": "우산을 가지고 가요",
+  "s": {
+   "heard": "우산을 가지고 가요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.78
+  },
+  "redo": false
+ },
+ {
+  "id": 29,
+  "say": "동생이 집에 왔어요",
+  "s": {
+   "heard": "동생이 집에 왔어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.53
+  },
+  "redo": false
+ },
+ {
+  "id": 30,
+  "say": "사과를 깎아서 먹어요",
+  "s": {
+   "heard": "사과를 깎아서 먹어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.76
+  },
+  "redo": false
+ },
+ {
+  "id": 31,
+  "say": "주말에 영화를 봤어요",
+  "s": {
+   "heard": "주말에 영화를 봤어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.79
+  },
+  "redo": false
+ },
+ {
+  "id": 32,
+  "say": "버스에서 친구를 만났어요",
+  "s": {
+   "heard": "버스에서 친구를 만났어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 2.11
+  },
+  "redo": false
+ },
+ {
+  "id": 33,
+  "say": "냉장고에 우유가 있어요",
+  "s": {
+   "heard": "냉장고에 우유가 있어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 2.21
+  },
+  "redo": false
+ },
+ {
+  "id": 34,
+  "say": "할머니 댁에 가요",
+  "s": {
+   "heard": "할머니 댁에게 가요.",
+   "ok": true,
+   "steps": 12,
+   "sec": 1.4
+  },
+  "redo": false
+ },
+ {
+  "id": 35,
+  "say": "방을 깨끗하게 치웠어요",
+  "s": {
+   "heard": "방을 깨끗하게 치웠어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 2.16
+  },
+  "redo": false
+ },
+ {
+  "id": 36,
+  "say": "커피에 설탕을 넣어요",
+  "s": {
+   "heard": "커피에 설탕을 넣어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.89
+  },
+  "redo": false
+ },
+ {
+  "id": 37,
+  "say": "아빠가 신문을 읽어요",
+  "s": {
+   "heard": "아빠가 신문을 읽어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 2.01
+  },
+  "redo": false
+ },
+ {
+  "id": 38,
+  "say": "식탁 위에 컵이 있어요",
+  "s": {
+   "heard": "식탁 위에 컵이 있어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.78
+  },
+  "redo": false
+ },
+ {
+  "id": 39,
+  "say": "밤에 잠을 잘 잤어요",
+  "s": {
+   "heard": "밤에 잠을 잘 잤어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.85
+  },
+  "redo": false
+ },
+ {
+  "id": 40,
+  "say": "어제 김밥을 만들었어요",
+  "s": {
+   "heard": "어제 김밥을 만들었어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 2.07
+  },
+  "redo": false
+ },
+ {
+  "id": 41,
+  "say": "차가 많이 막혀요",
+  "s": {
+   "heard": "차가 많이 막혀요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.34
+  },
+  "redo": false
+ },
+ {
+  "id": 42,
+  "say": "은행에서 돈을 찾았어요",
+  "s": {
+   "heard": "은행에서 돈을 찾았어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 2.1
+  },
+  "redo": false
+ },
+ {
+  "id": 43,
+  "say": "아들이 회사에 가요",
+  "s": {
+   "heard": "아들이 회사에 가요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.54
+  },
+  "redo": false
+ },
+ {
+  "id": 44,
+  "say": "시작해 보자",
+  "s": {
+   "heard": "시작해 보자.",
+   "ok": true,
+   "steps": 10,
+   "sec": 0.89
+  },
+  "redo": false
+ },
+ {
+  "id": 45,
+  "say": "이 옷을 입어 볼게요",
+  "s": {
+   "heard": "이 옷을 입어볼게요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.67
+  },
+  "redo": false
+ },
+ {
+  "id": 46,
+  "say": "새 반찬을 먹어 봐요",
+  "s": {
+   "heard": "새 반찬을 먹어봐요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.61
+  },
+  "redo": false
+ },
+ {
+  "id": 47,
+  "say": "같이 걸어 볼까요",
+  "s": {
+   "heard": "같이 걸어볼까요?",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.36
+  },
+  "redo": false
+ },
+ {
+  "id": 48,
+  "say": "혼자 갈 수 있어요",
+  "s": {
+   "heard": "혼자 갈 수 있어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.42
+  },
+  "redo": false
+ },
+ {
+  "id": 49,
+  "say": "이건 먹을 수 없어요",
+  "s": {
+   "heard": "이건 먹을 수 없어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.6
+  },
+  "redo": false
+ },
+ {
+  "id": 50,
+  "say": "내일은 만날 수 있어요",
+  "s": {
+   "heard": "내일은 만날 수 있어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.76
+  },
+  "redo": false
+ },
+ {
+  "id": 51,
+  "say": "지금은 말할 수 없어요",
+  "s": {
+   "heard": "지금은 말할 수 없어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.82
+  },
+  "redo": false
+ },
+ {
+  "id": 52,
+  "say": "오늘은 안 가요",
+  "s": {
+   "heard": "오늘은 안 가요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.22
+  },
+  "redo": false
+ },
+ {
+  "id": 53,
+  "say": "매운 건 안 먹어요",
+  "s": {
+   "heard": "매운 건 안 먹어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.51
+  },
+  "redo": false
+ },
+ {
+  "id": 54,
+  "say": "어제 잠을 못 잤어요",
+  "s": {
+   "heard": "어제 잠을 못 잤어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.73
+  },
+  "redo": false
+ },
+ {
+  "id": 55,
+  "say": "전화를 못 받았어요",
+  "s": {
+   "heard": "전화를 못 받았어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.57
+  },
+  "redo": false
+ },
+ {
+  "id": 56,
+  "say": "밥 먹을 때 물을 마셔요",
+  "s": {
+   "heard": "밥 먹을 때 물을 마셔요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 2.05
+  },
+  "redo": false
+ },
+ {
+  "id": 57,
+  "say": "잘 때 불을 꺼요",
+  "s": {
+   "heard": "잘 때 부를 거예요.",
+   "ok": false,
+   "steps": 10,
+   "sec": 1.34
+  },
+  "redo": false
+ },
+ {
+  "id": 58,
+  "say": "나갈 때 문을 잠가요",
+  "s": {
+   "heard": "나갈 때 문을 잠가요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.74
+  },
+  "redo": false
+ },
+ {
+  "id": 59,
+  "say": "비가 올 때 우산을 써요",
+  "s": {
+   "heard": "비가 올 때 우산을 써요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.94
+  },
+  "redo": false
+ },
+ {
+  "id": 60,
+  "say": "내일 시장에 갈 거예요",
+  "s": {
+   "heard": "내일 시장에 갈 거예요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.88
+  },
+  "redo": false
+ },
+ {
+  "id": 61,
+  "say": "이건 제 거예요",
+  "s": {
+   "heard": "이건 제 거예요.",
+   "ok": true,
+   "steps": 12,
+   "sec": 1.15
+  },
+  "redo": false
+ },
+ {
+  "id": 62,
+  "say": "주말에 집에서 쉴 거예요",
+  "s": {
+   "heard": "주말에 집에서 쉴 거예요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 2.1
+  },
+  "redo": false
+ },
+ {
+  "id": 63,
+  "say": "저녁은 제가 할 거예요",
+  "s": {
+   "heard": "저녁은 제가 할 거예요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.86
+  },
+  "redo": false
+ },
+ {
+  "id": 64,
+  "say": "제가 먼저 갈게요",
+  "s": {
+   "heard": "제가 먼저 갈게요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.39
+  },
+  "redo": false
+ },
+ {
+  "id": 65,
+  "say": "이따가 전화할게요",
+  "s": {
+   "heard": "이따가 전화할게요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.41
+  },
+  "redo": false
+ },
+ {
+  "id": 66,
+  "say": "내일 다시 올게요",
+  "s": {
+   "heard": "내일 다시 올게요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.36
+  },
+  "redo": false
+ },
+ {
+  "id": 67,
+  "say": "설거지는 제가 할게요",
+  "s": {
+   "heard": "설거지는 제가 할게요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.81
+  },
+  "redo": false
+ },
+ {
+  "id": 68,
+  "say": "김치찌개 끓일 줄 알아요",
+  "s": {
+   "heard": "김치찌개 끓일 줄 알아요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.84
+  },
+  "redo": false
+ },
+ {
+  "id": 69,
+  "say": "운전할 줄 몰라요",
+  "s": {
+   "heard": "운전할 줄 몰라요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.54
+  },
+  "redo": false
+ },
+ {
+  "id": 70,
+  "say": "자전거 탈 줄 알아요",
+  "s": {
+   "heard": "자전거 탈 줄 알아요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.37
+  },
+  "redo": false
+ },
+ {
+  "id": 71,
+  "say": "컴퓨터 쓸 줄 알아요",
+  "s": {
+   "heard": "컴퓨터 쓸 줄 알아요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.54
+  },
+  "redo": false
+ },
+ {
+  "id": 72,
+  "say": "이게 웬일이야",
+  "s": {
+   "heard": "이게 웬일이야.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.14
+  },
+  "redo": false
+ },
+ {
+  "id": 73,
+  "say": "웬일로 일찍 왔어요",
+  "s": {
+   "heard": "웬일로 일찍 왔어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.77
+  },
+  "redo": false
+ },
+ {
+  "id": 74,
+  "say": "오늘은 왠지 기분이 좋아요",
+  "s": {
+   "heard": "오늘은 왠지 기분이 좋아요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 2.37
+  },
+  "redo": false
+ },
+ {
+  "id": 75,
+  "say": "웬 사람이 이렇게 많아요",
+  "s": {
+   "heard": "웬 사람이 이렇게 많아요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 2.14
+  },
+  "redo": false
+ },
+ {
+  "id": 76,
+  "say": "그러면 안 돼요",
+  "s": {
+   "heard": "그러면 안 돼요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.05
+  },
+  "redo": false
+ },
+ {
+  "id": 77,
+  "say": "이제 다 됐어요",
+  "s": {
+   "heard": "이제 다 됐어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.14
+  },
+  "redo": false
+ },
+ {
+  "id": 78,
+  "say": "이렇게 하면 돼요",
+  "s": {
+   "heard": "이렇게 하면 돼요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.26
+  },
+  "redo": false
+ },
+ {
+  "id": 79,
+  "say": "물이 얼음이 됐어요",
+  "s": {
+   "heard": "물이 얼음이 됐어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.61
+  },
+  "redo": false
+ },
+ {
+  "id": 80,
+  "say": "이제 어떡해요",
+  "s": {
+   "heard": "이제 어떡해요?",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.11
+  },
+  "redo": false
+ },
+ {
+  "id": 81,
+  "say": "이거 어떻게 해요",
+  "s": {
+   "heard": "이거 어떻게 해요?",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.25
+  },
+  "redo": false
+ },
+ {
+  "id": 82,
+  "say": "열쇠를 잃어버려서 어떡해요",
+  "s": {
+   "heard": "열쇠를 잃어버려서 어떡해요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 2.56
+  },
+  "redo": false
+ },
+ {
+  "id": 83,
+  "say": "어떻게 오셨어요",
+  "s": {
+   "heard": "어떻게 오셨어요?",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.21
+  },
+  "redo": false
+ },
+ {
+  "id": 84,
+  "say": "오늘이 며칠이에요",
+  "s": {
+   "heard": "오늘이 며칠이에요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.45
+  },
+  "redo": false
+ },
+ {
+  "id": 85,
+  "say": "며칠 동안 아팠어요",
+  "s": {
+   "heard": "며칠 동안 아팠어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.56
+  },
+  "redo": false
+ },
+ {
+  "id": 86,
+  "say": "지금 몇 시예요",
+  "s": {
+   "heard": "지금 몇 시예요?",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.23
+  },
+  "redo": false
+ },
+ {
+  "id": 87,
+  "say": "사과 몇 개 샀어요",
+  "s": {
+   "heard": "사과 몇 개 샀어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.58
+  },
+  "redo": false
+ },
+ {
+  "id": 88,
+  "say": "정말 오랜만이에요",
+  "s": {
+   "heard": "정말 오랜만이에요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.63
+  },
+  "redo": false
+ },
+ {
+  "id": 89,
+  "say": "금세 다 먹었어요",
+  "s": {
+   "heard": "금세 다 먹었어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.48
+  },
+  "redo": false
+ },
+ {
+  "id": 90,
+  "say": "일부러 그런 거 아니에요",
+  "s": {
+   "heard": "일부러 그런 거 아니에요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.94
+  },
+  "redo": false
+ },
+ {
+  "id": 91,
+  "say": "방을 깨끗이 닦았어요",
+  "s": {
+   "heard": "방을 깨끗이 닦았어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 2.01
+  },
+  "redo": false
+ },
+ {
+  "id": 92,
+  "say": "굳이 안 와도 돼요",
+  "s": {
+   "heard": "굳이 안 와도 돼요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.33
+  },
+  "redo": false
+ },
+ {
+  "id": 93,
+  "say": "빨리 낫기를 바라요",
+  "s": {
+   "heard": "빨리 낚기를 바라요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.33
+  },
+  "redo": false
+ },
+ {
+  "id": 94,
+  "say": "설거지를 다 했어요",
+  "s": {
+   "heard": "설거지를 다 했어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.52
+  },
+  "redo": false
+ },
+ {
+  "id": 95,
+  "say": "금방 갈게요",
+  "s": {
+   "heard": "금방 갈게요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.03
+  },
+  "redo": false
+ },
+ {
+  "id": 96,
+  "say": "감사합니다",
+  "s": {
+   "heard": "감사합니다.",
+   "ok": true,
+   "steps": 10,
+   "sec": 0.94
+  },
+  "redo": true
+ },
+ {
+  "id": 97,
+  "say": "고맙습니다",
+  "s": {
+   "heard": "고맙습니다.",
+   "ok": true,
+   "steps": 10,
+   "sec": 0.96
+  },
+  "redo": true
+ },
+ {
+  "id": 98,
+  "say": "죄송합니다",
+  "s": {
+   "heard": "죄송합니다.",
+   "ok": true,
+   "steps": 10,
+   "sec": 0.93
+  },
+  "redo": true
+ },
+ {
+  "id": 99,
+  "say": "괜찮아요",
+  "s": {
+   "heard": "괜찮아요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 0.8
+  },
+  "redo": true
+ },
+ {
+  "id": 100,
+  "say": "안녕히 가세요",
+  "s": {
+   "heard": "안녕히 가세요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.07
+  },
+  "redo": true
+ },
+ {
+  "id": 101,
+  "say": "처음 뵙겠습니다",
+  "s": {
+   "heard": "처음 뵙겠습니다.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.25
+  },
+  "redo": true
+ },
+ {
+  "id": 102,
+  "say": "잘 부탁드려요",
+  "s": {
+   "heard": "잘 부탁드려요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.14
+  },
+  "redo": true
+ },
+ {
+  "id": 103,
+  "say": "안녕히 주무세요",
+  "s": {
+   "heard": "안녕히 주무세요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.11
+  },
+  "redo": true
+ },
+ {
+  "id": 104,
+  "say": "잘 먹겠습니다",
+  "s": {
+   "heard": "잘 먹겠습니다.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.16
+  },
+  "redo": true
+ },
+ {
+  "id": 105,
+  "say": "잘 먹었습니다",
+  "s": {
+   "heard": "잘 먹었습니다.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.14
+  },
+  "redo": true
+ },
+ {
+  "id": 106,
+  "say": "다녀오겠습니다",
+  "s": {
+   "heard": "다녀오겠습니다.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.14
+  },
+  "redo": true
+ },
+ {
+  "id": 107,
+  "say": "다녀왔습니다",
+  "s": {
+   "heard": "다녀왔습니다.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.02
+  },
+  "redo": true
+ },
+ {
+  "id": 108,
+  "say": "수고하셨습니다",
+  "s": {
+   "heard": "수고하셨습니다.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.18
+  },
+  "redo": true
+ },
+ {
+  "id": 109,
+  "say": "영화 보러 갈래요?",
+  "s": {
+   "heard": "영화 보러 갈래요?",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.3
+  },
+  "redo": true
+ },
+ {
+  "id": 110,
+  "say": "밥 먹었어요?",
+  "s": {
+   "heard": "밥 먹었어요?",
+   "ok": true,
+   "steps": 10,
+   "sec": 0.96
+  },
+  "redo": true
+ },
+ {
+  "id": 111,
+  "say": "지금 어디예요?",
+  "s": {
+   "heard": "지금 어디예요?",
+   "ok": true,
+   "steps": 10,
+   "sec": 0.94
+  },
+  "redo": true
+ },
+ {
+  "id": 112,
+  "say": "몇 시에 만날까요?",
+  "s": {
+   "heard": "몇 시에 만날까요?",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.33
+  },
+  "redo": true
+ },
+ {
+  "id": 113,
+  "say": "이거 얼마예요?",
+  "s": {
+   "heard": "이거 얼마예요?",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.18
+  },
+  "redo": true
+ },
+ {
+  "id": 114,
+  "say": "같이 산책할래요?",
+  "s": {
+   "heard": "같이 산책할래요?",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.33
+  },
+  "redo": true
+ },
+ {
+  "id": 115,
+  "say": "커피 마실래요?",
+  "s": {
+   "heard": "커피 마실래요?",
+   "ok": true,
+   "steps": 10,
+   "sec": 0.98
+  },
+  "redo": true
+ },
+ {
+  "id": 116,
+  "say": "화장실이 어디예요?",
+  "s": {
+   "heard": "화장실이 어디예요?",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.31
+  },
+  "redo": true
+ },
+ {
+  "id": 117,
+  "say": "오늘 뭐 했어요?",
+  "s": {
+   "heard": "오늘 뭐 했어요?",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.15
+  },
+  "redo": true
+ },
+ {
+  "id": 118,
+  "say": "내일 시간 있어요?",
+  "s": {
+   "heard": "내일 시간 있어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.34
+  },
+  "redo": true
+ },
+ {
+  "id": 119,
+  "say": "오늘 치킨 먹었어요",
+  "s": {
+   "heard": "오늘 치킨 먹었어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.61
+  },
+  "redo": true
+ },
+ {
+  "id": 120,
+  "say": "병원에 갔다 왔어요",
+  "s": {
+   "heard": "병원에 갔다 왔어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.35
+  },
+  "redo": true
+ },
+ {
+  "id": 121,
+  "say": "마트에서 장을 봤어요",
+  "s": {
+   "heard": "마트에서 장을 봤어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.68
+  },
+  "redo": true
+ },
+ {
+  "id": 122,
+  "say": "친구를 만나고 왔어요",
+  "s": {
+   "heard": "친구를 만나고 왔어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.81
+  },
+  "redo": true
+ },
+ {
+  "id": 123,
+  "say": "미용실에서 머리를 잘랐어요",
+  "s": {
+   "heard": "미용실에서 머리를 잘랐어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 2.4
+  },
+  "redo": true
+ },
+ {
+  "id": 124,
+  "say": "아침에 운동을 했어요",
+  "s": {
+   "heard": "아침에 운동을 했어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.89
+  },
+  "redo": true
+ },
+ {
+  "id": 125,
+  "say": "어제 늦게 잤어요",
+  "s": {
+   "heard": "어제 늦게 잤어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.08
+  },
+  "redo": true
+ },
+ {
+  "id": 126,
+  "say": "딸이랑 통화했어요",
+  "s": {
+   "heard": "딸이랑 통화했어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.54
+  },
+  "redo": true
+ },
+ {
+  "id": 127,
+  "say": "택배가 왔어요",
+  "s": {
+   "heard": "택배가 왔어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.13
+  },
+  "redo": true
+ },
+ {
+  "id": 128,
+  "say": "내일 영화 보러 가요",
+  "s": {
+   "heard": "내일 영화보러 가요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.5
+  },
+  "redo": true
+ },
+ {
+  "id": 129,
+  "say": "주말에 밥 먹기로 했어요",
+  "s": {
+   "heard": "주말에 밥 먹기로 했어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.9
+  },
+  "redo": true
+ },
+ {
+  "id": 130,
+  "say": "다음 주에 만나기로 했어요",
+  "s": {
+   "heard": "다음 주에 만나기로 했어요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 2.12
+  },
+  "redo": true
+ },
+ {
+  "id": 131,
+  "say": "저녁에 같이 장 보러 가요",
+  "s": {
+   "heard": "저녁에 같이 장보러 가요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 2.45
+  },
+  "redo": true
+ },
+ {
+  "id": 132,
+  "say": "문 좀 열어 주세요",
+  "s": {
+   "heard": "문 좀 열어주세요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.38
+  },
+  "redo": true
+ },
+ {
+  "id": 133,
+  "say": "물 좀 주세요",
+  "s": {
+   "heard": "물 좀 주세요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.02
+  },
+  "redo": true
+ },
+ {
+  "id": 134,
+  "say": "천천히 말해 주세요",
+  "s": {
+   "heard": "천천히 말해주세요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.66
+  },
+  "redo": true
+ },
+ {
+  "id": 135,
+  "say": "잠깐만 기다려 주세요",
+  "s": {
+   "heard": "잠깐만 기다려주세요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.83
+  },
+  "redo": true
+ },
+ {
+  "id": 136,
+  "say": "이것 좀 도와주세요",
+  "s": {
+   "heard": "이것 좀 도와주세요.",
+   "ok": true,
+   "steps": 10,
+   "sec": 1.56
+  },
+  "redo": true
+ }
+]
