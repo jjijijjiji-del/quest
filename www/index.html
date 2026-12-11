@@ -2592,6 +2592,7 @@ function tapSeq(id){
 }
 function checkSeq(){
   const c=state.cur;if(!c||busy)return;
+  att(c.taps.join(","));
   const ok=c.taps.every((id,i)=>id===c.items[i]);
   if(ok){c.mark=null;return onCorrect();}
   if(c.tries===0&&!c.rv)learnSeq(c,c.taps);
@@ -2894,6 +2895,7 @@ function checkCalc(){
   if(busy||!input||!state.cur)return;
   const c=state.cur;
   if(c.tries===0&&c.ms==null)c.ms=Date.now()-(c.t0||Date.now());
+  att(input);
   if(+input===c.t)return onCorrect();
   c.tries++;save();busy=true;
   const a=$("cAns");a.className="answer no";a.classList.remove("shake");void a.offsetWidth;a.classList.add("shake");
