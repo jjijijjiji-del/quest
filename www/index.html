@@ -1047,9 +1047,12 @@ const DLV=[null,
   {n:2,g:[2],nm:"숫자 2개",ex:"칠, 삼 → 73"},
   {n:3,g:[3],nm:"숫자 3개",ex:"사, 구, 일 → 491"},
   {n:4,g:[4],nm:"숫자 4개",ex:"육, 이, 팔, 오 → 6285"},
-  {n:5,g:[5],nm:"숫자 5개",ex:"삼, 공, 칠, 일, 사 → 30714"},
-  {n:6,g:[3,3],nm:"3개씩 두 묶음",ex:"공육일, 이팔오 → 061 285"},
-  {n:7,g:[3,4],nm:"3개·4개 묶음",ex:"공육일, 이팔오삼 → 061 2853"}];
+  {n:6,g:[4,2],nm:"4개 · 2개",ex:"공삼사오, 육사 → 0345 64"},
+  {n:7,g:[4,3],nm:"4개 · 3개",ex:"공삼사오, 육사육 → 0345 646"},
+  {n:8,g:[4,4],nm:"4개 · 4개 (전화번호)",ex:"공삼사오, 육사육공 → 0345 6460"}];
+/* 숫자 듣기 빠르기: 숫자마다 모음이 시작되는 때를 같은 간격에 맞춤 (육처럼 짧은 소리 뒤에 다음 숫자가 붙어 나오지 않게)
+   묶음 안 0.8초 간격, 묶음 사이 1.6초 */
+const DIG_BEAT=.8,DIG_GROUP=1.6;
 /* 지시 따르기: 지시를 듣고 그림 누르기 */
 const CLV=[null,
   {nm:"하나 누르기",ex:"사과를 누르세요"},
@@ -1190,6 +1193,8 @@ try{const r=JSON.parse(localStorage.getItem(KEY)||"null");
       const r=(x.ok+.5*(x.part||0))/x.n;for(let i=0;i<Math.min(x.n,10);i++)h.push(+r.toFixed(2));});
     s.hist=h.slice(-30);});
   state.settings.parts=Object.assign(Object.fromEntries(ALLK.map(k=>[k,true])),state.settings.parts||{});
+  // 숫자 듣기 레벨을 4개씩 묶는 새 레벨로 옮김 (숫자 개수가 비슷한 레벨로: 예전 6단계 7개 → 새 5단계 4·3)
+  if(!state.settings.dig44){state.settings.dig44=1;const ds=state.skills&&state.skills.dig;if(ds&&ds.level!=null){ds.level=[0,1,2,3,3,4,5][ds.level]||ds.level;ds.hist=[];}}
   if(!state.settings.dictOn1){state.settings.dictOn1=1;state.settings.parts.dict=true;}   // 소리 검토 끝나서 받아쓰기 한 번 켜 줌 (뒤에 끄면 그대로 꺼져 있음)
   if(!state.settings.d30){state.settings.d30=true;if((state.settings.daily||20)<30)state.settings.daily=30;}
 }catch(e){}
@@ -1307,7 +1312,7 @@ function speak(){
   if(state.cur.k==="seq"){const c=state.cur;if(voiceMode())playSeq(c,false);return;}
   {const c=state.cur,slow=c.rp>=2||c.tries>=2;
    if(c.k==="dig"){const my=++digTok;digBusy=true;if(screen==="play")renderPlay();
-     HV.play(c.keys,false,null,c.gaps).then(d=>setTimeout(()=>{if(my===digTok){digBusy=false;if(screen==="play")renderPlay();}},(d||1)*1000+150));return;}
+     const dk=HV.digKeys(c.t,c.groups);HV.play(dk.keys,false,null,dk.gaps,true).then(d=>setTimeout(()=>{if(my===digTok){digBusy=false;if(screen==="play")renderPlay();}},(d||1)*1000+150));return;}
    if(c.k==="cmd"){cmdBusy=true;renderCmd();const my=++cmdTok;HV.play(c.keys,slow).then(d=>setTimeout(()=>{if(my===cmdTok){cmdBusy=false;if(screen==="cmdv")renderCmd();}},(d||1)*1000));return;}
    if(c.k==="sent"&&c.hv){HV.play(c.keys,slow).then(d=>{if(d)setTimeout(()=>{if(state.cur===c&&!c.askShown){c.askShown=true;save();if(screen==="play")renderPlay();}},d*1000+300);});return;}
    if(c.k==="listen"||c.k==="read"||c.k==="rep"){const ks=HV.keysFor(c.t);if(ks){HV.play(ks,slow);return;}
@@ -1579,8 +1584,9 @@ const HV=(()=>{
   const digOK=()=>[...Array(10)].every((_,d)=>have(dNon(d))&&have(dFin(d)));
   function digKeys(str,groups){
     const keys=[],gaps=[];let i=0;
-    groups.forEach((g,gi)=>{for(let j=0;j<g;j++,i++){const d=+str[i],last=i===str.length-1;keys.push(last?dFin(d):dNon(d));
-      if(!last)gaps.push(j<g-1?(groups.length>1?.12:.55):.65);}});
+    // 묶음 안은 이어지는 말투(,), 묶음 끝은 끝나는 말투(.) — 전화번호 읽듯이. gaps는 숫자 시작에서 다음 숫자 시작까지 간격
+    groups.forEach((g,gi)=>{for(let j=0;j<g;j++,i++){const d=+str[i],last=i===str.length-1;keys.push(j===g-1?dFin(d):dNon(d));
+      if(!last)gaps.push(j<g-1?DIG_BEAT:DIG_GROUP);}});
     return{keys,gaps};
   }
   // ---- 지시 따르기: 녹음된 조각으로 지시 만들기 ----
@@ -1624,17 +1630,23 @@ const HV=(()=>{
       const d=b.getChannelData(0),f=Math.max(1,Math.round(b.sampleRate*.01)),N=Math.floor(d.length/f),r=[];
       for(let i=0;i<N;i++){let a=0;for(let j=i*f;j<(i+1)*f;j++)a+=d[j]*d[j];r.push(Math.sqrt(a/f));}
       const th=Math.max(...r,1e-6)*.05;let a=0,z=N-1;while(a<N&&r[a]<th)a++;while(z>a&&r[z]<th)z--;
-      b._lead=a*.01;b._tail=(N-1-z)*.01;bufs.set(k,b);}
+      const mx=Math.max(...r,1e-6);let o=0;while(o<N&&r[o]<mx*.5)o++;  // 모음이 시작되는 때 (소리가 최고의 절반을 넘는 첫 자리)
+      b._lead=a*.01;b._tail=(N-1-z)*.01;b._on=o*.01;bufs.set(k,b);}
     return b;
   }
   let tok=0,srcs=[];
   function stop(){tok++;srcs.forEach(s=>{try{s.stop();}catch(e){}});srcs=[];}
-  async function play(keys,slow,raw,gaps){
+  async function play(keys,slow,raw,gaps,beat){
     stop();try{if(vAudio)vAudio.pause();}catch(e){}
     const my=tok,ctx=getAC();
     const bs=raw||await Promise.all(keys.map(buf));
     if(my!==tok)return;
     const t0=ctx.currentTime+.06;let t=t0;
+    if(beat){ // 일정한 박자: 각 조각의 모음 시작(_on)을 박자 위치에 놓음. 앞 조각과 겹치면 그만큼 뒤로
+      let A=t0+.15,end=t0;
+      bs.forEach((b,i)=>{if(!b)return;const on=b._on||0,st=Math.max(A-on,end);const s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start(st);srcs.push(s);
+        end=st+b.duration;A=st+on+(gaps[i]||0);});
+      return end-t0+.06;}
     bs.forEach((b,i)=>{if(!b)return;const s=ctx.createBufferSource();s.buffer=b;s.connect(ctx.destination);s.start(t);srcs.push(s);
       t+=b.duration;if(i<bs.length-1){const g0=gaps?gaps[i]:gapAfter(keys[i],keys[i+1]),g=!slow?g0:gaps?g0*1.6+.15:(g0<=.1?.2:g0*2+.2),nb=bs[i+1];
         t+=Math.max(-.02,g-(b._tail||0)-((nb&&nb._lead)||0));}});
