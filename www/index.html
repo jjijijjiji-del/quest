@@ -1189,7 +1189,8 @@ try{const r=JSON.parse(localStorage.getItem(KEY)||"null");
     Object.keys(state.days||{}).sort().forEach(d=>{const x=(state.days[d]||{})[k];if(!x||!x.n)return;
       const r=(x.ok+.5*(x.part||0))/x.n;for(let i=0;i<Math.min(x.n,10);i++)h.push(+r.toFixed(2));});
     s.hist=h.slice(-30);});
-  state.settings.parts=Object.assign(Object.fromEntries(ALLK.map(k=>[k,k!=="dict"])),state.settings.parts||{});   // 받아쓰기는 기본 꺼짐
+  state.settings.parts=Object.assign(Object.fromEntries(ALLK.map(k=>[k,true])),state.settings.parts||{});
+  if(!state.settings.dictOn1){state.settings.dictOn1=1;state.settings.parts.dict=true;}   // 소리 검토 끝나서 받아쓰기 한 번 켜 줌 (뒤에 끄면 그대로 꺼져 있음)
   if(!state.settings.d30){state.settings.d30=true;if((state.settings.daily||20)<30)state.settings.daily=30;}
 }catch(e){}
 (function(){const st=state.settings;if(st.remind!==undefined){if(st.remind<0)st.remindMode="off";else{st.remindMode="manual";st.reminds=[st.remind];}delete st.remind;}})();
@@ -1891,7 +1892,7 @@ const readOK=()=>!!SPEECH;
 // 항목을 쓸 수 있는지: 음성 인식(보고 읽기·따라 말하기), 보호자 녹음(문장 듣기·숫자 듣기·지시 따르기), 그림 카드(순서 기억·지시 따르기)
 const AVAIL={dict:()=>DICT_READY,read:readOK,rep:readOK,verb:readOK,sent:()=>HV.sentOK(),dig:()=>HV.digOK(),seq:()=>seqOK(),cmd:()=>!!CARDS&&HV.cmdOK()};
 const avail=k=>!AVAIL[k]||AVAIL[k]();
-const DEFOFF=["dict"];   // 새 종목: 보호자 설정에서 직접 켜야 나옴 (받아쓰기는 소리 검토 중)
+const DEFOFF=[];   // 새 종목을 보호자 설정에서 직접 켜야 나오게 하려면 여기에
 const SKILLS=()=>{const P=state.settings.parts||{};const ks=ALLK.filter(k=>(DEFOFF.includes(k)?P[k]===true:P[k]!==false)&&avail(k));return ks.length?ks:["listen"];};
 const WEIGHT={listen:3,sent:2,tq:2,dict:2,rep:2,verb:2,dig:1.5,seq:2,cmd:2,read:1.5,add:1.5,mul:1.5};
 // 하루 문제를 고른 항목들에 고르게 나눔 (앞 항목부터 하나씩 더)
