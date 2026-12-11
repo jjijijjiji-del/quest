@@ -2478,7 +2478,8 @@ function onCorrect(){
   overlay(c.rv?(k==="read"?"잘 따라 읽었어요!":k==="rep"||k==="verb"?"잘 따라 말했어요!":isMath(k)?"잘했어요!":k==="seq"||k==="cmd"?"잘 따라 했어요!":"잘 따라 썼어요!"):c.tries?"맞았어요!":"맞았어요! 👏",ch>0?`⭐ 레벨 업! ${SKILLS().length>1?TNAME[k]+" ":""}레벨 ${SK(k).level}`:"",
     k==="verb"||k==="tq"||k==="dict"||c.chk?vx:(k==="read"||k==="rep")&&c.said?`들린 말: “${c.said}”`:"");
   // 동사 말하기: 기록은 끝났지만 화면은 그대로 두고(맞는 말 전부 열림) '다음 문제'를 눌러야 넘어감
-  if(k==="verb"||k==="tq"||k==="dict"||c.chk){state.cur=c;save();setTimeout(()=>{hideOverlay();busy=false;c.fin=true;save();if(state.cur===c){if(k==="verb")renderRead();else if(k==="dict")renderDict();else renderTq();}},ch>0?2200:1300);return;}
+  if(k==="verb"||k==="tq"||c.chk){state.cur=c;save();setTimeout(()=>{hideOverlay();busy=false;c.fin=true;save();if(state.cur===c){if(k==="verb")renderRead();else renderTq();}},ch>0?2200:1300);return;}
+  // 받아쓰기는 정답 팝업 뒤에 바로 다음 문제로 (키보드는 그대로)
   setTimeout(()=>{hideOverlay();busy=false;advance(k);},ch>0?2200:(k==="read"||k==="rep"?1900:1400));
 }
 /* 레벨: 최근 10문제 점수 평균 0.85 이상 → 업, 0.5 이하 → 다운
