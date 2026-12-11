@@ -2267,8 +2267,8 @@ function newQ(skipIntro){
   if(k==="who"){
     // 누가 누구를: 지금 레벨 60%, 아래 레벨 40%. 처음에 틀린 문장은 30% 확률로 다시 (질문은 지난번과 다른 쪽 — 같은 문장이어도 질문이 바뀜)
     const recent=s.recent||(s.recent=[]),miss=s.wmiss||(s.wmiss=[]);let wi=-1;
-    if(!P&&miss.length&&Math.random()<.3){const m=miss.filter(i=>!recent.slice(-10).includes(i)&&WHO[i]&&WHO[i][0]<=lv);if(m.length)wi=m[Math.floor(Math.random()*m.length)];}
-    if(wi<0){const cur=Math.random()<.6||lv===1,pool=[];WHO.forEach((it,i)=>{if(cur?it[0]===lv:it[0]<lv)pool.push(i);});
+    if(!P&&miss.length&&Math.random()<.3){const m=miss.filter(i=>!recent.slice(-10).includes(i)&&WHO[i]&&WHO[i][0]>0&&WHO[i][0]<=lv);if(m.length)wi=m[Math.floor(Math.random()*m.length)];}
+    if(wi<0){const cur=Math.random()<.6||lv===1,pool=[];WHO.forEach((it,i)=>{if(it[0]>0&&(cur?it[0]===lv:it[0]<lv))pool.push(i);});  // 레벨 0 = 검토에서 뺀 문장
       const fresh=pool.filter(i=>!recent.includes(i)),use=fresh.length?fresh:oldest(pool,recent);wi=use[Math.floor(Math.random()*use.length)];}
     s.recent=recent.concat(wi).slice(-150);
     const lq=s.wlastq||(s.wlastq={}),qn=lq[wi]==null?Math.floor(Math.random()*2):1-lq[wi];lq[wi]=qn;
