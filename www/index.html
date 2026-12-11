@@ -782,7 +782,7 @@ const MAXLV=14, TESTN=8;
 Object.defineProperty(window,"DAILY",{get:()=>planTotal()});
 const MINS=()=>state.settings.minutes||20;
 // 한 문제에 걸리는 시간(초) 처음 짐작값. 실제로 푼 시간으로 계속 고쳐 감
-const DEFSEC={listen:40,sent:45,tq:30,dict:45,rep:30,srep:30,verb:30,dig:25,seq:40,cmd:25,read:25,add:20,mul:15};
+const DEFSEC={listen:40,sent:45,tq:30,who:25,dict:45,rep:30,srep:30,verb:30,dig:25,seq:40,cmd:25,read:25,add:20,mul:15};
 
 /* ---------- 숫자 → 한글 ---------- */
 const DN="영일이삼사오육칠팔구";
@@ -993,6 +993,10 @@ const TQLV=[null,{nm:"시각·요일",ex:"택배가 오후 3시에 온대요"},{
 // 소리 검토에서 이상하다고 한 문장은 내지 않음 (번호는 소리 파일 번호라 지우지 않고 빼 둠)
 const TQ_OFF=[104,134,135,136,137];
 const TQ=[[1,"택배가 오후 3시에 온대요","택배 언제 와요?","오후 3시",["오후 2시","오전 3시","오후 3시 반"],"t"],[1,"진료가 오후 3시로 바뀌었어요","진료 몇 시로 바뀌었어요?","오후 3시",["오후 2시","오전 3시","오후 3시 반"],"t"],[1,"언어치료는 오전 10시에 시작해요","언어치료 언제 시작해요?","오전 10시",["오전 9시","오후 10시","오전 10시 반"],"t"],[1,"친구랑 12시에 만나요","친구랑 언제 만나요?","12시",["2시","12시 반","10시"],"t"],[1,"점심은 12시 반에 먹어요","점심 언제 먹어요?","12시 반",["2시 반","12시","10시 반"],"t"],[1,"아들이 저녁 7시에 와요","아들 언제 와요?","저녁 7시",["저녁 6시","아침 7시","저녁 7시 반"],"t"],[1,"은행은 4시에 문을 닫아요","은행 언제 문 닫아요?","4시",["3시","4시 반","5시"],"t"],[1,"마트는 밤 10시까지 해요","마트 몇 시까지 해요?","밤 10시",["밤 9시","아침 10시","밤 10시 반"],"t"],[1,"회의가 2시 반에 있어요","회의 언제 있어요?","2시 반",["1시 반","2시","3시 반"],"t"],[1,"기차가 오전 9시에 출발해요","기차 언제 출발해요?","오전 9시",["오전 8시","오후 9시","오전 9시 반"],"t"],[1,"재활 운동은 오후 4시예요","재활 운동 몇 시예요?","오후 4시",["오후 3시","오전 4시","오후 4시 반"],"t"],[1,"딸이 6시에 퇴근해요","딸 언제 퇴근해요?","6시",["5시","6시 반","7시"],"t"],[1,"미용실 예약은 11시예요","미용실 예약 몇 시예요?","11시",["10시","11시 반","12시"],"t"],[1,"약은 아침 8시에 먹어요","약 언제 먹어요?","아침 8시",["아침 7시","저녁 8시","아침 8시 반"],"t"],[1,"영화는 7시 반에 시작해요","영화 언제 시작해요?","7시 반",["6시 반","7시","8시 반"],"t"],[1,"남편이 오후 5시에 와요","남편 언제 와요?","오후 5시",["오후 4시","오전 5시","오후 5시 반"],"t"],[1,"수영장은 오전 6시에 열어요","수영장 언제 열어요?","오전 6시",["오전 5시","오후 6시","오전 6시 반"],"t"],[1,"병원은 1시부터 점심시간이에요","점심시간 몇 시부터예요?","1시",["2시","1시 반","3시"],"t"],[1,"버스 첫차는 5시 반이에요","첫차 몇 시예요?","5시 반",["4시 반","5시","6시 반"],"t"],[1,"택시를 3시에 불렀어요","택시 몇 시에 불렀어요?","3시",["2시","3시 반","4시"],"t"],[1,"저녁은 6시 반에 먹어요","저녁 언제 먹어요?","6시 반",["5시 반","6시","7시 반"],"t"],[1,"엄마랑 2시에 통화해요","엄마랑 언제 통화해요?","2시",["1시","2시 반","3시"],"t"],[1,"검사는 오전 9시 반이에요","검사 몇 시예요?","오전 9시 반",["오전 8시 반","오후 9시 반","오전 9시"],"t"],[1,"친구 결혼식이 오후 1시예요","결혼식 몇 시예요?","오후 1시",["오후 2시","오전 1시","오후 1시 반"],"t"],[1,"엄마가 토요일에 대전에 와요","엄마 언제 와요?","토요일",["일요일","금요일","다음 주 토요일"],"d"],[1,"병원은 월요일에 가요","병원 언제 가요?","월요일",["화요일","일요일","다음 주 월요일"],"d"],[1,"택배는 내일 도착해요","택배 언제 도착해요?","내일",["어제","오늘","모레"],"d"],[1,"언어치료는 화요일이에요","언어치료 무슨 요일이에요?","화요일",["수요일","월요일","다음 주 화요일"],"d"],[1,"딸 생일은 금요일이에요","딸 생일 언제예요?","금요일",["토요일","목요일","다음 주 금요일"],"d"],[1,"모레 친구가 놀러 와요","친구 언제 와요?","모레",["어제","오늘","내일"],"d"],[1,"아들이 일요일에 와요","아들 언제 와요?","일요일",["월요일","토요일","다음 주 일요일"],"d"],[1,"시장은 수요일에 쉬어요","시장 언제 쉬어요?","수요일",["목요일","화요일","다음 주 수요일"],"d"],[1,"다음 주 월요일에 검사해요","검사 언제 해요?","다음 주 월요일",["이번 주 월요일","다음 주 화요일","다음 달 월요일"],"d"],[1,"미용실은 목요일에 예약했어요","미용실 언제 예약했어요?","목요일",["금요일","수요일","다음 주 목요일"],"d"],[1,"이번 주 토요일에 외식해요","언제 외식해요?","이번 주 토요일",["다음 주 토요일","이번 주 일요일","이번 주 금요일"],"d"],[1,"분리수거는 수요일이에요","분리수거 언제예요?","수요일",["목요일","화요일","다음 주 수요일"],"d"],[1,"오늘 저녁에 비가 와요","비 언제 와요?","오늘",["어제","내일","모레"],"d"],[1,"이모가 다음 주 금요일에 와요","이모 언제 와요?","다음 주 금요일",["이번 주 금요일","다음 주 토요일","다음 달 금요일"],"d"],[1,"어제 택배가 왔어요","택배 언제 왔어요?","어제",["오늘","내일","모레"],"d"],[1,"동창 모임이 토요일 저녁이에요","모임 언제예요?","토요일 저녁",["토요일 아침","일요일 저녁","금요일 저녁"],"d"],[2,"버스가 5분 뒤에 도착해요","버스 언제 와요?","5분 뒤에",["15분 뒤에","5분 전에","5시에"],"r"],[2,"택시가 10분 뒤에 와요","택시 언제 와요?","10분 뒤에",["20분 뒤에","10분 전에","10시에"],"r"],[2,"30분 뒤에 출발할게요","언제 출발해요?","30분 뒤에",["3분 뒤에","30분 전에","3시간 뒤에"],"r"],[2,"회의가 1시간 뒤에 끝나요","회의 언제 끝나요?","1시간 뒤에",["2시간 뒤에","1시간 전에","1시에"],"r"],[2,"지하철이 3분 뒤에 들어와요","지하철 언제 들어와요?","3분 뒤에",["13분 뒤에","3분 전에","3시에"],"r"],[2,"밥은 20분 뒤에 다 돼요","밥 언제 다 돼요?","20분 뒤에",["2분 뒤에","20분 전에","2시간 뒤에"],"r"],[2,"친구가 10분 전에 도착했어요","친구 언제 도착했어요?","10분 전에",["20분 전에","10분 뒤에","10시에"],"r"],[2,"1시간 전에 약을 먹었어요","약 언제 먹었어요?","1시간 전에",["2시간 전에","1시간 뒤에","1시에"],"r"],[2,"딸이 5분 전에 나갔어요","딸 언제 나갔어요?","5분 전에",["15분 전에","5분 뒤에","5시에"],"r"],[2,"빨래가 40분 뒤에 끝나요","빨래 언제 끝나요?","40분 뒤에",["4분 뒤에","40분 전에","4시간 뒤에"],"r"],[2,"2시간 뒤에 병원에 가요","병원 언제 가요?","2시간 뒤에",["3시간 뒤에","2시간 전에","2시에"],"r"],[2,"아들이 30분 전에 전화했어요","아들 언제 전화했어요?","30분 전에",["3분 전에","30분 뒤에","3시간 전에"],"r"],[2,"라면은 4분 뒤에 먹으면 돼요","라면 언제 먹으면 돼요?","4분 뒤에",["14분 뒤에","4분 전에","4시에"],"r"],[2,"15분 뒤에 다시 전화할게요","언제 다시 전화해요?","15분 뒤에",["50분 뒤에","15분 전에","1시간 뒤에"],"r"],[2,"택배 기사님이 10분 뒤에 오신대요","택배 기사님 언제 와요?","10분 뒤에",["20분 뒤에","10분 전에","10시에"],"r"],[2,"일주일 뒤에 다시 오세요","언제 다시 와요?","일주일 뒤에",["일주일 전에","이틀 뒤에","한 달 뒤에"],"r"],[2,"3일 뒤에 결과가 나와요","결과 언제 나와요?","3일 뒤에",["13일 뒤에","3일 전에","3주 뒤에"],"r"],[2,"이틀 전에 머리를 잘랐어요","머리 언제 잘랐어요?","이틀 전에",["이틀 뒤에","사흘 전에","일주일 전에"],"r"],[2,"한 달 뒤에 이사 가요","언제 이사 가요?","한 달 뒤에",["한 달 전에","두 달 뒤에","일주일 뒤에"],"r"],[2,"약국은 병원 옆에 있어요","약국 어디 있어요?","병원 옆",["병원 앞","병원 뒤","학교 옆"],"p"],[2,"편의점은 은행 앞에 있어요","편의점 어디 있어요?","은행 앞",["은행 옆","은행 뒤","병원 앞"],"p"],[2,"열쇠는 가방 안에 있어요","열쇠 어디 있어요?","가방 안",["가방 위","가방 옆","서랍 안"],"p"],[2,"리모컨은 소파 위에 있어요","리모컨 어디 있어요?","소파 위",["소파 밑","소파 옆","책상 위"],"p"],[2,"안경은 책상 위에 있어요","안경 어디 있어요?","책상 위",["책상 밑","책상 옆","냉장고 위"],"p"],[2,"고양이가 침대 밑에 있어요","고양이 어디 있어요?","침대 밑",["침대 위","침대 옆","책상 밑"],"p"],[2,"버스 정류장은 마트 앞이에요","정류장 어디예요?","마트 앞",["마트 옆","마트 뒤","편의점 앞"],"p"],[2,"카페는 약국 건너편에 있어요","카페 어디 있어요?","약국 건너편",["약국 옆","약국 앞","학교 건너편"],"p"],[2,"우산은 문 옆에 있어요","우산 어디 있어요?","문 옆",["문 앞","문 뒤","현관 옆"],"p"],[2,"휴대폰은 식탁 위에 있어요","휴대폰 어디 있어요?","식탁 위",["식탁 밑","식탁 옆","소파 위"],"p"],[2,"주차장은 건물 뒤에 있어요","주차장 어디 있어요?","건물 뒤",["건물 앞","건물 옆","학교 뒤"],"p"],[2,"화장실은 엘리베이터 옆이에요","화장실 어디예요?","엘리베이터 옆",["엘리베이터 앞","엘리베이터 뒤","은행 옆"],"p"],[2,"지갑은 서랍 안에 넣었어요","지갑 어디 넣었어요?","서랍 안",["서랍 위","서랍 옆","상자 안"],"p"],[2,"신발은 현관 앞에 있어요","신발 어디 있어요?","현관 앞",["현관 옆","현관 뒤","책상 앞"],"p"],[2,"은행은 우체국 옆에 있어요","은행 어디 있어요?","우체국 옆",["우체국 앞","우체국 뒤","약국 옆"],"p"],[2,"약은 냉장고 안에 있어요","약 어디 있어요?","냉장고 안",["냉장고 위","냉장고 옆","상자 안"],"p"],[2,"공원은 학교 뒤에 있어요","공원 어디 있어요?","학교 뒤",["학교 앞","학교 옆","우체국 뒤"],"p"],[2,"택시는 정문 앞에서 타요","택시 어디서 타요?","정문 앞",["정문 옆","정문 뒤","학교 앞"],"p"],[2,"수건은 세면대 아래에 있어요","수건 어디 있어요?","세면대 아래",["세면대 위","세면대 옆","책상 아래"],"p"],[2,"영수증은 지갑 안에 있어요","영수증 어디 있어요?","지갑 안",["지갑 위","지갑 옆","가방 안"],"p"],[3,"사무실은 5층에 있어요","사무실 몇 층이에요?","5층",["6층","4층","15층"],"f"],[3,"병원은 3층이에요","병원 몇 층이에요?","3층",["4층","2층","13층"],"f"],[3,"우리 집은 10층이에요","집 몇 층이에요?","10층",["11층","9층","20층"],"f"],[3,"회의실은 7층에 있어요","회의실 몇 층이에요?","7층",["8층","6층","17층"],"f"],[3,"3번 출구로 나오세요","몇 번 출구예요?","3번 출구",["4번 출구","2번 출구","13번 출구"],"x"],[3,"지하철 3호선을 타세요","몇 호선 타요?","3호선",["4호선","2호선","13호선"],"x"],[3,"정류장에서 7번 버스를 타요","몇 번 버스 타요?","7번 버스",["8번 버스","6번 버스","17번 버스"],"x"],[3,"딸 생일은 5월 15일이에요","딸 생일 언제예요?","5월 15일",["5월 25일","6월 15일","5월 16일"],"m"],[3,"검사는 4월 3일이에요","검사 언제예요?","4월 3일",["4월 13일","5월 3일","4월 4일"],"m"],[3,"모임은 6월 8일이에요","모임 언제예요?","6월 8일",["6월 18일","7월 8일","6월 9일"],"m"],[3,"계란을 10개 샀어요","계란 몇 개 샀어요?","10개",["11개","9개","20개"],"c"],[3,"손님이 4명 와요","손님 몇 명 와요?","4명",["5명","3명","14명"],"c"],[3,"사과를 3개 주세요","사과 몇 개 줘요?","3개",["4개","2개","13개"],"c"],[3,"커피 2잔 주세요","커피 몇 잔 줘요?","2잔",["3잔","1잔","4잔"],"c"],[3,"약은 하루에 2번 먹어요","약 하루에 몇 번 먹어요?","2번",["3번","1번","4번"],"k"],[3,"내일 오후 2시에 병원 가요","병원 몇 시에 가요?","오후 2시",["오후 1시","오전 2시","오후 2시 반"],"t"],[3,"토요일 오후에 친구 만나요","친구 무슨 요일에 만나요?","토요일",["일요일","금요일","다음 주 토요일"],"d"],[3,"버스가 10분 뒤에 병원 앞에 와요","버스 언제 와요?","10분 뒤에",["20분 뒤에","10분 전에","10시에"],"r"],[3,"다음 주 수요일 3시에 만나요","무슨 요일에 만나요?","수요일",["목요일","화요일","금요일"],"d"],[3,"4시에 시장 앞에서 만나요","몇 시에 만나요?","4시",["3시","4시 반","5시"],"t"],[3,"시장 앞에서 4시에 만나요","어디서 만나요?","시장 앞",["시장 옆","시장 뒤","은행 앞"],"p"],[3,"딸이 금요일 저녁에 와요","딸 무슨 요일에 와요?","금요일",["토요일","목요일","다음 주 금요일"],"d"],[3,"엄마가 20분 뒤에 집에 와요","엄마 언제 와요?","20분 뒤에",["2분 뒤에","20분 전에","2시간 뒤에"],"r"],[3,"오늘 저녁 6시에 밥 먹어요","밥 몇 시에 먹어요?","저녁 6시",["저녁 5시","아침 6시","저녁 6시 반"],"t"],[4,"딸이랑 시장에 가요","누구랑 시장에 가요?","딸",["아들","친구","남편"],"w"],[4,"남편이 저녁을 했어요","누가 저녁을 했어요?","남편",["아들","딸","엄마"],"w"],[4,"엄마가 김치를 보냈어요","엄마가 뭘 보냈어요?","김치",["반찬","과일","떡"],"w"],[4,"친구한테 전화가 왔어요","누구한테 전화가 왔어요?","친구",["딸","아들","동생"],"w"],[4,"아침에 빵을 먹었어요","아침에 뭘 먹었어요?","빵",["밥","떡","죽"],"w"],[4,"아들이 꽃을 사 왔어요","누가 꽃을 사 왔어요?","아들",["딸","남편","친구"],"w"],[4,"시장에서 사과를 샀어요","시장에서 뭘 샀어요?","사과",["배","귤","감"],"w"],[4,"동생이랑 영화를 봤어요","누구랑 영화를 봤어요?","동생",["친구","딸","남편"],"w"],[4,"딸이 목도리를 선물했어요","딸이 뭘 선물했어요?","목도리",["장갑","모자","양말"],"w"],[4,"이모가 내일 놀러 와요","누가 놀러 와요?","이모",["고모","삼촌","동생"],"w"],[4,"점심에 칼국수를 먹었어요","점심에 뭘 먹었어요?","칼국수",["냉면","짜장면","김밥"],"w"],[4,"할머니께 편지를 썼어요","누구한테 편지를 썼어요?","할머니",["할아버지","엄마","친구"],"w"],[4,"냉장고에 우유가 없어요","뭐가 없어요?","우유",["물","계란","두부"],"w"],[4,"남편이랑 산책했어요","누구랑 산책했어요?","남편",["딸","친구","아들"],"w"],[4,"가방에 지갑을 넣었어요","가방에 뭘 넣었어요?","지갑",["열쇠","휴대폰","안경"],"w"],[4,"언니가 머리를 잘라 줬어요","누가 머리를 잘라 줬어요?","언니",["동생","엄마","친구"],"w"],[5,"버스를 타고 병원에 가요","뭘 타고 병원에 가요?","버스",["택시","지하철","자전거"],"w"],[5,"걸어서 시장에 갔어요","시장에 어떻게 갔어요?","걸어서",["버스 타고","택시 타고","자전거 타고"],"w"],[5,"비가 와서 집에 있었어요","왜 집에 있었어요?","비가 와서",["눈이 와서","추워서","피곤해서"],"w"],[5,"배가 아파서 병원에 갔어요","왜 병원에 갔어요?","배가 아파서",["머리가 아파서","다리가 아파서","이가 아파서"],"w"],[5,"택시를 타고 집에 왔어요","뭘 타고 집에 왔어요?","택시",["버스","지하철","기차"],"w"],[5,"늦잠을 자서 지각했어요","왜 지각했어요?","늦잠을 자서",["버스를 놓쳐서","길이 막혀서","비가 와서"],"w"],[5,"추워서 창문을 닫았어요","왜 창문을 닫았어요?","추워서",["더워서","시끄러워서","비가 와서"],"w"],[5,"지하철로 회사에 가요","뭘로 회사에 가요?","지하철",["버스","택시","자전거"],"w"],[5,"배가 고파서 라면을 끓였어요","왜 라면을 끓였어요?","배가 고파서",["심심해서","추워서","손님이 와서"],"w"],[5,"졸려서 일찍 잤어요","왜 일찍 잤어요?","졸려서",["피곤해서","아파서","심심해서"],"w"],[5,"친구 생일이라서 케이크를 샀어요","왜 케이크를 샀어요?","친구 생일이라서",["딸 생일이라서","엄마 생일이라서","결혼기념일이라서"],"w"],[5,"전화로 예약했어요","어떻게 예약했어요?","전화로",["문자로","인터넷으로","직접 가서"],"w"],[5,"길이 막혀서 늦었어요","왜 늦었어요?","길이 막혀서",["비가 와서","늦잠을 자서","버스를 놓쳐서"],"w"],[5,"자전거를 타고 공원에 가요","뭘 타고 공원에 가요?","자전거",["버스","택시","오토바이"],"w"],[5,"시끄러워서 텔레비전을 껐어요","왜 텔레비전을 껐어요?","시끄러워서",["졸려서","재미없어서","전화가 와서"],"w"],[6,"토요일 오후 2시에 딸이랑 시장 앞에서 만나요","무슨 요일에 만나요?","토요일",["일요일","금요일","수요일"],"w"],[6,"토요일 오후 2시에 딸이랑 시장 앞에서 만나요","몇 시에 만나요?","오후 2시",["오후 3시","오전 2시","오후 2시 반"],"w"],[6,"토요일 오후 2시에 딸이랑 시장 앞에서 만나요","누구랑 만나요?","딸",["아들","친구","남편"],"w"],[6,"토요일 오후 2시에 딸이랑 시장 앞에서 만나요","어디서 만나요?","시장 앞",["시장 옆","은행 앞","시장 안"],"w"],[6,"내일 아침에 아들이 버스 타고 병원에 가요","언제 병원에 가요?","내일 아침",["오늘 아침","내일 저녁","모레 아침"],"w"],[6,"내일 아침에 아들이 버스 타고 병원에 가요","누가 병원에 가요?","아들",["딸","남편","엄마"],"w"],[6,"내일 아침에 아들이 버스 타고 병원에 가요","뭘 타고 가요?","버스",["택시","지하철","자전거"],"w"],[6,"내일 아침에 아들이 버스 타고 병원에 가요","어디에 가요?","병원",["은행","시장","회사"],"w"],[6,"비가 와서 엄마가 우산을 가지고 마중 나왔어요","왜 마중 나왔어요?","비가 와서",["눈이 와서","늦어서","추워서"],"w"],[6,"비가 와서 엄마가 우산을 가지고 마중 나왔어요","누가 마중 나왔어요?","엄마",["아빠","언니","친구"],"w"],[6,"비가 와서 엄마가 우산을 가지고 마중 나왔어요","엄마가 뭘 가지고 나왔어요?","우산",["우비","장화","수건"],"w"],[6,"어제 저녁에 남편이랑 칼국수를 먹었어요","언제 먹었어요?","어제 저녁",["오늘 저녁","어제 점심","그저께 저녁"],"w"],[6,"어제 저녁에 남편이랑 칼국수를 먹었어요","누구랑 먹었어요?","남편",["딸","친구","아들"],"w"],[6,"어제 저녁에 남편이랑 칼국수를 먹었어요","뭘 먹었어요?","칼국수",["냉면","수제비","짜장면"],"w"],[6,"다음 주 월요일에 딸이 택시 타고 와요","딸 언제 와요?","다음 주 월요일",["이번 주 월요일","다음 주 화요일","다음 달 월요일"],"w"],[6,"다음 주 월요일에 딸이 택시 타고 와요","딸 뭘 타고 와요?","택시",["버스","기차","지하철"],"w"],[6,"감기에 걸려서 오늘은 집에서 쉬어요","왜 쉬어요?","감기에 걸려서",["피곤해서","비가 와서","다리가 아파서"],"w"],[6,"감기에 걸려서 오늘은 집에서 쉬어요","언제 쉬어요?","오늘",["내일","어제","모레"],"w"],[6,"감기에 걸려서 오늘은 집에서 쉬어요","어디서 쉬어요?","집",["병원","친구 집","공원"],"w"]];
+/* 누가 누구를: [레벨, 문장, [[질문 번호, 답, 보기1, 보기2], [질문 번호, 답, 보기1, 보기2]]] — scripts/who/build.py로 만들고 소리 검토 뒤에 넣음 */
+const WHLV=[null,{nm:"기본 순서",ex:"강아지가 고양이를 쫓아요"},{nm:"순서 바꾸기",ex:"고양이를 강아지가 쫓아요"},{nm:"주고받기",ex:"엄마가 딸한테 꽃을 줘요"},
+  {nm:"어디에서 어디로",ex:"아들이 서울에서 대전으로 가요"},{nm:"당하는 쪽이 앞에",ex:"고양이가 강아지한테 쫓겨요"},{nm:"꾸며 주는 말",ex:"딸을 기다린 엄마가 웃어요"}];
+const WHO=[];const WHOQ=[];
 const VCHO="ㄱㄲㄴㄷㄸㄹㅁㅂㅃㅅㅆㅇㅈㅉㅊㅋㅌㅍㅎ";
 const esc=t=>String(t).replace(/[&<>"]/g,ch=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[ch]));
 /* 힌트 단계: 빈칸 → 맞는 말 전부를 첫소리로(ㄴ□요 · ㅁ□요 · ㅌ□요) → 맞는 말 전부 보여 주고 따라 말하기
@@ -1070,8 +1074,8 @@ const CLV=[null,
   {nm:"차례대로 세 개",ex:"사과를 누르고, 포도를 누르고, 시계를 누르세요"},
   {nm:"말고 + 두 개",ex:"사과 말고, 포도하고, 시계를 누르세요"},
   {nm:"두 개 빼고 다",ex:"사과하고, 포도 빼고 다 누르세요"}];
-const MAXOF=k=>isMath(k)?8:k==="sent"||k==="dict"?4:k==="verb"||k==="srep"?3:k==="tq"?6:k==="cmd"?10:k==="seq"||k==="dig"?6:k==="read"?16:MAXLV;
-const TN=k=>isMath(k)||k==="sent"||k==="verb"||k==="tq"||k==="dict"||k==="srep"||k==="seq"||k==="dig"||k==="cmd"?6:TESTN;
+const MAXOF=k=>isMath(k)?8:k==="sent"||k==="dict"?4:k==="verb"||k==="srep"?3:k==="tq"||k==="who"?6:k==="cmd"?10:k==="seq"||k==="dig"?6:k==="read"?16:MAXLV;
+const TN=k=>isMath(k)||k==="sent"||k==="verb"||k==="tq"||k==="who"||k==="dict"||k==="srep"||k==="seq"||k==="dig"||k==="cmd"?6:TESTN;
 const OPS={add:"+",mul:"×"};
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const ansOf=(k,a,b)=>k==="add"?a+b:a*b;
@@ -1161,9 +1165,9 @@ function gen(lv,prev){
    실력(레벨·약점)은 듣고 쓰기 / 보고 읽기 따로, 하루 문제는 하나로 이어서 */
 const KEY="lwm2";
 const dkey=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const TNAME={listen:"듣고 쓰기",sent:"문장 듣기",tq:"시간·숫자 듣기",dict:"받아쓰기",rep:"따라 말하기",srep:"문장 따라 말하기",verb:"동사 말하기",dig:"숫자 듣기",seq:"순서 기억",cmd:"지시 따르기",read:"보고 읽기",add:"덧셈",mul:"곱셈"};
-const TICON={listen:"👂",sent:"🛒",tq:"🕒",dict:"⌨️",rep:"🗣️",srep:"🔁",verb:"💬",dig:"🔢",seq:"🧩",cmd:"👉",read:"👀",add:"➕",mul:"✖️"};
-const ALLK=["listen","sent","tq","dict","rep","srep","verb","dig","seq","cmd","read","add","mul"];
+const TNAME={listen:"듣고 쓰기",sent:"문장 듣기",tq:"시간·숫자 듣기",who:"누가 누구를",dict:"받아쓰기",rep:"따라 말하기",srep:"문장 따라 말하기",verb:"동사 말하기",dig:"숫자 듣기",seq:"순서 기억",cmd:"지시 따르기",read:"보고 읽기",add:"덧셈",mul:"곱셈"};
+const TICON={listen:"👂",sent:"🛒",tq:"🕒",who:"👥",dict:"⌨️",rep:"🗣️",srep:"🔁",verb:"💬",dig:"🔢",seq:"🧩",cmd:"👉",read:"👀",add:"➕",mul:"✖️"};
+const ALLK=["listen","sent","tq","who","dict","rep","srep","verb","dig","seq","cmd","read","add","mul"];
 const freshSkill=()=>({level:null,firstLevel:null,placement:null,weak:{},pair:{},seen:{},win:[],since:0,lastDown:null});
 const freshTk=()=>({n:0,ok:0,part:0,rv:0,lv0:null});
 function fresh(){return{v:3,updatedAt:0,skills:Object.fromEntries(ALLK.map(k=>[k,freshSkill()])),cur:null,today:null,days:{},lastSkill:null,
@@ -1310,7 +1314,7 @@ function sayRaw(text,rate){
     u.lang="ko-KR";u.rate=rate;if(koVoice)u.voice=koVoice;speechSynthesis.speak(u);}catch(e){}
 }
 function speak(){
-  if(state.cur&&(state.cur.k==="tq"||state.cur.chk))return tqPlay();
+  if(state.cur&&(state.cur.k==="tq"||state.cur.k==="who"||state.cur.chk))return tqPlay();
   if(state.cur&&state.cur.k==="srep")return srepPlay();
   if(guardian()||!state.cur||state.cur.k==="verb")return;
   // 순서 기억·숫자 듣기는 다시 들어도 같은 빠르기 (못 들어서가 아니라 못 붙잡아 둬서 틀림 — 느리게 하면 기억할 시간만 길어짐)
@@ -1907,11 +1911,11 @@ function streak(){
 }
 const readOK=()=>!!SPEECH;
 // 항목을 쓸 수 있는지: 음성 인식(보고 읽기·따라 말하기), 보호자 녹음(문장 듣기·숫자 듣기·지시 따르기), 그림 카드(순서 기억·지시 따르기)
-const AVAIL={dict:()=>DICT_READY,read:readOK,rep:readOK,verb:readOK,srep:()=>readOK()&&DICT_READY,sent:()=>HV.sentOK(),dig:()=>HV.digOK(),seq:()=>seqOK(),cmd:()=>!!CARDS&&HV.cmdOK()};
+const AVAIL={dict:()=>DICT_READY,read:readOK,rep:readOK,verb:readOK,srep:()=>readOK()&&DICT_READY,who:()=>WHO.length>0,sent:()=>HV.sentOK(),dig:()=>HV.digOK(),seq:()=>seqOK(),cmd:()=>!!CARDS&&HV.cmdOK()};
 const avail=k=>!AVAIL[k]||AVAIL[k]();
 const DEFOFF=[];   // 새 종목을 보호자 설정에서 직접 켜야 나오게 하려면 여기에
 const SKILLS=()=>{const P=state.settings.parts||{};const ks=ALLK.filter(k=>(DEFOFF.includes(k)?P[k]===true:P[k]!==false)&&avail(k));return ks.length?ks:["listen"];};
-const WEIGHT={listen:3,sent:2,tq:2,dict:2,rep:2,srep:3,verb:2,dig:1.5,seq:2,cmd:2,read:1.5,add:1.5,mul:1.5};
+const WEIGHT={listen:3,sent:2,tq:2,who:3,dict:2,rep:2,srep:3,verb:2,dig:1.5,seq:2,cmd:2,read:1.5,add:1.5,mul:1.5};
 // 하루 문제를 고른 항목들에 고르게 나눔 (앞 항목부터 하나씩 더)
 // 하루 문제를 비중대로 나눔 (듣고 쓰기 3 : 문장 듣기 2 : 나머지 1.5)
 /* 실력에 따라 문제 수 조절
@@ -1982,7 +1986,7 @@ function nextSkill(){
 }
 
 /* ---------- 홈 ---------- */
-function lvName(k,lv){return isMath(k)?MLV[k][lv].nm:k==="sent"?SLV[lv].nm:k==="seq"?SQLV[lv].nm:k==="dig"?DLV[lv].nm:k==="cmd"?CLV[lv].nm:k==="verb"?VLV[lv].nm:k==="tq"?TQLV[lv].nm:k==="dict"?DTLV[lv].nm:k==="srep"?SRLV[lv].nm:LV[lv].nm;}
+function lvName(k,lv){return isMath(k)?MLV[k][lv].nm:k==="sent"?SLV[lv].nm:k==="seq"?SQLV[lv].nm:k==="dig"?DLV[lv].nm:k==="cmd"?CLV[lv].nm:k==="verb"?VLV[lv].nm:k==="tq"?TQLV[lv].nm:k==="dict"?DTLV[lv].nm:k==="srep"?SRLV[lv].nm:k==="who"?WHLV[lv].nm:LV[lv].nm;}
 function lvEx(k,lv){
   if(k==="dig")return DLV[lv].ex;
   if(k==="cmd")return CLV[lv].ex;
@@ -1990,6 +1994,7 @@ function lvEx(k,lv){
   if(k==="sent")return SLV[lv].ex;
   if(k==="verb")return VLV[lv].ex;
   if(k==="srep")return SRLV[lv].ex;
+  if(k==="who")return WHLV[lv].ex;
   if(k==="tq")return TQLV[lv].ex;
   if(k==="dict")return DTLV[lv].ex;
   if(isMath(k)){const [a,b]=MLV[k][lv].ex;return `${mathText(k,a,b)} = ${Number(ansOf(k,a,b)).toLocaleString("ko-KR")}`;}
@@ -2036,7 +2041,7 @@ function startPlay(){
   if(c){c.ts=Date.now();if(isMath(c.k)){c.t0=Date.now();show("calc");return;}
     if(c.k==="seq"){c.taps=[];seqBusy=voiceMode()&&!guardian();show("seqv");setTimeout(speak,300);return;}
     if(c.k==="cmd"){c.taps=[];show("cmdv");setTimeout(speak,300);return;}
-    if(c.k==="tq"){show("tqv");renderTq();if(!c.done)setTimeout(tqPlay,300);return;}
+    if(c.k==="tq"||c.k==="who"){show("tqv");renderTq();if(!c.done)setTimeout(tqPlay,300);return;}
     if(c.k==="dict"){show("dictv");renderDict();if(!c.done)setTimeout(dictPlay,300);return;}
     if(c.k==="srep"){c.phase=null;show("read");renderRead();setTimeout(srepPlay,400);return;}
     if(c.k==="sent"&&c.chk){show("tqv");renderTq();if(!c.done)setTimeout(tqPlay,300);return;}
@@ -2142,6 +2147,7 @@ function att(x){const c=state.cur;if(c&&x!=null)(c.att||(c.att=[])).push(String(
 function qDesc(c){try{
   if(c.k==="verb"){const it=VERBQ[c.vi];return it[1]+" ___ ("+it[2]+(it[3]?" / "+it[3]:"")+")";}
   if(c.k==="tq"){const it=TQ[c.qi];return it[1]+" → "+it[2]+" ("+it[3]+")";}
+  if(c.k==="who"){const it=WHO[c.wi],q=it[2][c.qn];return it[1]+" → "+WHOQ[q[0]]+" ("+q[1]+")";}
   if(c.k==="dict")return DICT[c.di][2]+(c.hint?" [첫소리 힌트]":"");
   if(c.k==="srep")return DICT[c.di][2]+(c.rv?" [글자 보고]":"");
   if(c.chk)return c.id;
@@ -2258,6 +2264,18 @@ function newQ(skipIntro){
     state.cur={k,qi,opts:o,t:0,lv,tries:0,rv:false,rp:0,ts:Date.now()};
     save();show("tqv");renderTq();setTimeout(tqPlay,400);return;
   }
+  if(k==="who"){
+    // 누가 누구를: 지금 레벨 60%, 아래 레벨 40%. 처음에 틀린 문장은 30% 확률로 다시 (질문은 지난번과 다른 쪽 — 같은 문장이어도 질문이 바뀜)
+    const recent=s.recent||(s.recent=[]),miss=s.wmiss||(s.wmiss=[]);let wi=-1;
+    if(!P&&miss.length&&Math.random()<.3){const m=miss.filter(i=>!recent.slice(-10).includes(i)&&WHO[i]&&WHO[i][0]<=lv);if(m.length)wi=m[Math.floor(Math.random()*m.length)];}
+    if(wi<0){const cur=Math.random()<.6||lv===1,pool=[];WHO.forEach((it,i)=>{if(cur?it[0]===lv:it[0]<lv)pool.push(i);});
+      const fresh=pool.filter(i=>!recent.includes(i)),use=fresh.length?fresh:oldest(pool,recent);wi=use[Math.floor(Math.random()*use.length)];}
+    s.recent=recent.concat(wi).slice(-150);
+    const lq=s.wlastq||(s.wlastq={}),qn=lq[wi]==null?Math.floor(Math.random()*2):1-lq[wi];lq[wi]=qn;
+    const o=WHO[wi][2][qn].slice(2);if(Math.random()<.5)o.reverse();
+    state.cur={k,wi,qn,opts:o,t:0,lv,tries:0,rv:false,rp:0,ts:Date.now()};
+    save();show("tqv");renderTq();setTimeout(tqPlay,400);return;
+  }
   if(k==="srep"){
     // 문장 따라 말하기: 받아쓰기 문장·소리를 씀. 레벨 = 어절 수 (1: 한두 어절, 2: 세 어절, 3: 네 어절 이상)
     const recent=s.recent||(s.recent=[]),srl=n=>n<=2?1:n===3?2:3;let di=-1;
@@ -2334,14 +2352,14 @@ function newQ(skipIntro){
   show("play");setTimeout(speak,250);
 }
 // 듣고 쓰기 ↔ 보고 읽기가 바뀔 때 안내
-const startLv=k=>k==="dict"?2:k==="srep"?1:k==="mul"||k==="sent"||k==="verb"||k==="tq"||k==="cmd"||k==="dig"?1:k==="add"||k==="seq"?2:k==="rep"?3:4;
+const startLv=k=>k==="dict"?2:k==="srep"||k==="who"?1:k==="mul"||k==="sent"||k==="verb"||k==="tq"||k==="cmd"||k==="dig"?1:k==="add"||k==="seq"?2:k==="rep"?3:4;
 function showIntro(k){
   const s=SK(k),test=s.level==null||(s.placement&&!s.placement.hist.length);
   const R=k==="read";
   $("placed").innerHTML=`<div class="card center intro">
     <div class="iic">${TICON[k]}</div>
     <h2>${state.today.count?"이번엔 ":""}${TNAME[k]}${state.today.count?(isMath(k)?"이에요":"예요"):"부터 해요"}</h2>
-    <div>${k==="srep"?"문장을 들려줘요. 2초 기다렸다가 들은 문장을 그대로 따라 말해요.<br>마이크는 저절로 켜져요. 놓친 말은 첫 글자를 알려 줘요.":k==="dict"?"문장을 들려줘요. 들은 문장을 그대로 쳐요.<br>띄어쓰기와 맞춤법도 맞혀 보세요. 틀린 칸은 빨갛게 보여요.":k==="tq"?"짧은 문장을 들려줘요. 질문에 맞는 답을 골라요.<br>시간·요일·장소·숫자를 잘 들어 보세요.":k==="verb"?"문장을 보고 빈칸에 들어갈 말을 🎤 버튼을 누르고 말해요.<br>첫소리 힌트 중에서 떠오르는 말 하나를 말하면 돼요.":k==="rep"?"금액을 들려줘요. 숫자는 보이지 않아요.<br>🎤 버튼을 누르고 들은 그대로 따라 말하세요.":k==="dig"?"숫자 몇 개를 차례로 들려줘요.<br>들은 순서대로 숫자를 쓰세요.":k==="cmd"?"지시를 듣고 그대로 그림을 누르세요.<br>잘 안 들리면 🔊 버튼을 다시 누르세요.":k==="seq"?"단어 몇 개를 차례로 들려줘요.<br>다 들은 다음, 들은 순서대로 그림을 누르세요.":k==="sent"?"가격표를 보면서 문장을 들어요.<br>가격표랑 다르게 말한 물건을 누르세요. 다 같으면 '다 맞아요'를 누르세요.":k==="add"?"덧셈 문제의 답을 숫자로 써요.<br>천천히 생각해도 괜찮아요.":k==="mul"?"곱셈 문제의 답을 숫자로 써요.<br>구구단을 떠올려 보세요.":R?"화면에 나온 금액을 소리 내어 읽어요.<br>🎤 버튼을 누르고 읽으면 돼요.":"들려주는 금액을 숫자로 써요.<br>잘 안 들리면 🔊 버튼을 다시 누르세요."}</div>
+    <div>${k==="who"?"짧은 문장을 들려줘요. 문장은 보이지 않아요.<br>질문을 듣고 둘 중에서 맞는 것을 골라요. '가·를·한테'를 잘 들어 보세요.":k==="srep"?"문장을 들려줘요. 2초 기다렸다가 들은 문장을 그대로 따라 말해요.<br>마이크는 저절로 켜져요. 놓친 말은 첫 글자를 알려 줘요.":k==="dict"?"문장을 들려줘요. 들은 문장을 그대로 쳐요.<br>띄어쓰기와 맞춤법도 맞혀 보세요. 틀린 칸은 빨갛게 보여요.":k==="tq"?"짧은 문장을 들려줘요. 질문에 맞는 답을 골라요.<br>시간·요일·장소·숫자를 잘 들어 보세요.":k==="verb"?"문장을 보고 빈칸에 들어갈 말을 🎤 버튼을 누르고 말해요.<br>첫소리 힌트 중에서 떠오르는 말 하나를 말하면 돼요.":k==="rep"?"금액을 들려줘요. 숫자는 보이지 않아요.<br>🎤 버튼을 누르고 들은 그대로 따라 말하세요.":k==="dig"?"숫자 몇 개를 차례로 들려줘요.<br>들은 순서대로 숫자를 쓰세요.":k==="cmd"?"지시를 듣고 그대로 그림을 누르세요.<br>잘 안 들리면 🔊 버튼을 다시 누르세요.":k==="seq"?"단어 몇 개를 차례로 들려줘요.<br>다 들은 다음, 들은 순서대로 그림을 누르세요.":k==="sent"?"가격표를 보면서 문장을 들어요.<br>가격표랑 다르게 말한 물건을 누르세요. 다 같으면 '다 맞아요'를 누르세요.":k==="add"?"덧셈 문제의 답을 숫자로 써요.<br>천천히 생각해도 괜찮아요.":k==="mul"?"곱셈 문제의 답을 숫자로 써요.<br>구구단을 떠올려 보세요.":R?"화면에 나온 금액을 소리 내어 읽어요.<br>🎤 버튼을 누르고 읽으면 돼요.":"들려주는 금액을 숫자로 써요.<br>잘 안 들리면 🔊 버튼을 다시 누르세요."}</div>
     ${test?`<div class="sub">먼저 실력 확인 ${TN(k)}문제로 시작 레벨을 정해요.</div>`:""}
     <button class="btn" type="button" id="introGo" style="width:100%">시작</button>
     <button class="link" type="button" id="introHome">처음 화면으로</button></div>`;
@@ -2487,16 +2505,16 @@ function onCorrect(){
   else if(first&&k==="seq")learnSeq(c,c.items);
   else if(first&&k==="dig")learnDig(c,null);
   else if(first&&k==="cmd")learnCmd(c,null);
-  else if(first&&!isMath(k)&&k!=="seq"&&k!=="cmd"&&k!=="verb"&&k!=="tq"&&k!=="dict"&&k!=="srep")learn(k,c.t,null);
+  else if(first&&!isMath(k)&&k!=="seq"&&k!=="cmd"&&k!=="verb"&&k!=="tq"&&k!=="who"&&k!=="dict"&&k!=="srep")learn(k,c.t,null);
   const ch=record(scoreOf(c));
   chime();
   if(k==="seq"){seqTok++;seqBusy=false;}
   if(k==="cmd"){cmdTok++;cmdBusy=false;}
-  let vx="";if(k==="verb"){const it=VERBQ[c.vi];vx=`${it[1].split(" ").pop()} ${c.hit||it[2]}`;}if(k==="tq")vx=TQ[c.qi][3];if(k==="dict"||k==="srep")vx=DICT[c.di][2];if(c.chk)vx=c.diff<0?"다 가격표대로 말했어요":`${c.items[c.diff][0]}: 가격표 ${won(c.tag[c.diff])} → 말한 값 ${won(c.items[c.diff][1])}`;
+  let vx="";if(k==="verb"){const it=VERBQ[c.vi];vx=`${it[1].split(" ").pop()} ${c.hit||it[2]}`;}if(k==="tq")vx=TQ[c.qi][3];if(k==="who")vx=WHO[c.wi][2][c.qn][1];if(k==="dict"||k==="srep")vx=DICT[c.di][2];if(c.chk)vx=c.diff<0?"다 가격표대로 말했어요":`${c.items[c.diff][0]}: 가격표 ${won(c.tag[c.diff])} → 말한 값 ${won(c.items[c.diff][1])}`;
   overlay(c.rv?(k==="read"?"잘 따라 읽었어요!":k==="rep"||k==="verb"||k==="srep"?"잘 따라 말했어요!":isMath(k)?"잘했어요!":k==="seq"||k==="cmd"?"잘 따라 했어요!":"잘 따라 썼어요!"):c.tries?"맞았어요!":"맞았어요! 👏",ch>0?`⭐ 레벨 업! ${SKILLS().length>1?TNAME[k]+" ":""}레벨 ${SK(k).level}`:"",
-    k==="verb"||k==="tq"||k==="dict"||k==="srep"||c.chk?vx:(k==="read"||k==="rep")&&c.said?`들린 말: “${c.said}”`:"");
+    k==="verb"||k==="tq"||k==="who"||k==="dict"||k==="srep"||c.chk?vx:(k==="read"||k==="rep")&&c.said?`들린 말: “${c.said}”`:"");
   // 동사 말하기: 기록은 끝났지만 화면은 그대로 두고(맞는 말 전부 열림) '다음 문제'를 눌러야 넘어감
-  if(k==="verb"||k==="tq"||c.chk){state.cur=c;save();setTimeout(()=>{hideOverlay();busy=false;c.fin=true;save();if(state.cur===c){if(k==="verb")renderRead();else renderTq();}},ch>0?2200:1300);return;}
+  if(k==="verb"||k==="tq"||k==="who"||c.chk){state.cur=c;save();setTimeout(()=>{hideOverlay();busy=false;c.fin=true;save();if(state.cur===c){if(k==="verb")renderRead();else renderTq();}},ch>0?2200:1300);return;}
   // 받아쓰기는 정답 팝업 뒤에 바로 다음 문제로 (키보드는 그대로)
   setTimeout(()=>{hideOverlay();busy=false;advance(k);},ch>0?2200:(k==="read"||k==="rep"?1900:1400));
 }
@@ -2694,17 +2712,22 @@ function genCmd(lv,mix){
 let tqTok=0,tqBusy=false,tqAudio=null;
 function tqStop(){tqTok++;tqBusy=false;try{if(tqAudio){tqAudio.pause();tqAudio.src="";}HV.stop();}catch(e){}}
 // 처음엔 보통 빠르기, 다시 듣기 두 번째부터·틀린 뒤엔 천천히
-function tqPlay(){const c=state.cur;if(!c||(c.k!=="tq"&&!c.chk))return;tqStop();const my=tqTok,slow=c.rp>=2||c.tries>0;
+function tqPlay(){const c=state.cur;if(!c||(c.k!=="tq"&&c.k!=="who"&&!c.chk))return;tqStop();const my=tqTok,slow=c.rp>=2||c.tries>0;
   try{HV.stop();if(vAudio)vAudio.pause();}catch(e){}
   tqBusy=true;renderTq();
   const end=()=>{if(my!==tqTok)return;setTimeout(()=>{if(my!==tqTok)return;tqBusy=false;c.heard=true;save();renderTq();},250);};
   if(c.chk){HV.play(c.keys,slow).then(d=>{if(my!==tqTok)return;setTimeout(end,(d||2)*1000);}).catch(end);return;}  // 문장 듣기: 보호자 녹음 조각
+  if(c.k==="who"){ // 문장 → 잠깐 쉬고 → 질문
+    const q=WHO[c.wi][2][c.qn][0],a=new Audio(`who/s${c.wi}_${slow?"x":"n"}.ogg`);tqAudio=a;
+    const ask=()=>{if(my!==tqTok)return;c.asked=true;renderTq();setTimeout(()=>{if(my!==tqTok)return;const b=new Audio(`who/q${q}_n.ogg`);tqAudio=b;b.onended=end;b.onerror=end;b.play().catch(end);},450);};
+    a.onended=ask;a.onerror=ask;a.play().catch(ask);return;}
   const a=new Audio(`tq/${c.qi}_${slow?"x":"n"}.ogg`);tqAudio=a;   // 보통 0.62배(_n), 천천히 0.5배(_x) — 받아쓰기와 같은 속도
   a.onended=end;a.onerror=end;a.play().catch(end);}
 function renderTq(){
   const c=state.cur,[info,w]=progInfo();$("qInfo").innerHTML=info;$("qBar").style.width=w+"%";
   if(c&&c.chk)return renderChk(c);
   $("qOpts").classList.remove("chk");
+  if(c&&c.k==="who")return renderWho(c);
   if(!c||c.k!=="tq")return;const it=TQ[c.qi],D=c.done,show=c.heard||D;
   $("qSpeak").querySelector("span").textContent=tqBusy?"듣는 중…":c.rp>=1||c.tries?"천천히 다시":"다시 듣기";$("qSpeak").disabled=tqBusy;
   $("qMsg").textContent=tqBusy||!show?"잘 들어 보세요":D?(c.tries?"맞았어요!":"맞았어요! 👏"):c.tries?"다시 들어 보고 골라 보세요":"알맞은 답을 골라 보세요";
@@ -2712,6 +2735,19 @@ function renderTq(){
   const t=$("qText");t.hidden=!D;if(D){const i=it[1].indexOf(it[3]);t.innerHTML="“"+(i<0?esc(it[1]):esc(it[1].slice(0,i))+"<b>"+esc(it[3])+"</b>"+esc(it[1].slice(i+it[3].length)))+"”";}
   const O=$("qOpts");O.classList.toggle("wait",!show);
   O.innerHTML=c.opts.map((o,i)=>`<button type="button" data-i="${i}" class="${D&&o===it[3]?"ok":(c.no||[]).includes(i)?"no":""}"${D||(c.no||[]).includes(i)?" disabled":""}>${esc(o)}</button>`).join("");
+  O.querySelectorAll("button").forEach(b=>b.onclick=()=>tqPick(+b.dataset.i));
+  $("qNext").hidden=!c.fin;
+}
+// 누가 누구를 (시간·숫자 듣기 화면을 같이 씀): 문장은 안 보이고, 질문은 소리와 글로. 맞히면 문장을 보여 주고 답 부분(조사까지)을 굵게
+function renderWho(c){
+  const it=WHO[c.wi],q=it[2][c.qn],D=c.done,show=c.heard||D;
+  $("qSpeak").querySelector("span").textContent=tqBusy?"듣는 중…":c.rp>=1||c.tries?"천천히 다시":"다시 듣기";$("qSpeak").disabled=tqBusy;
+  $("qMsg").textContent=tqBusy&&!c.asked?"잘 들어 보세요":tqBusy?"질문을 들어 보세요":D?(c.tries?"맞았어요!":"맞았어요! 👏"):c.tries?"다시 들어 보고 골라 보세요":"알맞은 답을 골라 보세요";
+  $("qAsk").textContent=c.asked||D?WHOQ[q[0]]:"";
+  const t=$("qText");t.hidden=!D;
+  if(D){const w=it[1].split(" "),j=w.findIndex(x=>x.startsWith(q[1])&&x.length<=q[1].length+3);t.innerHTML="“"+w.map((x,i)=>i===j?"<b>"+esc(x)+"</b>":esc(x)).join(" ")+"”";}
+  const O=$("qOpts");O.classList.toggle("wait",!show);
+  O.innerHTML=c.opts.map((o,i)=>`<button type="button" data-i="${i}" class="${D&&o===q[1]?"ok":(c.no||[]).includes(i)?"no":""}"${D||(c.no||[]).includes(i)?" disabled":""}>${esc(o)}</button>`).join("");
   O.querySelectorAll("button").forEach(b=>b.onclick=()=>tqPick(+b.dataset.i));
   $("qNext").hidden=!c.fin;
 }
@@ -2734,11 +2770,20 @@ function renderChk(c){
 function chkPick(i){const c=state.cur;if(!c||!c.chk||c.done||tqBusy||busy||!c.heard)return;att(i<0?"다 맞아요":c.items[i]&&c.items[i][0]);
   if(i===c.diff){c.done=true;renderTq();onCorrect();return;}
   c.no=(c.no||[]).concat(i);c.tries++;save();renderTq();setTimeout(()=>{if(state.cur===c&&!c.done)tqPlay();},500);}
-function tqPick(i){const c=state.cur;if(!c||c.k!=="tq"||c.done||tqBusy||busy)return;const it=TQ[c.qi];att(c.opts[i]);
+function tqPick(i){const c=state.cur;if(!c||(c.k!=="tq"&&c.k!=="who")||c.done||tqBusy||busy)return;
+  if(c.k==="who"){const q=WHO[c.wi][2][c.qn];att(c.opts[i]);
+    if(c.opts[i]===q[1]){c.done=true;learnWho(c,true);renderTq();onCorrect();return;}
+    c.no=(c.no||[]).concat(i);c.tries++;if(c.tries===1)learnWho(c,false);save();
+    // 둘 중 하나라 한 번 틀리면 남은 쪽이 답 → 천천히 다시 들려주고, 맞는 쪽을 눌러 확인
+    renderTq();setTimeout(()=>{if(state.cur===c&&!c.done)tqPlay();},500);return;}
+  const it=TQ[c.qi];att(c.opts[i]);
   if(c.opts[i]===it[3]){c.done=true;learnTq(c,true);renderTq();onCorrect();return;}
   c.no=(c.no||[]).concat(i);c.tries++;if(c.tries===1)learnTq(c,false);save();
   // 틀리면 천천히 한 번 더 들려줌
   renderTq();setTimeout(()=>{if(state.cur===c&&!c.done)tqPlay();},500);}
+// 처음에 틀린 문장은 나중에 다시 (같은 문장의 다른 질문으로)
+function learnWho(c,ok){const s=SK("who"),M=s.wmiss||(s.wmiss=[]),i=M.indexOf(c.wi);
+  if(ok&&c.tries===0){if(i>=0)M.splice(i,1);}else if(!ok&&i<0){M.push(c.wi);if(M.length>40)M.shift();}}
 // 처음에 틀린 문제는 나중에 다시
 function learnTq(c,ok){const s=SK("tq"),M=s.tqmiss||(s.tqmiss=[]),i=M.indexOf(c.qi);
   if(ok&&c.tries===0){if(i>=0)M.splice(i,1);}else if(!ok&&i<0){M.push(c.qi);if(M.length>40)M.shift();}}

@@ -1,0 +1,69 @@
+"""누가 누구를: 문장·질문 소리 만들기 (GitHub Actions에서 실행)
+Supertonic F1 0.7배로 만든 뒤 음높이 그대로 늘림: _n = 0.62배(처음 들을 때), _x = 0.5배(틀려서 다시 들을 때). 질문은 _n만
+받아쓰기 검토에서 '이상하게 빠른 문장'이 있었음 → 말 빠르기(초당 글자 수)를 재서 기준보다 빠르면 기준에 맞게 더 늘림
+받아 적기(whisper)로 다시 들어 보고 문장이 거의 그대로 안 들리면 설정을 바꿔 다시 만듦 → report.json
+python tts.py who.json 출력폴더 [다시 만들 문장 번호,쉼표]"""
+import json, os, re, sys, subprocess, difflib
+import numpy as np, soundfile as sf
+from supertonic import TTS
+from faster_whisper import WhisperModel
+src, out = sys.argv[1], sys.argv[2]
+os.makedirs(out, exist_ok=True)
+D = json.load(open(src, encoding="utf-8"))
+tts = TTS(auto_download=True); sr = getattr(tts, "sample_rate", None) or 44100
+style = tts.get_voice_style(voice_name="F1")
+asr = WhisperModel("small", device="cpu", compute_type="int8")
+SP = 0.70
+RATE = 5.8        # 0.7배일 때 초당 글자 수 기준 (받아쓰기 문장 가운데값)
+FAST = RATE * 1.1 # 이보다 빠르면 기준 빠르기로 맞춤
+norm = lambda t: re.sub(r"[^가-힣]", "", t)
+def synth(text, steps):
+    w, _ = tts.synthesize(text, voice_style=style, lang="ko", total_steps=steps, speed=SP, silence_duration=0.15)
+    w = np.asarray(w, dtype=np.float32).reshape(-1); a = np.abs(w)
+    idx = np.where(a > 0.01 * max(a.max(), 1e-6))[0]
+    if len(idx): w = w[max(0, idx[0] - int(sr * .03)): min(len(w), idx[-1] + int(sr * .12))]
+    return w
+def voiced(w):
+    fr = int(sr * .01); n = len(w) // fr
+    r = np.array([np.sqrt(np.mean(w[i*fr:(i+1)*fr] ** 2)) for i in range(n)])
+    v = np.where(r > r.max() * .05)[0]
+    return (v[-1] - v[0]) * .01 if len(v) > 1 else len(w) / sr
+def hear(w):
+    n = int(len(w) * 16000 / sr); x = np.interp(np.linspace(0, len(w) - 1, n), np.arange(len(w)), w).astype(np.float32)
+    segs, _ = asr.transcribe(x, language="ko", beam_size=3, vad_filter=False, condition_on_previous_text=False)
+    return " ".join(s.text for s in segs).strip()
+def make(text, name, tags):
+    best = None
+    for steps in (10, 12, 8, 14):
+        w = synth(text, steps); heard = hear(w)
+        sim = difflib.SequenceMatcher(None, norm(heard), norm(text)).ratio(); good = sim >= 0.85
+        if best is None or sim > best[3]: best = (w, heard, good, sim, steps)
+        if good: break
+    w, heard, good, sim, steps = best
+    rate = len(norm(text)) / max(voiced(w), .2)
+    fix = RATE / rate if rate > FAST else 1.0
+    sf.write("/tmp/who.wav", w, sr)
+    for tag, f in tags:
+        subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", "/tmp/who.wav", "-af", f"atempo={f / SP * fix:.4f}",
+                        "-ac", "1", "-ar", "24000", "-c:a", "libopus", "-b:a", "32k", f"{out}/{name}_{tag}.ogg"], check=True)
+    return {"heard": heard, "ok": good, "sim": round(sim, 2), "steps": steps, "rate": round(rate, 2), "slowed": round(fix, 2)}
+only = set(int(x) for x in sys.argv[3].split(",")) if len(sys.argv) > 3 and sys.argv[3].strip() else None
+oldp = f"{out}/report.json"
+old = json.load(open(oldp, encoding="utf-8")) if only and os.path.exists(oldp) else {"items": {}, "questions": {}}
+rep = {"items": {}, "questions": {}}
+for it in D["items"]:
+    k = str(it["id"])
+    if only is not None and it["id"] not in only and k in old["items"]:
+        rep["items"][k] = old["items"][k]; continue
+    rep["items"][k] = r = make(it["text"], f"s{it['id']}", (("n", .62), ("x", .50)))
+    print(it["id"], r["ok"], r["rate"], r["heard"], flush=True)
+for i, q in enumerate(D["questions"]):
+    k = str(i)
+    if only is not None and k in old["questions"]:
+        rep["questions"][k] = old["questions"][k]; continue
+    rep["questions"][k] = r = make(q, f"q{i}", (("n", .62),))
+    print("q", i, r["ok"], r["heard"], flush=True)
+json.dump(rep, open(oldp, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
+print("::notice::받아 적기에서 다르게 들린 문장:", [k for k, r in rep["items"].items() if not r["ok"]],
+      "질문:", [k for k, r in rep["questions"].items() if not r["ok"]],
+      "빨라서 늘린 문장:", [k for k, r in rep["items"].items() if r["slowed"] < 1])
