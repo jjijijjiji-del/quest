@@ -32,22 +32,38 @@ def hear(w):
     n = int(len(w) * 16000 / sr); x = np.interp(np.linspace(0, len(w) - 1, n), np.arange(len(w)), w).astype(np.float32)
     segs, _ = asr.transcribe(x, language="ko", beam_size=3, vad_filter=False, condition_on_previous_text=False)
     return " ".join(s.text for s in segs).strip()
+def maxgap(w):
+    fr = int(sr * .01); n = len(w) // fr
+    r = np.array([np.sqrt(np.mean(w[i*fr:(i+1)*fr] ** 2)) for i in range(n)])
+    v = r > r.max() * .04; idx = np.where(v)[0]; v = v[idx[0]:idx[-1] + 1]; g = c = 0
+    for x in v:
+        if not x: c += 1
+        else: g = max(g, c); c = 0
+    return g * .01
+def extra(a, b):   # 받아 적은 글에 원래 문장보다 더 들어간 글자 수 (같은 말 반복 찾기)
+    return sum((j2 - j1) - (i2 - i1) for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b).get_opcodes() if op in ("insert", "replace") and (j2 - j1) > (i2 - i1))
+# 검토에서 걸린 소리 문제: ① 말 사이 쉼이 너무 긴 것 (0.62배에서 0.8초 넘는 쉼 = 0.7배에서 0.7초) ② 같은 말 반복 → 통과할 때까지 설정을 바꿔 다시 만듦
+GAP = 0.7
 def make(text, name, tags):
     best = None
-    for steps in (10, 12, 8, 14):
+    for steps in (10, 12, 8, 14, 16, 6):
         w = synth(text, steps); heard = hear(w)
-        sim = difflib.SequenceMatcher(None, norm(heard), norm(text)).ratio(); good = sim >= 0.85
-        if best is None or sim > best[3]: best = (w, heard, good, sim, steps)
+        a, b = norm(text), norm(heard)
+        sim = difflib.SequenceMatcher(None, b, a).ratio(); ex = extra(a, b); gp = maxgap(w)
+        good = sim >= 0.9 and ex == 0 and gp <= GAP
+        score = sim - 0.1 * ex - max(0, gp - GAP)
+        if best is None or score > best[3]: best = (w, heard, good, score, steps, gp, ex)
         if good: break
-    w, heard, good, sim, steps = best
+    w, heard, good, sim, steps, gp, ex = best
     rate = len(norm(text)) / max(voiced(w), .2)
     fix = RATE / rate if rate > FAST else 1.0
     sf.write("/tmp/who.wav", w, sr)
     for tag, f in tags:
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", "/tmp/who.wav", "-af", f"atempo={f / SP * fix:.4f}",
                         "-ac", "1", "-ar", "24000", "-c:a", "libopus", "-b:a", "32k", f"{out}/{name}_{tag}.ogg"], check=True)
-    return {"heard": heard, "ok": good, "sim": round(sim, 2), "steps": steps, "rate": round(rate, 2), "slowed": round(fix, 2)}
+    return {"heard": heard, "ok": good, "sim": round(sim, 2), "steps": steps, "rate": round(rate, 2), "slowed": round(fix, 2), "gap": round(gp, 2), "extra": ex}
 only = set(int(x) for x in sys.argv[3].split(",")) if len(sys.argv) > 3 and sys.argv[3].strip() else None
+qonly = set(int(x) for x in sys.argv[4].split(",")) if len(sys.argv) > 4 and sys.argv[4].strip() else set()   # 다시 만들 질문 번호
 oldp = f"{out}/report.json"
 old = json.load(open(oldp, encoding="utf-8")) if only and os.path.exists(oldp) else {"items": {}, "questions": {}}
 rep = {"items": {}, "questions": {}}
@@ -61,7 +77,7 @@ oldq = json.load(open(f"{out}/who.json", encoding="utf-8"))["questions"] if only
 for i, q in enumerate(D["questions"]):
     k = str(i)
     # 질문은 번호가 밀릴 수 있어서, 같은 번호에 같은 글일 때만 예전 소리를 그대로 씀
-    if only is not None and k in old["questions"] and i < len(oldq) and oldq[i] == q:
+    if only is not None and k in old["questions"] and i < len(oldq) and oldq[i] == q and i not in qonly:
         rep["questions"][k] = old["questions"][k]; continue
     rep["questions"][k] = r = make(q, f"q{i}", (("n", .62),))
     print("q", i, r["ok"], r["heard"], flush=True)

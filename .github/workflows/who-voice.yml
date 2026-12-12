@@ -7,6 +7,9 @@ on:
       ids:
         description: "다시 만들 문장 번호(0부터, 쉼표). 비우면 전부"
         default: ""
+      qids:
+        description: "다시 만들 질문 번호(쉼표)"
+        default: ""
 
 permissions:
   contents: write
@@ -27,11 +30,11 @@ jobs:
       - name: 문장 만들기
         run: python scripts/who/build.py scripts/who/who.json
       - name: 이전 결과 가져오기
-        if: inputs.ids != ''
+        if: inputs.ids != '' || inputs.qids != ''
         run: |
           git fetch -q origin who-drafts && mkdir -p who_out && git archive origin/who-drafts who | tar -x -C /tmp && cp -r /tmp/who/. who_out/
       - name: 소리 만들기
-        run: python scripts/who/tts.py scripts/who/who.json who_out "${{ inputs.ids }}"
+        run: python scripts/who/tts.py scripts/who/who.json who_out "${{ inputs.ids }}" "${{ inputs.qids }}"
       - name: who-drafts 가지에 올리기
         run: |
           cp scripts/who/who.json who_out/
