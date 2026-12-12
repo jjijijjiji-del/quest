@@ -9,7 +9,7 @@
  3 주고받기 (엄마가 딸한테 꽃을 줘요 / 딸한테 엄마가 꽃을 줘요)
  4 어디에서 어디로 (아들이 서울에서 대전으로 가요)
  5 당하는 쪽·받는 쪽이 앞에 (고양이가 강아지한테 쫓겨요 / 딸이 엄마한테 꽃을 받아요)
- 6 꾸며 주는 말 (딸을 기다린 엄마가 웃어요 / 엄마가 기다린 딸이 웃어요)
+ 6 꾸며 주는 말 (딸을 깨운 사람은 엄마예요 / 엄마가 깨운 사람은 딸이에요)
 python build.py who.json"""
 import json, random, sys, itertools
 random.seed(20261212)
@@ -129,22 +129,20 @@ for v, objs, qg, qr in RECV:
         ob = random.choice(objs)
         add(5, "recv", f"{I(r)} {g}한테 {L(ob)} {v}", [(qg, g, [r, g]), (qr, r, [r, g])])
 
-# 6 꾸며 주는 말
-MAIN_P = ["웃어요", "자요", "앉아요", "노래해요", "손을 흔들어요", "집에 가요"]
-MAIN_A = ["자요", "앉아요", "밥을 먹어요", "집에 가요"]
-for nouns, verbs, mains in ((P, VP, MAIN_P), (A, VA, MAIN_A)):
+# 6 꾸며 주는 말 — '누가 했는지' 알려 주는 말투로 (딸을 깨운 사람은 엄마예요 / 엄마가 깨운 사람은 딸이에요)
+# 처음엔 '딸을 기다린 엄마가 웃어요'처럼 만들었다가, 앞뒤 동작이 상관없어서 말이 안 된다는 검토를 받고 바꿈
+COP = lambda w: w + ("이에요" if bat(w) else "예요")
+for nouns, verbs, head in ((P, VP, "사람은"), (A, VA, "건")):
     vs = [v for v in verbs if v[2]]
-    n = 34 if nouns is P else 26
+    n = 34 if nouns is P else 24
     for i in range(n):
         while True:
-            x, y = random.sample(nouns, 2); v = random.choice(vs); m = random.choice(mains)
+            x, y = random.sample(nouns, 2); v = random.choice(vs)
             if v[0] != "쫓아요" or {x, y} <= CHASE_OK: break
-        # 질문은 둘 다 꾸미는 말 속 동작에 대해 (끝 동작 '누가 웃어요?'는 늘 마지막 낱말이라 조사를 안 들어도 맞힘)
-        # 누가/누구를 답이 앞 낱말일 때도, 뒤 낱말일 때도 있게 섞임
-        if i % 2 == 0:   # 딸을 기다린 엄마가 웃어요: 엄마가 기다림
-            add(6, "rel_s", f"{L(y)} {v[2]} {I(x)} {m}", [(f"누가 {v[1]}?", x, [x, y]), (f"누구를 {v[1]}?", y, [x, y])])
-        else:            # 엄마가 기다린 딸이 웃어요: 엄마가 기다림
-            add(6, "rel_o", f"{I(x)} {v[2]} {I(y)} {m}", [(f"누가 {v[1]}?", x, [x, y]), (f"누구를 {v[1]}?", y, [x, y])])
+        if i % 2 == 0:   # 딸을 깨운 사람은 엄마예요: 엄마가 깨움
+            add(6, "cleft_s", f"{L(y)} {v[2]} {head} {COP(x)}", [(f"누가 {v[1]}?", x, [x, y]), (f"누구를 {v[1]}?", y, [x, y])])
+        else:            # 엄마가 깨운 사람은 딸이에요: 엄마가 깨움
+            add(6, "cleft_o", f"{I(x)} {v[2]} {head} {COP(y)}", [(f"누가 {v[1]}?", x, [x, y]), (f"누구를 {v[1]}?", y, [x, y])])
 
 # 같은 문장 빼기
 seen = set(); out = []

@@ -57,9 +57,11 @@ for it in D["items"]:
         rep["items"][k] = old["items"][k]; continue
     rep["items"][k] = r = make(it["text"], f"s{it['id']}", (("n", .62), ("x", .50)))
     print(it["id"], r["ok"], r["rate"], r["heard"], flush=True)
+oldq = json.load(open(f"{out}/who.json", encoding="utf-8"))["questions"] if only is not None and os.path.exists(f"{out}/who.json") else []
 for i, q in enumerate(D["questions"]):
     k = str(i)
-    if only is not None and k in old["questions"]:
+    # 질문은 번호가 밀릴 수 있어서, 같은 번호에 같은 글일 때만 예전 소리를 그대로 씀
+    if only is not None and k in old["questions"] and i < len(oldq) and oldq[i] == q:
         rep["questions"][k] = old["questions"][k]; continue
     rep["questions"][k] = r = make(q, f"q{i}", (("n", .62),))
     print("q", i, r["ok"], r["heard"], flush=True)
