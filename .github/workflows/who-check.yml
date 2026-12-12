@@ -1,0 +1,32 @@
+name: 누가 누구를 소리 검사
+
+# who-drafts 가지의 소리를 자동 검사(긴 쉼·같은 말 반복·끝 올라감)해서 check.json을 같은 가지에 올림
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 설치
+        run: |
+          pip install -q faster-whisper librosa numpy
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: 검사
+        run: |
+          git fetch -q origin who-drafts && mkdir -p /tmp/d && git archive origin/who-drafts who | tar -x -C /tmp/d
+          python scripts/who/check.py /tmp/d/who
+      - name: 올리기
+        run: |
+          cp /tmp/d/who/check.json /tmp/check.json
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          git checkout -q -B who-drafts origin/who-drafts && cp /tmp/check.json who/check.json
+          git add who/check.json && git commit -qm "소리 검사 ${{ github.run_number }}" && git push -q origin who-drafts
