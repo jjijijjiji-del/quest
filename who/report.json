@@ -1,0 +1,1430 @@
+{
+ "items": {
+  "0": {
+   "heard": "아침에 엄마가 아빠를 깨워요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.6,
+   "slowed": 1.0
+  },
+  "1": {
+   "heard": "출근 시간이라서 언니가 동생을 깨워요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.6,
+   "slowed": 1.0
+  },
+  "2": {
+   "heard": "집에 오면 강아지가 남편을 반겨요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.38,
+   "slowed": 1.0
+  },
+  "3": {
+   "heard": "버스 정류장에서 엄마가 동생을 기다려요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.3,
+   "slowed": 1.0
+  },
+  "4": {
+   "heard": "식당 앞에서 엄마가 언니를 기다려요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.57,
+   "slowed": 1.0
+  },
+  "5": {
+   "heard": "병원 앞에서 남편이 엄마를 기다려요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.41,
+   "slowed": 1.0
+  },
+  "6": {
+   "heard": "시장에서 엄마가 할머니를 찾아요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.64,
+   "slowed": 1.0
+  },
+  "7": {
+   "heard": "마트에서 언니가 동생을 찾아요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.76,
+   "slowed": 1.0
+  },
+  "8": {
+   "heard": "공원에서 남편이 강아지를 찾아요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.49,
+   "slowed": 1.0
+  },
+  "9": {
+   "heard": "이사할 때 동생이 언니를 도와줘요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.65,
+   "slowed": 1.0
+  },
+  "10": {
+   "heard": "장볼 때 언니가 엄마를 도와줘요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.38,
+   "slowed": 1.0
+  },
+  "11": {
+   "heard": "설거지할 때 남편이 엄마를 도와줘요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.25,
+   "slowed": 1.0
+  },
+  "12": {
+   "heard": "밥이 다 돼서 엄마가 아빠를 불러요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.29,
+   "slowed": 1.0
+  },
+  "13": {
+   "heard": "택배가 와서 언니가 동생을 불러요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.64,
+   "slowed": 1.0
+  },
+  "14": {
+   "heard": "비가 와서 아빠가 엄마를 데리러 가요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.53,
+   "slowed": 1.0
+  },
+  "15": {
+   "heard": "밤이 늦어서 아빠가 동생을 데리러 가요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.52,
+   "slowed": 1.0
+  },
+  "16": {
+   "heard": "공항에서 엄마가 언니를 안아요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.69,
+   "slowed": 1.0
+  },
+  "17": {
+   "heard": "오랜만에 만나서 동생이 할머니를 안아요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.13,
+   "slowed": 1.0
+  },
+  "18": {
+   "heard": "연락이 안 돼서 엄마가 언니를 걱정해요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.02,
+   "slowed": 1.0
+  },
+  "19": {
+   "heard": "비가 많이 와서 엄마가 아빠를 걱정해요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.73,
+   "slowed": 1.0
+  },
+  "20": {
+   "heard": "길을 몰라서 동생이 언니를 따라가요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.63,
+   "slowed": 1.0
+  },
+  "21": {
+   "heard": "산책할 때 강아지가 엄마를 따라가요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.11,
+   "slowed": 1.0
+  },
+  "22": {
+   "heard": "기차역에서 아빠가 동생을 배웅해요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.59,
+   "slowed": 1.0
+  },
+  "23": {
+   "heard": "졸업식에서 언니가 동생을 축하해요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.67,
+   "slowed": 1.0
+  },
+  "24": {
+   "heard": "주말 아침에 동생을 언니가 깨워요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.27,
+   "slowed": 1.0
+  },
+  "25": {
+   "heard": "산책할 때 강아지를 남편이 따라가요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.13,
+   "slowed": 1.0
+  },
+  "26": {
+   "heard": "지하철역에서 언니를 엄마가 기다려요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.06,
+   "slowed": 1.0
+  },
+  "27": {
+   "heard": "식당 앞에서 동생을 아빠가 기다려요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.29,
+   "slowed": 1.0
+  },
+  "28": {
+   "heard": "마트에서 아빠를 엄마가 찾아요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.81,
+   "slowed": 1.0
+  },
+  "29": {
+   "heard": "사람이 많아서 동생을 엄마가 찾아요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.16,
+   "slowed": 1.0
+  },
+  "30": {
+   "heard": "공원에서 강아지를 아빠가 찾아요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.22,
+   "slowed": 1.0
+  },
+  "31": {
+   "heard": "이사할 때 언니를 아빠가 도와줘요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.13,
+   "slowed": 1.0
+  },
+  "32": {
+   "heard": "장볼 때 엄마를 남편이 도와줘요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.26,
+   "slowed": 1.0
+  },
+  "33": {
+   "heard": "밥이 다 돼서 동생을 언니가 불러요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.44,
+   "slowed": 1.0
+  },
+  "34": {
+   "heard": "전화가 와서 아빠를 엄마가 불러요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.43,
+   "slowed": 1.0
+  },
+  "35": {
+   "heard": "눈이 많이 와서 언니를 아빠가 데리러 가요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.24,
+   "slowed": 1.0
+  },
+  "36": {
+   "heard": "밤이 늦어서 동생을 엄마가 데리러 가요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.34,
+   "slowed": 1.0
+  },
+  "37": {
+   "heard": "공항에서 할머니를 동생이 안아요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.86,
+   "slowed": 1.0
+  },
+  "38": {
+   "heard": "밤 늦게까지 안 와서 동생을 언니가 걱정해요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 3.96,
+   "slowed": 1.0,
+   "gap": 0.42,
+   "extra": 0
+  },
+  "39": {
+   "heard": "길을 몰라서 엄마를 동생이 따라가요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.46,
+   "slowed": 1.0
+  },
+  "40": {
+   "heard": "기차역에서 할아버지를 남편이 배웅해요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.71,
+   "slowed": 1.0
+  },
+  "41": {
+   "heard": "졸업식에서 동생을 엄마가 축하해요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.4,
+   "slowed": 1.0,
+   "gap": 0.27,
+   "extra": 0
+  },
+  "42": {
+   "heard": "생일이라서 남편이 엄마한테 선물을 줘요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.02,
+   "slowed": 1.0
+  },
+  "43": {
+   "heard": "시장에 다녀와서 엄마가 동생한테 귤을 줘요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.1,
+   "slowed": 1.0
+  },
+  "44": {
+   "heard": "김장을 해서 언니가 동생한테 김치를 줘요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.17,
+   "slowed": 1.0
+  },
+  "45": {
+   "heard": "여행 다녀와서 아빠한테 동생이 기념품을 줘요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 3.95,
+   "slowed": 1.0
+  },
+  "46": {
+   "heard": "생일이라서 언니한테 엄마가 케이크를 사줘요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 3.84,
+   "slowed": 1.0
+  },
+  "47": {
+   "heard": "겨울이라서 아빠가 엄마한테 목도리를 사줘요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.25,
+   "slowed": 1.0
+  },
+  "48": {
+   "heard": "운동하라고 동생한테 언니가 운동화를 사줘요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 3.96,
+   "slowed": 1.0
+  },
+  "49": {
+   "heard": "보고 싶어서 언니가 할머니한테 편지를 보네요.",
+   "ok": true,
+   "sim": 0.95,
+   "steps": 10,
+   "rate": 4.34,
+   "slowed": 1.0
+  },
+  "50": {
+   "heard": "여행가서 남편이 아빠한테 사진을 보네요.",
+   "ok": true,
+   "sim": 0.94,
+   "steps": 10,
+   "rate": 4.0,
+   "slowed": 1.0
+  },
+  "51": {
+   "heard": "생일 축하한다고 동생한테 언니가 문자를 보네요.",
+   "ok": true,
+   "sim": 0.95,
+   "steps": 10,
+   "rate": 4.18,
+   "slowed": 1.0
+  },
+  "52": {
+   "heard": "비가 와서 언니한테 동생이 우산을 빌려줘요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.18,
+   "slowed": 1.0
+  },
+  "53": {
+   "heard": "지갑을 놓고 와서 아빠가 동생한테 돈을 빌려줘요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.0,
+   "slowed": 1.0
+  },
+  "54": {
+   "heard": "새로 산 휴대폰을 동생이 언니한테 보여줘요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.16,
+   "slowed": 1.0
+  },
+  "55": {
+   "heard": "여행가서 찍은 사진을 엄마한테 언니가 보여줘요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.16,
+   "slowed": 1.0
+  },
+  "56": {
+   "heard": "반찬을 많이 해서 언니가 동생한테 싸줘요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 3.87,
+   "slowed": 1.0
+  },
+  "57": {
+   "heard": "떡을 사와서 남편한테 엄마가 줘요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 3.78,
+   "slowed": 1.0,
+   "gap": 0.48,
+   "extra": 0
+  },
+  "58": {
+   "heard": "주말에 언니가 서울에서 부산으로 놀러 가요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 3.99,
+   "slowed": 1.0
+  },
+  "59": {
+   "heard": "연휴에 동생이 대전에서 서울로 놀러 가요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.23,
+   "slowed": 1.0
+  },
+  "60": {
+   "heard": "주말에 아빠가 부산에서 서울로 놀러 가요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.52,
+   "slowed": 1.0
+  },
+  "61": {
+   "heard": "다음 달에 동생이 인천에서 대구로 이사 가요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 3.89,
+   "slowed": 1.0
+  },
+  "62": {
+   "heard": "내년에 언니가 광주에서 서울로 이사 가요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.05,
+   "slowed": 1.0
+  },
+  "63": {
+   "heard": "기차를 타고 남편이 대전에서 부산으로 출장을 가요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 3.98,
+   "slowed": 1.0
+  },
+  "64": {
+   "heard": "아침에 엄마가 집에서 공원까지 걸어가요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 3.86,
+   "slowed": 1.0,
+   "gap": 0.28,
+   "extra": 0
+  },
+  "65": {
+   "heard": "점심 먹고 남편이 회사에서 은행까지 걸어가요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 3.69,
+   "slowed": 1.0
+  },
+  "66": {
+   "heard": "날씨가 좋아서 아빠가 집에서 시장까지 걸어가요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.05,
+   "slowed": 1.0,
+   "gap": 0.68,
+   "extra": 0
+  },
+  "67": {
+   "heard": "저녁에 언니가 마트에서 집까지 걸어가요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.64,
+   "slowed": 1.0
+  },
+  "68": {
+   "heard": "날씨가 추워서 엄마가 시장에서 집까지 택시를 타요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.59,
+   "slowed": 1.0
+  },
+  "69": {
+   "heard": "다리가 아파서 아빠가 병원에서 집까지 택시를 타요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.09,
+   "slowed": 1.0
+  },
+  "70": {
+   "heard": "비가 와서 동생이 도서관에서 집까지 버스를 타요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.29,
+   "slowed": 1.0
+  },
+  "71": {
+   "heard": "저녁에 남편이 강아지랑 집에서 공원까지 산책해요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.94,
+   "slowed": 1.0,
+   "gap": 0.52,
+   "extra": 0
+  },
+  "72": {
+   "heard": "지하철을 타고 언니가 집에서 회사까지 가요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.38,
+   "slowed": 1.0
+  },
+  "73": {
+   "heard": "저녁에 남편이 회사에서 마트까지 걸어가요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 12,
+   "rate": 4.11,
+   "slowed": 1.0
+  },
+  "74": {
+   "heard": "생일에 엄마가 아빠한테 선물을 받아요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.53,
+   "slowed": 0.89
+  },
+  "75": {
+   "heard": "생일에 동생이 언니한테 케이크를 받아요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.3,
+   "slowed": 1.0
+  },
+  "76": {
+   "heard": "크리스마스에 언니가 동생한테 목도리를 받아요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.51,
+   "slowed": 0.89
+  },
+  "77": {
+   "heard": "추석의 동생이 언니한테 송편을 받아요.",
+   "ok": true,
+   "sim": 0.94,
+   "steps": 10,
+   "rate": 4.07,
+   "slowed": 1.0
+  },
+  "78": {
+   "heard": "집들이 선물로 언니가 엄마한테 화분을 받아요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.03,
+   "slowed": 1.0
+  },
+  "79": {
+   "heard": "주말마다 남편이 아빠한테 낚시를 배워요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.06,
+   "slowed": 1.0
+  },
+  "80": {
+   "heard": "요즘 언니가 동생한테 수영을 배워요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.63,
+   "slowed": 1.0
+  },
+  "81": {
+   "heard": "저녁마다 동생이 남편한테 운전을 배워요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.05,
+   "slowed": 1.0
+  },
+  "82": {
+   "heard": "주말에 엄마가 언니한테 요리를 배워요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.46,
+   "slowed": 1.0
+  },
+  "83": {
+   "heard": "읽어보려고 동생이 언니한테 책을 빌려요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.17,
+   "slowed": 1.0
+  },
+  "84": {
+   "heard": "돈이 모자라서 언니가 아빠한테 돈을 빌려요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.17,
+   "slowed": 1.0
+  },
+  "85": {
+   "heard": "이사할 때 남편이 아빠한테 차를 빌려요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.16,
+   "slowed": 1.0
+  },
+  "86": {
+   "heard": "어제 엄마가 만난 사람은 언니예요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 3.98,
+   "slowed": 1.0
+  },
+  "87": {
+   "heard": "시장에서 동생이 만난 사람은 할아버지예요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.32,
+   "slowed": 1.0
+  },
+  "88": {
+   "heard": "어제 남편을 만난 사람은 아빠예요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.17,
+   "slowed": 1.0
+  },
+  "89": {
+   "heard": "아까 강아지가 반긴 사람은 남편이에요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.03,
+   "slowed": 1.0,
+   "gap": 0.39,
+   "extra": 0
+  },
+  "90": {
+   "heard": "아까 엄마를 부른 사람은 동생이에요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.35,
+   "slowed": 1.0
+  },
+  "91": {
+   "heard": "아까 언니가 부른 사람은 할머니예요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.08,
+   "slowed": 1.0
+  },
+  "92": {
+   "heard": "식당 앞에서 아빠가 기다린 사람은 엄마예요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.54,
+   "slowed": 1.0
+  },
+  "93": {
+   "heard": "공항에서 언니를 기다린 사람은 아빠예요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.42,
+   "slowed": 1.0
+  },
+  "94": {
+   "heard": "이사할 때 아빠를 도와준 사람은 남편이에요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.17,
+   "slowed": 1.0
+  },
+  "95": {
+   "heard": "장볼 때 언니가 도와준 사람은 엄마예요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 3.93,
+   "slowed": 1.0
+  },
+  "96": {
+   "heard": "아까 강아지가 따라간 사람은 할아버지예요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.29,
+   "slowed": 1.0
+  },
+  "97": {
+   "heard": "졸업식에서 언니를 안아준 사람은 동생이에요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.81,
+   "slowed": 1.0
+  },
+  "98": {
+   "heard": "오늘 아빠가 찾은 건 강아지예요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.47,
+   "slowed": 1.0
+  },
+  "99": {
+   "heard": "아까 언니한테 전화한 사람은 동생이에요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.61,
+   "slowed": 0.88
+  },
+  "100": {
+   "heard": "어제 엄마가 전화했던 사람은 할머니 에요.",
+   "ok": true,
+   "sim": 0.94,
+   "steps": 10,
+   "rate": 4.18,
+   "slowed": 1.0,
+   "gap": 0.56,
+   "extra": 0
+  },
+  "101": {
+   "heard": "아까 남편한테 문자를 보낸 사람은 동생이에요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 3.82,
+   "slowed": 1.0,
+   "gap": 0.37,
+   "extra": 0
+  },
+  "102": {
+   "heard": "아침에 언니가 문자를 보낸 사람은 엄마예요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.1,
+   "slowed": 1.0,
+   "gap": 0.4,
+   "extra": 0
+  },
+  "103": {
+   "heard": "생일에 엄마한테 선물을 준 사람은 아빠예요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 3.85,
+   "slowed": 1.0
+  },
+  "104": {
+   "heard": "추석의 할아버지한테 용돈을 드린 사람은 남편이에요.",
+   "ok": true,
+   "sim": 0.95,
+   "steps": 10,
+   "rate": 5.13,
+   "slowed": 1.0,
+   "gap": 0.28,
+   "extra": 0
+  }
+ },
+ "questions": {
+  "0": {
+   "heard": "누가 가르쳐요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.74,
+   "slowed": 0.86
+  },
+  "1": {
+   "heard": "누가 걱정해요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.38,
+   "slowed": 0.91
+  },
+  "2": {
+   "heard": "누가 기다려요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.0,
+   "slowed": 1.0
+  },
+  "3": {
+   "heard": "누가 기다렸어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.36,
+   "slowed": 1.0
+  },
+  "4": {
+   "heard": "누가 깨워요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.95,
+   "slowed": 1.0
+  },
+  "5": {
+   "heard": "누가 데리러 가요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 7.53,
+   "slowed": 0.77
+  },
+  "6": {
+   "heard": "누가 도와줘요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.67,
+   "slowed": 0.87
+  },
+  "7": {
+   "heard": "누가 도와줬어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.67,
+   "slowed": 0.87
+  },
+  "8": {
+   "heard": "누가 드렸어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 7.23,
+   "slowed": 0.8
+  },
+  "9": {
+   "heard": "누가 따라가요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.82,
+   "slowed": 0.85
+  },
+  "10": {
+   "heard": "누가 따라갔어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 7.22,
+   "slowed": 0.8
+  },
+  "11": {
+   "heard": "누가 만났어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.52,
+   "slowed": 0.89
+  },
+  "12": {
+   "heard": "누가 반겨요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.95,
+   "slowed": 1.0
+  },
+  "13": {
+   "heard": "누가 반겼어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.06,
+   "slowed": 1.0
+  },
+  "14": {
+   "heard": "누가 받아요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.25,
+   "slowed": 1.0
+  },
+  "15": {
+   "heard": "누가 받았어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.38,
+   "slowed": 0.91
+  },
+  "16": {
+   "heard": "누가 배웅해요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.67,
+   "slowed": 0.87,
+   "gap": 0.03,
+   "extra": 0
+  },
+  "17": {
+   "heard": "누가 배워요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.41,
+   "slowed": 0.9
+  },
+  "18": {
+   "heard": "누가 보네요?",
+   "ok": false,
+   "sim": 0.8,
+   "steps": 10,
+   "rate": 6.85,
+   "slowed": 0.85
+  },
+  "19": {
+   "heard": "누가 보냈어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.9,
+   "slowed": 0.84
+  },
+  "20": {
+   "heard": "누가 보여줘요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.67,
+   "slowed": 0.87
+  },
+  "21": {
+   "heard": "누가 불러요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.58,
+   "slowed": 0.88
+  },
+  "22": {
+   "heard": "누가 불렀어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.38,
+   "slowed": 0.91
+  },
+  "23": {
+   "heard": "누가 빌려요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.17,
+   "slowed": 1.0
+  },
+  "24": {
+   "heard": "누가 빌려줘요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.52,
+   "slowed": 0.89
+  },
+  "25": {
+   "heard": "누가 사줘요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.81,
+   "slowed": 1.0
+  },
+  "26": {
+   "heard": "누가 싸줘요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.68,
+   "slowed": 1.0
+  },
+  "27": {
+   "heard": "누가 안아줬어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.14,
+   "slowed": 1.0
+  },
+  "28": {
+   "heard": "누가 안아요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.41,
+   "slowed": 0.9
+  },
+  "29": {
+   "heard": "누가 전화했어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.93,
+   "slowed": 0.84
+  },
+  "30": {
+   "heard": "누가 줘요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.71,
+   "slowed": 1.0
+  },
+  "31": {
+   "heard": "누가 줬어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.33,
+   "slowed": 1.0
+  },
+  "32": {
+   "heard": "누가 찾아요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.25,
+   "slowed": 1.0
+  },
+  "33": {
+   "heard": "누가 찾았어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.74,
+   "slowed": 0.86
+  },
+  "34": {
+   "heard": "누가 축하해요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.25,
+   "slowed": 1.0
+  },
+  "35": {
+   "heard": "누구를 걱정해요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.6,
+   "slowed": 0.88
+  },
+  "36": {
+   "heard": "누구를 기다려요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 7.0,
+   "slowed": 0.83
+  },
+  "37": {
+   "heard": "누구를 기다렸어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.84,
+   "slowed": 0.85
+  },
+  "38": {
+   "heard": "누구를 깨워요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.45,
+   "slowed": 0.9
+  },
+  "39": {
+   "heard": "누구를 데리러 가요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.15,
+   "slowed": 1.0
+  },
+  "40": {
+   "heard": "누구를 도와줘요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 7.0,
+   "slowed": 0.83
+  },
+  "41": {
+   "heard": "누구를 도와줬어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 7.14,
+   "slowed": 0.81
+  },
+  "42": {
+   "heard": "누구를 따라가요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 7.22,
+   "slowed": 0.8
+  },
+  "43": {
+   "heard": "누구를 따라갔어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 7.02,
+   "slowed": 0.83
+  },
+  "44": {
+   "heard": "누구를 만났어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.42,
+   "slowed": 0.9
+  },
+  "45": {
+   "heard": "누구를 반겨요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.0,
+   "slowed": 1.0
+  },
+  "46": {
+   "heard": "누구를 반겼어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.25,
+   "slowed": 1.0
+  },
+  "47": {
+   "heard": "누구를 배웅해요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.93,
+   "slowed": 0.84
+  },
+  "48": {
+   "heard": "누구를 불러요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.82,
+   "slowed": 0.85
+  },
+  "49": {
+   "heard": "누구를 불렀어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.8,
+   "slowed": 0.85
+  },
+  "50": {
+   "heard": "누구를 안아줬어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.25,
+   "slowed": 1.0
+  },
+  "51": {
+   "heard": "누구를 안아요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.74,
+   "slowed": 0.86
+  },
+  "52": {
+   "heard": "누구를 찾아요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.38,
+   "slowed": 0.91
+  },
+  "53": {
+   "heard": "누구를 찾았어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.31,
+   "slowed": 1.0
+  },
+  "54": {
+   "heard": "누구를 축하해요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.67,
+   "slowed": 0.87
+  },
+  "55": {
+   "heard": "누구한테 보냈어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 7.02,
+   "slowed": 0.83
+  },
+  "56": {
+   "heard": "누구한테 보여줘요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.45,
+   "slowed": 0.9
+  },
+  "57": {
+   "heard": "누구한테 전화했어요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.62,
+   "slowed": 0.88
+  },
+  "58": {
+   "heard": "어디까지 가요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 7.06,
+   "slowed": 0.82
+  },
+  "59": {
+   "heard": "어디까지 걸어가요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.61,
+   "slowed": 0.88
+  },
+  "60": {
+   "heard": "어디까지 버스를 타요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.67,
+   "slowed": 0.87
+  },
+  "61": {
+   "heard": "어디까지 산책해요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.45,
+   "slowed": 0.9
+  },
+  "62": {
+   "heard": "어디까지 택시를 타요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.57,
+   "slowed": 0.88
+  },
+  "63": {
+   "heard": "어디로 놀러 가요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.36,
+   "slowed": 1.0
+  },
+  "64": {
+   "heard": "어디로 이사 가요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.31,
+   "slowed": 1.0
+  },
+  "65": {
+   "heard": "어디로 출장을 가요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.8,
+   "slowed": 1.0
+  },
+  "66": {
+   "heard": "어디에서 버스를 타요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.77,
+   "slowed": 0.86
+  },
+  "67": {
+   "heard": "어디에서 출발해요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.56,
+   "slowed": 0.88
+  },
+  "68": {
+   "heard": "어디에서 택시를 타요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.47,
+   "slowed": 0.9
+  },
+  "69": {
+   "heard": "지금 어디에 살아요?",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 7.14,
+   "slowed": 0.81
+  }
+ }
+}
