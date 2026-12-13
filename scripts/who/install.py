@@ -11,7 +11,7 @@ out = os.path.join(root, "www", "who"); shutil.rmtree(out, ignore_errors=True); 
 for it in D["items"]:
     if it["id"] in drop: continue
     for t in "nx": shutil.copy(f"{src}/s{it['id']}_{t}.ogg", out)
-for i in range(len(D["questions"])): shutil.copy(f"{src}/q{i}_n.ogg", out)
+# 질문은 글로만 보여 줘서 질문 소리는 넣지 않음
 W = [[0 if it["id"] in drop else it["lv"], it["text"], [[q["qi"], q["ans"]] + q["opts"] for q in it["qs"]]] for it in D["items"]]
 p = os.path.join(root, "www", "index.html"); s = open(p, encoding="utf-8").read()
 s, n = re.subn(r"const WHO=\[.*?\];const WHOQ=\[.*?\];",

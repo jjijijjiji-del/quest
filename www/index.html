@@ -2717,9 +2717,9 @@ function tqPlay(){const c=state.cur;if(!c||(c.k!=="tq"&&c.k!=="who"&&!c.chk))ret
   tqBusy=true;renderTq();
   const end=()=>{if(my!==tqTok)return;setTimeout(()=>{if(my!==tqTok)return;tqBusy=false;c.heard=true;save();renderTq();},250);};
   if(c.chk){HV.play(c.keys,slow).then(d=>{if(my!==tqTok)return;setTimeout(end,(d||2)*1000);}).catch(end);return;}  // 문장 듣기: 보호자 녹음 조각
-  if(c.k==="who"){ // 문장 → 잠깐 쉬고 → 질문
-    const q=WHO[c.wi][2][c.qn][0],a=new Audio(`who/s${c.wi}_${slow?"x":"n"}.ogg`);tqAudio=a;
-    const ask=()=>{if(my!==tqTok)return;c.asked=true;renderTq();setTimeout(()=>{if(my!==tqTok)return;const b=new Audio(`who/q${q}_n.ogg`);tqAudio=b;b.onended=end;b.onerror=end;b.play().catch(end);},450);};
+  if(c.k==="who"){ // 문장만 소리로 → 끝나면 질문은 글로만 보여 줌 (질문까지 소리로 들으면 앞 문장을 붙잡고 있기 어려움)
+    const a=new Audio(`who/s${c.wi}_${slow?"x":"n"}.ogg`);tqAudio=a;
+    const ask=()=>{if(my!==tqTok)return;c.asked=true;end();};
     a.onended=ask;a.onerror=ask;a.play().catch(ask);return;}
   const a=new Audio(`tq/${c.qi}_${slow?"x":"n"}.ogg`);tqAudio=a;   // 보통 0.62배(_n), 천천히 0.5배(_x) — 받아쓰기와 같은 속도
   a.onended=end;a.onerror=end;a.play().catch(end);}
