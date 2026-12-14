@@ -2885,6 +2885,11 @@ function dAlign(T,A){
     else{if(j<m)out[j].ins=true;else if(m)out[m-1].insE=true;i--;}
   }
   return out;}
+// 틀린 칸 표시: 정답과 같은 자리끼리 한 칸씩 비교 (띄어쓰기를 빼먹으면 그 뒤가 한 칸씩 밀려서 끝까지 빨개짐, 모자란 칸은 빨간 빈칸)
+// 예전엔 가장 비슷하게 맞춰 보는 방식이라 빠진 띄어쓰기 한 칸만 빨개지고 글자가 밀려 보여서 헷갈렸음
+function dPos(T,A){const n=Math.min(DMAX,Math.max(T.length,A.length)),out=[];
+  for(let i=0;i<n;i++){const t=T[i];out.push(t!==undefined&&t===A[i]?{ch:t,st:"ok"}:{ch:t===undefined?"":t,st:"bad"});}
+  return out;}
 // 붙여 써도 되는 띄어쓰기 자리 (허용 표기와 비교해서): 이 자리는 비어 있어도 빨갛게 안 함
 function dOptSp(it){const A=it[2],o=new Set();for(const alt of it[3]){let j=0;const opt=[];let good=true;
   for(let i=0;i<A.length;i++){if(alt[j]===A[i]){j++;continue;}if(A[i]===" "){opt.push(i);continue;}good=false;break;}
@@ -2899,10 +2904,9 @@ function renderDict(){
   // 칸: 치는 동안에는 따라 바뀌지 않음. 확인을 누르면 그때 친 것을 맞춰서 틀린 칸 표시 → 다음 확인까지 그대로 남겨 둠
   let cells;
   if(D)cells=A.split("").map(ch=>({ch,st:"ok"}));
-  else if(c.marked){cells=dAlign(c.typed,A);const O=dOptSp(it);cells.forEach((x,i)=>{if(O.has(i)&&!x.ch)x.st="";});}
+  else if(c.marked)cells=dPos(dNorm(c.typed),A);
   else cells=A.split("").map(()=>({ch:"",st:""}));
-  const over=!D&&c.marked?Math.max(0,c.typed.length-A.length):0;
-  for(let i=A.length;i<DMAX;i++)cells.push({ch:"",st:i<A.length+over?"bad":""});
+  for(let i=cells.length;i<DMAX;i++)cells.push({ch:"",st:""});
   $("dGrid").innerHTML=cells.map((x,i)=>`<span class="bx${(A[i]||"")===" "?" sp":""}${x.st?" "+x.st:""}${x.ins?" ins":""}${x.insE?" inse":""}">${x.ch===" "?"":esc(x.ch)}${HT&&i<A.length&&A[i]!==" "&&!D?`<span class="hc${x.ch&&x.ch!==" "?" sm":""}">${esc(HT[i])}</span>`:""}</span>`).join("");
   // 키보드가 계속 올라와 있게: 입력칸은 끝나도 숨기거나 막지 않음 (엔터 = 다음 문제)
   inp.classList.toggle("done",!!D);
