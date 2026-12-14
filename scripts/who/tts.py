@@ -74,7 +74,8 @@ for it in D["items"]:
     rep["items"][k] = r = make(it["text"], f"s{it['id']}", (("n", .62), ("x", .50)))
     print(it["id"], r["ok"], r["rate"], r["heard"], flush=True)
 oldq = json.load(open(f"{out}/who.json", encoding="utf-8"))["questions"] if only is not None and os.path.exists(f"{out}/who.json") else []
-for i, q in enumerate(D["questions"]):
+# 질문은 앱에서 글로만 보여 줘서 소리를 만들지 않음
+for i, q in enumerate([] if os.environ.get("NOQ", "1") == "1" else D["questions"]):
     k = str(i)
     # 질문은 번호가 밀릴 수 있어서, 같은 번호에 같은 글일 때만 예전 소리를 그대로 씀
     if only is not None and k in old["questions"] and i < len(oldq) and oldq[i] == q and i not in qonly:
