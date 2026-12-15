@@ -1,0 +1,1005 @@
+{
+ "items": {
+  "0": {
+   "heard": "양말을 신어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.19,
+   "slowed": 1.0,
+   "gap": 0.01,
+   "extra": 0
+  },
+  "1": {
+   "heard": "양말을 입어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.38,
+   "slowed": 0.91,
+   "gap": 0.02,
+   "extra": 0
+  },
+  "2": {
+   "heard": "손이 시려서 장갑을 껴요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.08,
+   "slowed": 1.0,
+   "gap": 0.17,
+   "extra": 0
+  },
+  "3": {
+   "heard": "손이 시려서 장갑을 입어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.05,
+   "slowed": 1.0,
+   "gap": 0.23,
+   "extra": 0
+  },
+  "4": {
+   "heard": "햇볕이 뜨거워서 모자를 써요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.5,
+   "slowed": 1.0,
+   "gap": 0.1,
+   "extra": 0
+  },
+  "5": {
+   "heard": "햇볕이 뜨거워서 모자를 입어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.58,
+   "slowed": 1.0,
+   "gap": 0.12,
+   "extra": 0
+  },
+  "6": {
+   "heard": "나갈 때 청바지를 입어요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.21,
+   "slowed": 1.0,
+   "gap": 0.13,
+   "extra": 0
+  },
+  "7": {
+   "heard": "나갈 때 청바지를 신어요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.72,
+   "slowed": 1.0,
+   "gap": 0.2,
+   "extra": 0
+  },
+  "8": {
+   "heard": "비가 와서 우산을 써요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.7,
+   "slowed": 1.0,
+   "gap": 0.01,
+   "extra": 0
+  },
+  "9": {
+   "heard": "비가 와서 우산을 입어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.62,
+   "slowed": 1.0,
+   "gap": 0.08,
+   "extra": 0
+  },
+  "10": {
+   "heard": "감기에 걸려서 마스크를 써요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.02,
+   "slowed": 1.0,
+   "gap": 0.16,
+   "extra": 0
+  },
+  "11": {
+   "heard": "감기에 걸려서 마스크를 입어요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.04,
+   "slowed": 1.0,
+   "gap": 0.27,
+   "extra": 0
+  },
+  "12": {
+   "heard": "결혼 반지를 껴요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.69,
+   "slowed": 1.0,
+   "gap": 0.08,
+   "extra": 0
+  },
+  "13": {
+   "heard": "결혼 반지를 신어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.8,
+   "slowed": 1.0,
+   "gap": 0.01,
+   "extra": 0
+  },
+  "14": {
+   "heard": "운동화를 신어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.19,
+   "slowed": 1.0,
+   "gap": 0.01,
+   "extra": 0
+  },
+  "15": {
+   "heard": "운동화를 써요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.88,
+   "slowed": 1.0,
+   "gap": 0.0,
+   "extra": 0
+  },
+  "16": {
+   "heard": "추워서 이불을 덮어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.52,
+   "slowed": 1.0,
+   "gap": 0.08,
+   "extra": 0
+  },
+  "17": {
+   "heard": "추워서 이불을 입어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 12,
+   "rate": 5.77,
+   "slowed": 1.0,
+   "gap": 0.02,
+   "extra": 0
+  },
+  "18": {
+   "heard": "자기 전에 일을 닦아요.",
+   "ok": false,
+   "sim": 0.78,
+   "steps": 10,
+   "rate": 5.59,
+   "slowed": 1.0,
+   "gap": 0.11,
+   "extra": 0
+  },
+  "19": {
+   "heard": "자기 전에 일을 감아요.",
+   "ok": false,
+   "sim": 0.78,
+   "steps": 10,
+   "rate": 5.49,
+   "slowed": 1.0,
+   "gap": 0.04,
+   "extra": 0
+  },
+  "20": {
+   "heard": "아침에 머리를 감아요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.39,
+   "slowed": 1.0,
+   "gap": 0.07,
+   "extra": 0
+  },
+  "21": {
+   "heard": "아침에 머리를 빨아요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.11,
+   "slowed": 1.0,
+   "gap": 0.15,
+   "extra": 0
+  },
+  "22": {
+   "heard": "이어폰으로 노래를 들어요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.67,
+   "slowed": 1.0,
+   "gap": 0.17,
+   "extra": 0
+  },
+  "23": {
+   "heard": "이어폰으로 노래를 봐요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.02,
+   "slowed": 1.0,
+   "gap": 0.09,
+   "extra": 0
+  },
+  "24": {
+   "heard": "남편이랑 영화를 봐요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.29,
+   "slowed": 1.0,
+   "gap": 0.03,
+   "extra": 0
+  },
+  "25": {
+   "heard": "남편이랑 영화를 들어요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.41,
+   "slowed": 1.0,
+   "gap": 0.04,
+   "extra": 0
+  },
+  "26": {
+   "heard": "리모컨으로 텔레비전을 켜요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.41,
+   "slowed": 1.0,
+   "gap": 0.1,
+   "extra": 0
+  },
+  "27": {
+   "heard": "리모컨으로 텔레비전을 열어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.83,
+   "slowed": 1.0,
+   "gap": 0.1,
+   "extra": 0
+  },
+  "28": {
+   "heard": "더워서 창문을 열어요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.49,
+   "slowed": 1.0,
+   "gap": 0.06,
+   "extra": 0
+  },
+  "29": {
+   "heard": "더워서 창문을 켜요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.59,
+   "slowed": 1.0,
+   "gap": 0.06,
+   "extra": 0
+  },
+  "30": {
+   "heard": "잘 때 부를 거요",
+   "ok": false,
+   "sim": 0.5,
+   "steps": 10,
+   "rate": 4.8,
+   "slowed": 1.0,
+   "gap": 0.09,
+   "extra": 0
+  },
+  "31": {
+   "heard": "잘 때 불을 닫아요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.15,
+   "slowed": 1.0,
+   "gap": 0.1,
+   "extra": 0
+  },
+  "32": {
+   "heard": "프라이팬을 가스레인지에 올려요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.41,
+   "slowed": 1.0,
+   "gap": 0.19,
+   "extra": 0
+  },
+  "33": {
+   "heard": "프라이팬을 가스레인지에 넣어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.58,
+   "slowed": 1.0,
+   "gap": 0.09,
+   "extra": 0
+  },
+  "34": {
+   "heard": "열쇠를 주머니에 넣어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.29,
+   "slowed": 1.0,
+   "gap": 0.01,
+   "extra": 0
+  },
+  "35": {
+   "heard": "열쇠를 주머니에 올려요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.59,
+   "slowed": 1.0,
+   "gap": 0.04,
+   "extra": 0
+  },
+  "36": {
+   "heard": "휴대폰을 책상 위에 놔요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.85,
+   "slowed": 1.0,
+   "gap": 0.1,
+   "extra": 0
+  },
+  "37": {
+   "heard": "휴대폰을 책상 위에 넣어요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.09,
+   "slowed": 1.0,
+   "gap": 0.09,
+   "extra": 0
+  },
+  "38": {
+   "heard": "배고파서 라면을 끓여요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.18,
+   "slowed": 1.0,
+   "gap": 0.08,
+   "extra": 0
+  },
+  "39": {
+   "heard": "배고파서 라면을 구워요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.75,
+   "slowed": 1.0,
+   "gap": 0.07,
+   "extra": 0
+  },
+  "40": {
+   "heard": "밥을 먹어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.49,
+   "slowed": 0.89,
+   "gap": 0.04,
+   "extra": 0
+  },
+  "41": {
+   "heard": "밥을 마셔요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.95,
+   "slowed": 1.0,
+   "gap": 0.02,
+   "extra": 0
+  },
+  "42": {
+   "heard": "여행가서 사진을 찍어요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.95,
+   "slowed": 1.0,
+   "gap": 0.07,
+   "extra": 0
+  },
+  "43": {
+   "heard": "여행가서 사진을 그려요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.71,
+   "slowed": 1.0,
+   "gap": 0.04,
+   "extra": 0
+  },
+  "44": {
+   "heard": "남편한테 전화를 걸어요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.08,
+   "slowed": 1.0,
+   "gap": 0.08,
+   "extra": 0
+  },
+  "45": {
+   "heard": "남편한테 전화를 열어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.95,
+   "slowed": 1.0,
+   "gap": 0.05,
+   "extra": 0
+  },
+  "46": {
+   "heard": "저녁 먹고 설거지를 해요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.43,
+   "slowed": 1.0,
+   "gap": 0.19,
+   "extra": 0
+  },
+  "47": {
+   "heard": "저녁먹고 설거지를 씻어요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.76,
+   "slowed": 1.0,
+   "gap": 0.19,
+   "extra": 0
+  },
+  "48": {
+   "heard": "가방을 메요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 12,
+   "rate": 5.68,
+   "slowed": 1.0,
+   "gap": 0.02,
+   "extra": 0
+  },
+  "49": {
+   "heard": "가방을 신어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.0,
+   "slowed": 1.0,
+   "gap": 0.03,
+   "extra": 0
+  },
+  "50": {
+   "heard": "나갈 때 문을 잠가요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.0,
+   "slowed": 1.0,
+   "gap": 0.1,
+   "extra": 0
+  },
+  "51": {
+   "heard": "나갈 때 문을 꺼요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.67,
+   "slowed": 1.0,
+   "gap": 0.13,
+   "extra": 0
+  },
+  "52": {
+   "heard": "밥 먹기 전에 손을 씻어요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.44,
+   "slowed": 1.0,
+   "gap": 0.27,
+   "extra": 0
+  },
+  "53": {
+   "heard": "밥 먹기 전에 손을 감아요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.65,
+   "slowed": 1.0,
+   "gap": 0.11,
+   "extra": 0
+  },
+  "54": {
+   "heard": "아침에 화장을 해요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.71,
+   "slowed": 1.0,
+   "gap": 0.07,
+   "extra": 0
+  },
+  "55": {
+   "heard": "아침에 화장을 입어요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.14,
+   "slowed": 1.0,
+   "gap": 0.07,
+   "extra": 0
+  },
+  "56": {
+   "heard": "동생한테 선물을 줘요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.0,
+   "slowed": 1.0,
+   "gap": 0.09,
+   "extra": 0
+  },
+  "57": {
+   "heard": "동생을 선물을 줘요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.59,
+   "slowed": 1.0,
+   "gap": 0.01,
+   "extra": 0
+  },
+  "58": {
+   "heard": "드라이어로 머리를 말려요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.11,
+   "slowed": 1.0,
+   "gap": 0.08,
+   "extra": 0
+  },
+  "59": {
+   "heard": "드라이어를 머리를 말려요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.36,
+   "slowed": 1.0,
+   "gap": 0.0,
+   "extra": 0
+  },
+  "60": {
+   "heard": "우유를 냉장고에 넣어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.46,
+   "slowed": 1.0,
+   "gap": 0.0,
+   "extra": 0
+  },
+  "61": {
+   "heard": "우유를 냉장고에서 넣어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.39,
+   "slowed": 1.0,
+   "gap": 0.0,
+   "extra": 0
+  },
+  "62": {
+   "heard": "피곤해서 소파에 앉아요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.85,
+   "slowed": 1.0,
+   "gap": 0.07,
+   "extra": 0
+  },
+  "63": {
+   "heard": "피곤해서 소파를 앉아요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 14,
+   "rate": 5.68,
+   "slowed": 1.0,
+   "gap": 0.08,
+   "extra": 0
+  },
+  "64": {
+   "heard": "졸려서 침대에 누워요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.45,
+   "slowed": 1.0,
+   "gap": 0.14,
+   "extra": 0
+  },
+  "65": {
+   "heard": "졸려서 침대를 누워요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.62,
+   "slowed": 1.0,
+   "gap": 0.08,
+   "extra": 0
+  },
+  "66": {
+   "heard": "아침마다 창문을 열어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.85,
+   "slowed": 1.0,
+   "gap": 0.14,
+   "extra": 0
+  },
+  "67": {
+   "heard": "아침마다 창문에 열어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.83,
+   "slowed": 1.0,
+   "gap": 0.07,
+   "extra": 0
+  },
+  "68": {
+   "heard": "아침에 남편을 깨워요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.79,
+   "slowed": 1.0,
+   "gap": 0.09,
+   "extra": 0
+  },
+  "69": {
+   "heard": "아침에 남편한테 깨워요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 4.76,
+   "slowed": 1.0,
+   "gap": 0.09,
+   "extra": 0
+  },
+  "70": {
+   "heard": "엄마한테 전화해요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.52,
+   "slowed": 1.0,
+   "gap": 0.05,
+   "extra": 0
+  },
+  "71": {
+   "heard": "엄마를 전화해요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.36,
+   "slowed": 1.0,
+   "gap": 0.01,
+   "extra": 0
+  },
+  "72": {
+   "heard": "남편한테 문자를 보네요.",
+   "ok": true,
+   "sim": 0.9,
+   "steps": 10,
+   "rate": 5.15,
+   "slowed": 1.0,
+   "gap": 0.06,
+   "extra": 0
+  },
+  "73": {
+   "heard": "남편을 문자를 보네요.",
+   "ok": false,
+   "sim": 0.89,
+   "steps": 10,
+   "rate": 5.17,
+   "slowed": 1.0,
+   "gap": 0.05,
+   "extra": 0
+  },
+  "74": {
+   "heard": "강아지한테 밥을 줘요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.39,
+   "slowed": 1.0,
+   "gap": 0.06,
+   "extra": 0
+  },
+  "75": {
+   "heard": "강아지를 밥을 줘요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.76,
+   "slowed": 1.0,
+   "gap": 0.05,
+   "extra": 0
+  },
+  "76": {
+   "heard": "숟가락으로 국을 먹어요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 12,
+   "rate": 5.29,
+   "slowed": 1.0,
+   "gap": 0.11,
+   "extra": 0
+  },
+  "77": {
+   "heard": "숟가락을 구글 먹어요",
+   "ok": false,
+   "sim": 0.78,
+   "steps": 10,
+   "rate": 5.23,
+   "slowed": 1.0,
+   "gap": 0.1,
+   "extra": 0
+  },
+  "78": {
+   "heard": "가위로 종이를 잘라요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.66,
+   "slowed": 1.0,
+   "gap": 0.07,
+   "extra": 0
+  },
+  "79": {
+   "heard": "가위를 종이를 잘라요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.49,
+   "slowed": 1.0,
+   "gap": 0.04,
+   "extra": 0
+  },
+  "80": {
+   "heard": "컵에 물을 따라요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.88,
+   "slowed": 1.0,
+   "gap": 0.06,
+   "extra": 0
+  },
+  "81": {
+   "heard": "컵을 물을 따라요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.65,
+   "slowed": 1.0,
+   "gap": 0.08,
+   "extra": 0
+  },
+  "82": {
+   "heard": "볼펜으로 이름을 써요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.49,
+   "slowed": 1.0,
+   "gap": 0.05,
+   "extra": 0
+  },
+  "83": {
+   "heard": "볼펜을 이름을 써요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.56,
+   "slowed": 1.0,
+   "gap": 0.07,
+   "extra": 0
+  },
+  "84": {
+   "heard": "벽에 달력을 걸어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.59,
+   "slowed": 1.0,
+   "gap": 0.03,
+   "extra": 0
+  },
+  "85": {
+   "heard": "벽을 달력을 걸어요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.23,
+   "slowed": 1.0,
+   "gap": 0.04,
+   "extra": 0
+  },
+  "86": {
+   "heard": "칼로 양파를 썰어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.84,
+   "slowed": 1.0,
+   "gap": 0.05,
+   "extra": 0
+  },
+  "87": {
+   "heard": "칼을 양파를 썰어요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.63,
+   "slowed": 1.0,
+   "gap": 0.04,
+   "extra": 0
+  },
+  "88": {
+   "heard": "화장실에서 손을 씻어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.08,
+   "slowed": 1.0,
+   "gap": 0.18,
+   "extra": 0
+  },
+  "89": {
+   "heard": "화장실에 손을 씻어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.14,
+   "slowed": 1.0,
+   "gap": 0.02,
+   "extra": 0
+  },
+  "90": {
+   "heard": "더워서 에어컨을 켜요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.96,
+   "slowed": 1.0,
+   "gap": 0.07,
+   "extra": 0
+  },
+  "91": {
+   "heard": "더워서 에어컨으로 켜요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.68,
+   "slowed": 1.0,
+   "gap": 0.09,
+   "extra": 0
+  },
+  "92": {
+   "heard": "택시를 타요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.33,
+   "slowed": 1.0,
+   "gap": 0.06,
+   "extra": 0
+  },
+  "93": {
+   "heard": "택시로 타요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.88,
+   "slowed": 1.0,
+   "gap": 0.05,
+   "extra": 0
+  },
+  "94": {
+   "heard": "냄비에 물을 부어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.63,
+   "slowed": 1.0,
+   "gap": 0.05,
+   "extra": 0
+  },
+  "95": {
+   "heard": "냄비를 물을 부어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.8,
+   "slowed": 1.0,
+   "gap": 0.02,
+   "extra": 0
+  },
+  "96": {
+   "heard": "주말에 언니를 만나요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.45,
+   "slowed": 1.0,
+   "gap": 0.05,
+   "extra": 0
+  },
+  "97": {
+   "heard": "주말에 언니한테 만나요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.21,
+   "slowed": 1.0,
+   "gap": 0.04,
+   "extra": 0
+  },
+  "98": {
+   "heard": "지갑을 가방에 넣어요.",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 6.08,
+   "slowed": 1.0,
+   "gap": 0.06,
+   "extra": 0
+  },
+  "99": {
+   "heard": "지갑을 가방에서 넣어요",
+   "ok": true,
+   "sim": 1.0,
+   "steps": 10,
+   "rate": 5.78,
+   "slowed": 1.0,
+   "gap": 0.05,
+   "extra": 0
+  }
+ },
+ "questions": {}
+}
