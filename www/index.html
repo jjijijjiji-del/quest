@@ -2466,7 +2466,7 @@ function press(k){
   if(state.cur.k==="dig"&&digBusy)return;
   if(k==="⌫")input=input.slice(0,-1);
   else{const hp=hintPre(state.cur);if(!input&&!hp&&k[0]==="0"&&state.cur.k!=="dig")return;
-    if(input.length+k.length>(hp?String(state.cur.t).length-hp.length:7))return;input+=k;}
+    if(input.length+k.length>(hp?String(state.cur.t).length-hp.length:state.cur.k==="dig"?String(state.cur.t).length:7))return;input+=k;}
   $("answer").className="answer";if(!state.cur.rv)$("msg").textContent="";
   renderPlay();
 }
