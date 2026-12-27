@@ -14,6 +14,8 @@ tts = TTS(auto_download=True); sr = getattr(tts, "sample_rate", None) or 44100
 style = tts.get_voice_style(voice_name="F1")
 asr = WhisperModel("small", device="cpu", compute_type="int8")
 SP = 0.70
+# 배속: 기본은 _n 0.62배·_x 0.5배. 환경 변수 TEMPOS="n:.70,x:.55"처럼 바꿀 수 있음
+TEMPOS = tuple((a, float(b)) for a, b in (x.split(":") for x in os.environ.get("TEMPOS", "n:.62,x:.50").split(",")))
 RATE = 5.8        # 0.7배일 때 초당 글자 수 기준 (받아쓰기 문장 가운데값)
 FAST = RATE * 1.1 # 이보다 빠르면 기준 빠르기로 맞춤
 norm = lambda t: re.sub(r"[^가-힣]", "", t)
@@ -71,7 +73,7 @@ for it in D["items"]:
     k = str(it["id"])
     if only is not None and it["id"] not in only and k in old["items"]:
         rep["items"][k] = old["items"][k]; continue
-    rep["items"][k] = r = make(it["text"], f"s{it['id']}", (("n", .62), ("x", .50)))
+    rep["items"][k] = r = make(it["text"], f"s{it['id']}", TEMPOS)
     print(it["id"], r["ok"], r["rate"], r["heard"], flush=True)
 oldq = json.load(open(f"{out}/who.json", encoding="utf-8"))["questions"] if only is not None and os.path.exists(f"{out}/who.json") else []
 # 질문은 앱에서 글로만 보여 줘서 소리를 만들지 않음

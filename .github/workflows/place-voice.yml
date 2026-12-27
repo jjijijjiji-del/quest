@@ -1,0 +1,46 @@
+name: 자리 지시 문장 소리 만들기
+
+# scripts/place/build.py → place.json → 소리 (0.7배·0.55배) → place-drafts 가지
+on:
+  workflow_dispatch:
+    inputs:
+      ids:
+        description: "다시 만들 문장 번호(0부터, 쉼표). 비우면 전부"
+        default: ""
+      qids:
+        description: "다시 만들 질문 번호(쉼표)"
+        default: ""
+
+permissions:
+  contents: write
+
+jobs:
+  make:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: 설치
+        run: |
+          pip install -q supertonic soundfile numpy faster-whisper
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - name: 문장 만들기
+        run: python scripts/place/build.py scripts/place/place.json
+      - name: 이전 결과 가져오기
+        if: inputs.ids != '' || inputs.qids != ''
+        run: |
+          git fetch -q origin place-drafts && mkdir -p who_out && git archive origin/place-drafts place | tar -x -C /tmp && cp -r /tmp/place/. who_out/
+      - name: 소리 만들기
+        env:
+          TEMPOS: "n:.70,x:.55"
+        run: python scripts/who/tts.py scripts/place/place.json who_out "${{ inputs.ids }}" "${{ inputs.qids }}"
+      - name: place-drafts 가지에 올리기
+        run: |
+          cp scripts/place/place.json who_out/
+          git config user.name "github-actions"; git config user.email "actions@github.com"
+          mkdir -p /tmp/keep && cp -r who_out/. /tmp/keep/
+          git checkout --orphan place-drafts && git rm -rfq . && mkdir -p place && cp -r /tmp/keep/. place/
+          git add place && git commit -qm "자리 지시 소리 ${{ github.run_number }}" && git push -qf origin place-drafts
