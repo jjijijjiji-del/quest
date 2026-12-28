@@ -420,6 +420,19 @@ body{margin:0;-webkit-user-select:none;user-select:none}
 .tqopts.dim button{opacity:.85}
 .tqopts button.ok{border-color:var(--good);background:var(--good-bg, #e3f4e5);color:var(--good)}
 .tqopts button.no{opacity:.35}
+.pzscene{background:var(--surface);border:1px solid var(--line);border-radius:16px;overflow:hidden;margin-top:6px}
+#pzSv{display:block;width:100%;height:auto;touch-action:manipulation}
+#pzLbox,#pzLbasketfront{pointer-events:none}
+.pzspot rect{fill:transparent;stroke:#8a9a93;stroke-width:1.6;stroke-dasharray:5 4}
+.pzspot.sel rect{stroke:var(--accent);stroke-width:2.6}
+.pzspot.good rect{stroke:var(--good);stroke-width:3;stroke-dasharray:none;fill:var(--good-bg);fill-opacity:.5}
+.pzspot.wrong rect{stroke:var(--bad);stroke-width:3;stroke-dasharray:none}
+.pztray{display:flex;gap:14px;justify-content:center;padding:12px;min-height:100px;border-top:1px solid var(--line)}
+.pzobj{width:80px;height:80px;border-radius:14px;border:2px solid var(--line);background:var(--surface);padding:3px;display:flex;flex-direction:column;align-items:center;font-size:14px;color:var(--ink);touch-action:none;user-select:none;-webkit-user-select:none}
+.pzobj img{width:54px;height:54px;border-radius:8px;object-fit:cover;pointer-events:none}
+.pzobj[aria-pressed=true]{border-color:var(--accent);box-shadow:0 0 0 3px var(--soft)}
+.pzobj.gone{visibility:hidden}.pzobj.lift{opacity:.35}
+.pzghost{position:fixed;width:66px;height:66px;border-radius:10px;transform:translate(-50%,-60%);pointer-events:none;z-index:50;box-shadow:0 6px 18px rgba(0,0,0,.25)}
 .tqt s{color:var(--bad);text-decoration-thickness:3px}
 .tqt .oddw{display:block;font-size:.85em;opacity:.75;margin-bottom:6px}
 .ctext{flex:none;text-align:center;font-size:19px;font-weight:700;background:var(--soft);border-radius:12px;padding:8px}
@@ -700,6 +713,24 @@ body.lock .app>section:not([hidden]){flex:1;min-height:0;height:auto!important}
     <button class="dsp tip" id="dShow" type="button">👀 정답</button>
   </div>
 </section>
+<section id="posv" hidden>
+  <div class="ptop">
+    <button class="link" type="button" id="pzBack">← 처음으로</button>
+    <div class="pinfo" id="pzInfo"></div>
+  </div>
+  <div class="pbar"><i id="pzBar"></i></div>
+  <div class="shead">
+    <button class="speak sq" id="pzSpeak" type="button">🔊<span>다시 듣기</span></button>
+    <div class="smsg" id="pzMsg" aria-live="polite"></div>
+  </div>
+  <div class="pzscene">
+    <svg id="pzSv" viewBox="0 84 360 216" role="img" aria-label="식탁 위에 상자와 바구니가 있는 그림. 점선이 물건을 놓을 수 있는 자리">
+      <g id="pzLback"></g><g id="pzLbasketback"></g><g id="pzLbox"></g><g id="pzLmid"></g><g id="pzLbasketfront"></g><g id="pzLfront"></g>
+    </svg>
+    <div class="pztray" id="pzTray"></div>
+  </div>
+  <button class="bignext" type="button" id="pzNext" hidden>다음 문제 →</button>
+</section>
 <section id="cmdv" hidden>
   <div class="ptop">
     <button class="link" type="button" id="mBack">← 처음으로</button>
@@ -784,7 +815,7 @@ const MAXLV=14, TESTN=8;
 Object.defineProperty(window,"DAILY",{get:()=>planTotal()});
 const MINS=()=>state.settings.minutes||20;
 // 한 문제에 걸리는 시간(초) 처음 짐작값. 실제로 푼 시간으로 계속 고쳐 감
-const DEFSEC={listen:40,sent:45,tq:30,who:25,odd:20,dict:45,rep:30,srep:30,verb:30,dig:25,seq:40,cmd:25,read:25,add:20,mul:15};
+const DEFSEC={listen:40,sent:45,tq:30,who:25,odd:20,pos:15,dict:45,rep:30,srep:30,verb:30,dig:25,seq:40,cmd:25,read:25,add:20,mul:15};
 
 /* ---------- 숫자 → 한글 ---------- */
 const DN="영일이삼사오육칠팔구";
@@ -998,6 +1029,23 @@ const TQ=[[1,"택배가 오후 3시에 온대요","택배 언제 와요?","오�
 /* 누가 누구를: [레벨, 문장, [[질문 번호, 답, 보기1, 보기2], [질문 번호, 답, 보기1, 보기2]]] — scripts/who/build.py로 만들고 소리 검토 뒤에 넣음 */
 const WHLV=[null,{nm:"가·를 기본 순서",ex:"엄마가 아빠를 깨워요"},{nm:"가·를 순서 바꾸기",ex:"동생을 언니가 깨워요"},{nm:"어디에서 어디로",ex:"언니가 서울에서 부산으로 가요"},
   {nm:"한테 (주는 사람이 먼저)",ex:"남편이 엄마한테 선물을 줘요"},{nm:"한테 (받는 사람이 먼저)",ex:"동생한테 언니가 운동화를 사 줘요"},{nm:"한테 받아요·배워요",ex:"남편이 아빠한테 낚시를 배워요"},{nm:"누가 했는지 말하기",ex:"엄마를 부른 사람은 동생이에요"}];
+/* 자리 지시: 소리 place/s{번호}_n/_x (번호 = 물건*8 + 자리, 5단계는 100번부터) · 그림은 cards/의 낱말 카드 */
+const PZOBJ=[["열쇠","g08_5"],["휴대폰","g08_4"],["지갑","g08_6"],["안경","g10_9"],["컵","g04_3"],["사과","g01_1"]];
+const PZALL=["top","in","under","left","right","front","back"],PZPL=["top","in","under","left","right","front","back","between"];
+const PZLV=[null,
+ {nm:"위 · 안 · 아래",ex:"열쇠를 바구니 안에 넣어 주세요",n:1,q:["top","in","under"],sp:["top","in","under"]},
+ {nm:"왼쪽 · 오른쪽 · 앞 · 뒤",ex:"휴대폰을 상자 뒤에 놔 주세요",n:1,q:PZALL},
+ {nm:"물건 두 개 중에 골라 옮기기",ex:"(열쇠, 컵 중에) 컵을 상자 앞에 놔 주세요",n:2,q:PZALL},
+ {nm:"사이 · 물건 세 개",ex:"지갑을 상자하고 바구니 사이에 놔 주세요",n:3,q:[...PZALL,"between","between"]},
+ {nm:"두 물건을 각각 다른 자리에",ex:"열쇠는 바구니 안에 넣고, 휴대폰은 상자 앞에 놔 주세요",n:2,two:true}];
+/* 자리: 가운데 x, 바닥 y, 크기, 그리는 층 (상자 뒤는 상자에 가려지게 먼저 그림) */
+const PZSPOT={top:{x:132,y:142,s:42,L:"pzLmid"},back:{x:182,y:150,s:46,L:"pzLback"},front:{x:150,y:200,s:48,L:"pzLfront"},
+ left:{x:66,y:186,s:42,L:"pzLmid"},mid:{x:232,y:186,s:40,L:"pzLmid"},in:{x:300,y:168,s:38,L:"pzLbasketback"},under:{x:180,y:290,s:46,L:"pzLfront"}};
+const PZQ={top:{say:"상자 위에 올려 주세요",ok:["top"]},in:{say:"바구니 안에 넣어 주세요",ok:["in"]},under:{say:"식탁 아래에 놔 주세요",ok:["under"]},
+ left:{say:"상자 왼쪽에 놔 주세요",ok:["left"]},right:{say:"상자 오른쪽에 놔 주세요",ok:["mid"]},front:{say:"상자 앞에 놔 주세요",ok:["front"]},back:{say:"상자 뒤에 놔 주세요",ok:["back"]},
+ between:{say:"상자하고 바구니 사이에 놔 주세요",ok:["mid"]}};
+/* 5단계 문장: [소리 번호, 물건1, 자리1, 물건2, 자리2, 글] (녹음 순서 그대로) */
+const PZL5=[[100,"휴대폰","left","컵","back","휴대폰은 상자 왼쪽에 놓고, 컵은 상자 뒤에 놔 주세요"],[101,"안경","in","휴대폰","under","안경은 바구니 안에 넣고, 휴대폰은 식탁 아래에 놔 주세요"],[102,"열쇠","front","휴대폰","back","열쇠는 상자 앞에 놓고, 휴대폰은 상자 뒤에 놔 주세요"],[103,"컵","back","지갑","left","컵은 상자 뒤에 놓고, 지갑은 상자 왼쪽에 놔 주세요"],[104,"지갑","in","열쇠","back","지갑은 바구니 안에 넣고, 열쇠는 상자 뒤에 놔 주세요"],[105,"사과","top","컵","left","사과는 상자 위에 올리고, 컵은 상자 왼쪽에 놔 주세요"],[106,"안경","in","사과","top","안경은 바구니 안에 넣고, 사과는 상자 위에 올려 주세요"],[107,"휴대폰","back","컵","top","휴대폰은 상자 뒤에 놓고, 컵은 상자 위에 올려 주세요"],[108,"컵","back","지갑","under","컵은 상자 뒤에 놓고, 지갑은 식탁 아래에 놔 주세요"],[109,"지갑","right","컵","front","지갑은 상자 오른쪽에 놓고, 컵은 상자 앞에 놔 주세요"],[110,"휴대폰","in","열쇠","right","휴대폰은 바구니 안에 넣고, 열쇠는 상자 오른쪽에 놔 주세요"],[111,"지갑","in","휴대폰","front","지갑은 바구니 안에 넣고, 휴대폰은 상자 앞에 놔 주세요"],[112,"사과","back","열쇠","left","사과는 상자 뒤에 놓고, 열쇠는 상자 왼쪽에 놔 주세요"],[113,"안경","right","지갑","under","안경은 상자 오른쪽에 놓고, 지갑은 식탁 아래에 놔 주세요"],[114,"지갑","right","사과","front","지갑은 상자 오른쪽에 놓고, 사과는 상자 앞에 놔 주세요"],[115,"열쇠","back","안경","right","열쇠는 상자 뒤에 놓고, 안경은 상자 오른쪽에 놔 주세요"],[116,"컵","front","사과","left","컵은 상자 앞에 놓고, 사과는 상자 왼쪽에 놔 주세요"],[117,"지갑","left","휴대폰","back","지갑은 상자 왼쪽에 놓고, 휴대폰은 상자 뒤에 놔 주세요"],[118,"열쇠","back","컵","left","열쇠는 상자 뒤에 놓고, 컵은 상자 왼쪽에 놔 주세요"],[119,"휴대폰","front","열쇠","in","휴대폰은 상자 앞에 놓고, 열쇠는 바구니 안에 넣어 주세요"],[120,"안경","front","열쇠","in","안경은 상자 앞에 놓고, 열쇠는 바구니 안에 넣어 주세요"],[121,"지갑","left","열쇠","top","지갑은 상자 왼쪽에 놓고, 열쇠는 상자 위에 올려 주세요"],[122,"휴대폰","front","사과","in","휴대폰은 상자 앞에 놓고, 사과는 바구니 안에 넣어 주세요"],[123,"지갑","under","휴대폰","back","지갑은 식탁 아래에 놓고, 휴대폰은 상자 뒤에 놔 주세요"],[124,"사과","left","지갑","under","사과는 상자 왼쪽에 놓고, 지갑은 식탁 아래에 놔 주세요"],[125,"열쇠","in","안경","right","열쇠는 바구니 안에 넣고, 안경은 상자 오른쪽에 놔 주세요"],[126,"휴대폰","back","안경","under","휴대폰은 상자 뒤에 놓고, 안경은 식탁 아래에 놔 주세요"],[127,"열쇠","under","지갑","right","열쇠는 식탁 아래에 놓고, 지갑은 상자 오른쪽에 놔 주세요"],[128,"사과","top","휴대폰","under","사과는 상자 위에 올리고, 휴대폰은 식탁 아래에 놔 주세요"],[129,"안경","in","지갑","left","안경은 바구니 안에 넣고, 지갑은 상자 왼쪽에 놔 주세요"],[130,"지갑","back","열쇠","under","지갑은 상자 뒤에 놓고, 열쇠는 식탁 아래에 놔 주세요"],[131,"휴대폰","right","지갑","back","휴대폰은 상자 오른쪽에 놓고, 지갑은 상자 뒤에 놔 주세요"],[132,"컵","back","사과","right","컵은 상자 뒤에 놓고, 사과는 상자 오른쪽에 놔 주세요"],[133,"사과","under","지갑","in","사과는 식탁 아래에 놓고, 지갑은 바구니 안에 넣어 주세요"],[134,"휴대폰","front","컵","back","휴대폰은 상자 앞에 놓고, 컵은 상자 뒤에 놔 주세요"],[135,"열쇠","in","사과","back","열쇠는 바구니 안에 넣고, 사과는 상자 뒤에 놔 주세요"],[136,"지갑","right","안경","top","지갑은 상자 오른쪽에 놓고, 안경은 상자 위에 올려 주세요"],[137,"열쇠","front","컵","under","열쇠는 상자 앞에 놓고, 컵은 식탁 아래에 놔 주세요"],[138,"컵","under","지갑","back","컵은 식탁 아래에 놓고, 지갑은 상자 뒤에 놔 주세요"],[139,"컵","in","안경","back","컵은 바구니 안에 넣고, 안경은 상자 뒤에 놔 주세요"],[140,"컵","front","휴대폰","left","컵은 상자 앞에 놓고, 휴대폰은 상자 왼쪽에 놔 주세요"],[141,"지갑","back","안경","in","지갑은 상자 뒤에 놓고, 안경은 바구니 안에 넣어 주세요"],[142,"컵","front","지갑","under","컵은 상자 앞에 놓고, 지갑은 식탁 아래에 놔 주세요"],[143,"지갑","back","휴대폰","front","지갑은 상자 뒤에 놓고, 휴대폰은 상자 앞에 놔 주세요"],[144,"열쇠","right","사과","back","열쇠는 상자 오른쪽에 놓고, 사과는 상자 뒤에 놔 주세요"],[145,"사과","top","지갑","under","사과는 상자 위에 올리고, 지갑은 식탁 아래에 놔 주세요"],[146,"안경","top","지갑","under","안경은 상자 위에 올리고, 지갑은 식탁 아래에 놔 주세요"],[147,"컵","right","열쇠","front","컵은 상자 오른쪽에 놓고, 열쇠는 상자 앞에 놔 주세요"],[148,"컵","right","안경","front","컵은 상자 오른쪽에 놓고, 안경은 상자 앞에 놔 주세요"],[149,"컵","top","휴대폰","in","컵은 상자 위에 올리고, 휴대폰은 바구니 안에 넣어 주세요"],[150,"휴대폰","in","열쇠","top","휴대폰은 바구니 안에 넣고, 열쇠는 상자 위에 올려 주세요"],[151,"안경","top","컵","right","안경은 상자 위에 올리고, 컵은 상자 오른쪽에 놔 주세요"],[152,"휴대폰","under","사과","back","휴대폰은 식탁 아래에 놓고, 사과는 상자 뒤에 놔 주세요"],[153,"열쇠","back","지갑","left","열쇠는 상자 뒤에 놓고, 지갑은 상자 왼쪽에 놔 주세요"],[154,"지갑","left","사과","front","지갑은 상자 왼쪽에 놓고, 사과는 상자 앞에 놔 주세요"],[155,"안경","in","열쇠","front","안경은 바구니 안에 넣고, 열쇠는 상자 앞에 놔 주세요"],[156,"열쇠","left","휴대폰","under","열쇠는 상자 왼쪽에 놓고, 휴대폰은 식탁 아래에 놔 주세요"],[157,"사과","front","컵","top","사과는 상자 앞에 놓고, 컵은 상자 위에 올려 주세요"],[158,"사과","top","컵","under","사과는 상자 위에 올리고, 컵은 식탁 아래에 놔 주세요"],[159,"안경","back","컵","under","안경은 상자 뒤에 놓고, 컵은 식탁 아래에 놔 주세요"]];
 /* 이상한 말 알아차리기: [레벨, 맞는 문장, 이상한 문장, 다른 어절 자리] · 소리 odd/s{2i}(맞는)·s{2i+1}(이상한)_n/_x · 레벨 0 = 검토에서 뺀 장면 */
 const ODD=[[1,"양말을 신어요","양말을 입어요",1],[1,"손이 시려서 장갑을 껴요","손이 시려서 장갑을 입어요",3],[1,"햇볕이 뜨거워서 모자를 써요","햇볕이 뜨거워서 모자를 입어요",3],[1,"나갈 때 청바지를 입어요","나갈 때 청바지를 신어요",3],[1,"비가 와서 우산을 써요","비가 와서 우산을 입어요",3],[1,"감기에 걸려서 마스크를 써요","감기에 걸려서 마스크를 입어요",3],[1,"결혼반지를 껴요","결혼반지를 신어요",1],[1,"운동화를 신어요","운동화를 써요",1],[1,"추워서 이불을 덮어요","추워서 이불을 입어요",2],[1,"자기 전에 이를 닦아요","자기 전에 이를 감아요",3],[1,"아침에 머리를 감아요","아침에 머리를 빨아요",2],[1,"이어폰으로 노래를 들어요","이어폰으로 노래를 봐요",2],[1,"남편이랑 영화를 봐요","남편이랑 영화를 들어요",2],[1,"리모컨으로 텔레비전을 켜요","리모컨으로 텔레비전을 열어요",2],[1,"더워서 창문을 열어요","더워서 창문을 켜요",2],[1,"잘 때 불을 꺼요","잘 때 불을 닫아요",3],[1,"프라이팬을 가스레인지에 올려요","프라이팬을 가스레인지에 넣어요",2],[1,"열쇠를 주머니에 넣어요","열쇠를 주머니에 올려요",2],[1,"휴대폰을 책상 위에 놔요","휴대폰을 책상 위에 넣어요",3],[1,"배고파서 라면을 끓여요","배고파서 라면을 구워요",2],[1,"밥을 먹어요","밥을 마셔요",1],[1,"여행 가서 사진을 찍어요","여행 가서 사진을 그려요",3],[1,"남편한테 전화를 걸어요","남편한테 전화를 열어요",2],[1,"저녁 먹고 설거지를 해요","저녁 먹고 설거지를 씻어요",3],[1,"가방을 메요","가방을 신어요",1],[1,"나갈 때 문을 잠가요","나갈 때 문을 꺼요",3],[1,"밥 먹기 전에 손을 씻어요","밥 먹기 전에 손을 감아요",4],[1,"아침에 화장을 해요","아침에 화장을 입어요",2],[2,"동생한테 선물을 줘요","동생을 선물을 줘요",0],[2,"드라이어로 머리를 말려요","드라이어를 머리를 말려요",0],[2,"우유를 냉장고에 넣어요","우유를 냉장고에서 넣어요",1],[2,"피곤해서 소파에 앉아요","피곤해서 소파를 앉아요",1],[2,"졸려서 침대에 누워요","졸려서 침대를 누워요",1],[2,"아침마다 창문을 열어요","아침마다 창문에 열어요",1],[2,"아침에 남편을 깨워요","아침에 남편한테 깨워요",1],[2,"엄마한테 전화해요","엄마를 전화해요",0],[2,"남편한테 문자를 보내요","남편을 문자를 보내요",0],[2,"강아지한테 밥을 줘요","강아지를 밥을 줘요",0],[2,"숟가락으로 국을 먹어요","숟가락을 국을 먹어요",0],[2,"가위로 종이를 잘라요","가위를 종이를 잘라요",0],[2,"컵에 물을 따라요","컵을 물을 따라요",0],[2,"볼펜으로 이름을 써요","볼펜을 이름을 써요",0],[2,"벽에 달력을 걸어요","벽을 달력을 걸어요",0],[2,"칼로 양파를 썰어요","칼을 양파를 썰어요",0],[2,"화장실에서 손을 씻어요","화장실에 손을 씻어요",0],[2,"더워서 에어컨을 켜요","더워서 에어컨으로 켜요",1],[2,"택시를 타요","택시로 타요",0],[2,"냄비에 물을 부어요","냄비를 물을 부어요",0],[2,"주말에 언니를 만나요","주말에 언니한테 만나요",1],[2,"지갑을 가방에 넣어요","지갑을 가방에서 넣어요",1]];
 const ODLV=[null,{nm:"동사가 이상한 말",ex:"양말을 입어요 → 신어요"},{nm:"조사가 이상한 말",ex:"소파를 앉아요 → 소파에"}];
@@ -1079,8 +1127,8 @@ const CLV=[null,
   {nm:"차례대로 세 개",ex:"사과를 누르고, 포도를 누르고, 시계를 누르세요"},
   {nm:"말고 + 두 개",ex:"사과 말고, 포도하고, 시계를 누르세요"},
   {nm:"두 개 빼고 다",ex:"사과하고, 포도 빼고 다 누르세요"}];
-const MAXOF=k=>isMath(k)?8:k==="sent"||k==="dict"?4:k==="verb"||k==="srep"?3:k==="tq"?6:k==="who"?7:k==="odd"?2:k==="cmd"?10:k==="seq"||k==="dig"?6:k==="read"?16:MAXLV;
-const TN=k=>isMath(k)||k==="sent"||k==="verb"||k==="tq"||k==="who"||k==="odd"||k==="dict"||k==="srep"||k==="seq"||k==="dig"||k==="cmd"?6:TESTN;
+const MAXOF=k=>isMath(k)?8:k==="sent"||k==="dict"?4:k==="verb"||k==="srep"?3:k==="tq"?6:k==="who"?7:k==="odd"?2:k==="pos"?5:k==="cmd"?10:k==="seq"||k==="dig"?6:k==="read"?16:MAXLV;
+const TN=k=>isMath(k)||k==="sent"||k==="verb"||k==="tq"||k==="who"||k==="odd"||k==="pos"||k==="dict"||k==="srep"||k==="seq"||k==="dig"||k==="cmd"?6:TESTN;
 const OPS={add:"+",mul:"×"};
 const ri=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
 const ansOf=(k,a,b)=>k==="add"?a+b:a*b;
@@ -1170,9 +1218,9 @@ function gen(lv,prev){
    실력(레벨·약점)은 듣고 쓰기 / 보고 읽기 따로, 하루 문제는 하나로 이어서 */
 const KEY="lwm2";
 const dkey=(d=new Date())=>d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
-const TNAME={listen:"듣고 쓰기",sent:"문장 듣기",tq:"시간·숫자 듣기",who:"누가 누구를",odd:"이상한 말 찾기",dict:"받아쓰기",rep:"따라 말하기",srep:"문장 따라 말하기",verb:"동사 말하기",dig:"숫자 듣기",seq:"순서 기억",cmd:"지시 따르기",read:"보고 읽기",add:"덧셈",mul:"곱셈"};
-const TICON={listen:"👂",sent:"🛒",tq:"🕒",who:"👥",odd:"🤔",dict:"⌨️",rep:"🗣️",srep:"🔁",verb:"💬",dig:"🔢",seq:"🧩",cmd:"👉",read:"👀",add:"➕",mul:"✖️"};
-const ALLK=["listen","sent","tq","who","odd","dict","rep","srep","verb","dig","seq","cmd","read","add","mul"];
+const TNAME={listen:"듣고 쓰기",sent:"문장 듣기",tq:"시간·숫자 듣기",who:"누가 누구를",odd:"이상한 말 찾기",pos:"자리 지시",dict:"받아쓰기",rep:"따라 말하기",srep:"문장 따라 말하기",verb:"동사 말하기",dig:"숫자 듣기",seq:"순서 기억",cmd:"지시 따르기",read:"보고 읽기",add:"덧셈",mul:"곱셈"};
+const TICON={listen:"👂",sent:"🛒",tq:"🕒",who:"👥",odd:"🤔",pos:"📦",dict:"⌨️",rep:"🗣️",srep:"🔁",verb:"💬",dig:"🔢",seq:"🧩",cmd:"👉",read:"👀",add:"➕",mul:"✖️"};
+const ALLK=["listen","sent","tq","who","odd","pos","dict","rep","srep","verb","dig","seq","cmd","read","add","mul"];
 const freshSkill=()=>({level:null,firstLevel:null,placement:null,weak:{},pair:{},seen:{},win:[],since:0,lastDown:null});
 const freshTk=()=>({n:0,ok:0,part:0,rv:0,lv0:null});
 function fresh(){return{v:3,updatedAt:0,skills:Object.fromEntries(ALLK.map(k=>[k,freshSkill()])),cur:null,today:null,days:{},lastSkill:null,
@@ -1895,10 +1943,10 @@ function bindHRec(){
     $("hrFile").value="";};
 }
 
-const LOCKED=["play","read","calc","seqv","cmdv","tqv"];
+const LOCKED=["play","read","calc","seqv","cmdv","tqv","posv"];
 document.addEventListener("touchmove",e=>{if(document.body.classList.contains("lock")&&e.cancelable)e.preventDefault();},{passive:false});
-function show(s){if(s!=="dictv"){try{$("dIn").blur();}catch(e){}}screen=s;document.body.classList.toggle("lock",LOCKED.includes(s));["home","play","placed","done","stats","rec","read","calc","seqv","cmdv","tqv","dictv","hrec"].forEach(x=>$(x).hidden=x!==s);window.scrollTo(0,0);
-  if(s==="home")renderHome();if(s==="stats")renderStats();if(s==="play")renderPlay();if(s==="read")renderRead();if(s==="calc")renderCalc();if(s==="seqv")renderSeq();if(s==="cmdv")renderCmd();if(s==="tqv")renderTq();if(s==="dictv")renderDict();}
+function show(s){if(s!=="dictv"){try{$("dIn").blur();}catch(e){}}screen=s;document.body.classList.toggle("lock",LOCKED.includes(s));["home","play","placed","done","stats","rec","read","calc","seqv","cmdv","tqv","dictv","hrec","posv"].forEach(x=>$(x).hidden=x!==s);window.scrollTo(0,0);
+  if(s==="home")renderHome();if(s==="stats")renderStats();if(s==="play")renderPlay();if(s==="read")renderRead();if(s==="calc")renderCalc();if(s==="seqv")renderSeq();if(s==="cmdv")renderCmd();if(s==="tqv")renderTq();if(s==="dictv")renderDict();if(s==="posv")renderPos();}
 const fmt=v=>state.settings.comma?Number(v).toLocaleString("ko-KR"):String(Number(v));
 
 function ensureToday(){
@@ -1918,11 +1966,11 @@ function streak(){
 }
 const readOK=()=>!!SPEECH;
 // 항목을 쓸 수 있는지: 음성 인식(보고 읽기·따라 말하기), 보호자 녹음(문장 듣기·숫자 듣기·지시 따르기), 그림 카드(순서 기억·지시 따르기)
-const AVAIL={dict:()=>DICT_READY,read:readOK,rep:readOK,verb:readOK,srep:()=>readOK()&&DICT_READY,who:()=>WHO.length>0,odd:()=>ODD.some(x=>x[0]>0),sent:()=>HV.sentOK(),dig:()=>HV.digOK(),seq:()=>seqOK(),cmd:()=>!!CARDS&&HV.cmdOK()};
+const AVAIL={dict:()=>DICT_READY,read:readOK,rep:readOK,verb:readOK,srep:()=>readOK()&&DICT_READY,who:()=>WHO.length>0,odd:()=>ODD.some(x=>x[0]>0),pos:()=>true,sent:()=>HV.sentOK(),dig:()=>HV.digOK(),seq:()=>seqOK(),cmd:()=>!!CARDS&&HV.cmdOK()};
 const avail=k=>!AVAIL[k]||AVAIL[k]();
 const DEFOFF=[];   // 새 종목을 보호자 설정에서 직접 켜야 나오게 하려면 여기에
 const SKILLS=()=>{const P=state.settings.parts||{};const ks=ALLK.filter(k=>(DEFOFF.includes(k)?P[k]===true:P[k]!==false)&&avail(k));return ks.length?ks:["listen"];};
-const WEIGHT={listen:3,sent:2,tq:2,who:3,odd:2,dict:2,rep:2,srep:3,verb:2,dig:1.5,seq:2,cmd:2,read:1.5,add:1.5,mul:1.5};
+const WEIGHT={listen:3,sent:2,tq:2,who:3,odd:2,pos:2,dict:2,rep:2,srep:3,verb:2,dig:1.5,seq:2,cmd:2,read:1.5,add:1.5,mul:1.5};
 // 하루 문제를 고른 항목들에 고르게 나눔 (앞 항목부터 하나씩 더)
 // 하루 문제를 비중대로 나눔 (듣고 쓰기 3 : 문장 듣기 2 : 나머지 1.5)
 /* 실력에 따라 문제 수 조절
@@ -1998,7 +2046,7 @@ function nextSkill(){
 }
 
 /* ---------- 홈 ---------- */
-function lvName(k,lv){return isMath(k)?MLV[k][lv].nm:k==="sent"?SLV[lv].nm:k==="seq"?SQLV[lv].nm:k==="dig"?DLV[lv].nm:k==="cmd"?CLV[lv].nm:k==="verb"?VLV[lv].nm:k==="tq"?TQLV[lv].nm:k==="dict"?DTLV[lv].nm:k==="srep"?SRLV[lv].nm:k==="who"?WHLV[lv].nm:k==="odd"?ODLV[lv].nm:LV[lv].nm;}
+function lvName(k,lv){return isMath(k)?MLV[k][lv].nm:k==="sent"?SLV[lv].nm:k==="seq"?SQLV[lv].nm:k==="dig"?DLV[lv].nm:k==="cmd"?CLV[lv].nm:k==="verb"?VLV[lv].nm:k==="tq"?TQLV[lv].nm:k==="dict"?DTLV[lv].nm:k==="srep"?SRLV[lv].nm:k==="who"?WHLV[lv].nm:k==="odd"?ODLV[lv].nm:k==="pos"?PZLV[lv].nm:LV[lv].nm;}
 function lvEx(k,lv){
   if(k==="dig")return DLV[lv].ex;
   if(k==="cmd")return CLV[lv].ex;
@@ -2008,6 +2056,7 @@ function lvEx(k,lv){
   if(k==="srep")return SRLV[lv].ex;
   if(k==="who")return WHLV[lv].ex;
   if(k==="odd")return ODLV[lv].ex;
+  if(k==="pos")return PZLV[lv].ex;
   if(k==="tq")return TQLV[lv].ex;
   if(k==="dict")return DTLV[lv].ex;
   if(isMath(k)){const [a,b]=MLV[k][lv].ex;return `${mathText(k,a,b)} = ${Number(ansOf(k,a,b)).toLocaleString("ko-KR")}`;}
@@ -2056,6 +2105,7 @@ function startPlay(){
     if(c.k==="cmd"){c.taps=[];show("cmdv");setTimeout(speak,300);return;}
     if(c.k==="tq"||c.k==="who"||c.k==="odd"){show("tqv");renderTq();if(!c.done)setTimeout(tqPlay,300);return;}
     if(c.k==="dict"){show("dictv");renderDict();if(!c.done)setTimeout(dictPlay,300);return;}
+    if(c.k==="pos"){if(!c.fin)pzReset(c);show("posv");if(!c.fin)setTimeout(()=>pzPlay(false),300);return;}
     if(c.k==="srep"){c.phase=null;show("read");renderRead();setTimeout(srepPlay,400);return;}
     if(c.k==="sent"&&c.chk){show("tqv");renderTq();if(!c.done)setTimeout(tqPlay,300);return;}
     if(c.k==="sent")c.askShown=true;
@@ -2161,6 +2211,7 @@ function qDesc(c){try{
   if(c.k==="verb"){const it=VERBQ[c.vi];return it[1]+" ___ ("+it[2]+(it[3]?" / "+it[3]:"")+")";}
   if(c.k==="tq"){const it=TQ[c.qi];return it[1]+" → "+it[2]+" ("+it[3]+")";}
   if(c.k==="who"){const it=WHO[c.wi],q=it[2][c.qn];return it[1]+" → "+WHOQ[q[0]]+" ("+q[1]+")";}
+  if(c.k==="pos")return c.text+(c.att?" · 놓은 곳: "+c.att.join(", "):"");
   if(c.k==="odd"){const it=ODD[c.oi];return (c.bad?it[2]+" [이상한 말 → "+it[1]+"]":it[1]+" [맞는 말]")+(c.pick!=null?" · 고른 답: "+(c.pick?"이상해요":"맞아요"):"");}
   if(c.k==="dict")return DICT[c.di][2]+(c.hint?" [첫소리 힌트]":"");
   if(c.k==="srep")return DICT[c.di][2]+(c.rv?" [글자 보고]":"");
@@ -2305,6 +2356,18 @@ function newQ(skipIntro){
     state.cur={k,oi,bad,t:0,lv,tries:0,rv:false,rp:0,ts:Date.now()};
     save();show("tqv");renderTq();setTimeout(tqPlay,400);return;
   }
+  if(k==="pos"){
+    // 자리 지시: 지금 단계 80%, 아래 단계 20% (mixLv). 같은 지시가 바로 또 나오지 않게
+    const ML=mixLv(lv,P,()=>true),L=PZLV[ML.lv],recent=s.recent||(s.recent=[]),pick=a=>a[Math.floor(Math.random()*a.length)];let c;
+    for(let t=0;t<30;t++){
+      if(L.two){const r=pick(PZL5);c={snd:r[0],text:r[5],tg:[{o:r[1],k:r[2]},{o:r[3],k:r[4]}],objs:[r[1],r[3]].sort(()=>Math.random()-.5)};}
+      else{const objs=PZOBJ.map(x=>x[0]).sort(()=>Math.random()-.5).slice(0,L.n),o=pick(objs),q=pick(L.q);
+        c={snd:PZOBJ.findIndex(x=>x[0]===o)*8+PZPL.indexOf(q),text:`${o}${(o.charCodeAt(o.length-1)-0xAC00)%28?"을":"를"} ${PZQ[q].say}`,tg:[{o,k:q}],objs};}
+      if(!recent.slice(-8).includes(c.snd))break;}
+    s.recent=recent.concat(c.snd).slice(-40);
+    state.cur=Object.assign(c,{k,lv,plv:ML.lv,review:ML.low||undefined,tries:0,rv:false,rp:0,ts:Date.now()});
+    pzReset(state.cur);save();show("posv");setTimeout(()=>pzPlay(false),400);return;
+  }
   if(k==="srep"){
     // 문장 따라 말하기: 받아쓰기 문장·소리를 씀. 레벨 = 어절 수 (1: 한두 어절, 2: 세 어절, 3: 네 어절 이상)
     const recent=s.recent||(s.recent=[]),srl=n=>n<=2?1:n===3?2:3;let di=-1;
@@ -2383,14 +2446,14 @@ function newQ(skipIntro){
   show("play");setTimeout(speak,250);
 }
 // 듣고 쓰기 ↔ 보고 읽기가 바뀔 때 안내
-const startLv=k=>k==="dict"?2:k==="srep"||k==="who"||k==="odd"?1:k==="mul"||k==="sent"||k==="verb"||k==="tq"||k==="cmd"||k==="dig"?1:k==="add"||k==="seq"?2:k==="rep"?3:4;
+const startLv=k=>k==="dict"?2:k==="srep"||k==="who"||k==="odd"||k==="pos"?1:k==="mul"||k==="sent"||k==="verb"||k==="tq"||k==="cmd"||k==="dig"?1:k==="add"||k==="seq"?2:k==="rep"?3:4;
 function showIntro(k){
   const s=SK(k),test=s.level==null||(s.placement&&!s.placement.hist.length);
   const R=k==="read";
   $("placed").innerHTML=`<div class="card center intro">
     <div class="iic">${TICON[k]}</div>
     <h2>${state.today.count?"이번엔 ":""}${TNAME[k]}${state.today.count?(isMath(k)?"이에요":"예요"):"부터 해요"}</h2>
-    <div>${k==="odd"?"짧은 문장을 들려줘요. 문장은 보이지 않아요.<br>맞는 말이면 '맞아요', 이상한 말이면 '이상해요'를 눌러요.":k==="who"?"짧은 문장을 들려줘요. 문장은 보이지 않아요.<br>질문을 읽고 둘 중에서 맞는 것을 골라요. '가·를·한테'를 잘 들어 보세요.":k==="srep"?"문장을 들려줘요. 준비되면 마이크를 누르고 들은 문장을 그대로 따라 말해요.<br>다시 듣기를 누르면 또 들을 수 있어요. 놓친 말은 첫 글자를 알려 줘요.":k==="dict"?"문장을 들려줘요. 들은 문장을 그대로 쳐요.<br>띄어쓰기와 맞춤법도 맞혀 보세요. 틀린 칸은 빨갛게 보여요.":k==="tq"?"짧은 문장을 들려줘요. 질문에 맞는 답을 골라요.<br>시간·요일·장소·숫자를 잘 들어 보세요.":k==="verb"?"문장을 보고 빈칸에 들어갈 말을 🎤 버튼을 누르고 말해요.<br>첫소리 힌트 중에서 떠오르는 말 하나를 말하면 돼요.":k==="rep"?"금액을 들려줘요. 숫자는 보이지 않아요.<br>🎤 버튼을 누르고 들은 그대로 따라 말하세요.":k==="dig"?"숫자 몇 개를 차례로 들려줘요.<br>들은 순서대로 숫자를 쓰세요.":k==="cmd"?"지시를 듣고 그대로 그림을 누르세요.<br>잘 안 들리면 🔊 버튼을 다시 누르세요.":k==="seq"?"단어 몇 개를 차례로 들려줘요.<br>다 들은 다음, 들은 순서대로 그림을 누르세요.":k==="sent"?"가격표를 보면서 문장을 들어요.<br>가격표랑 다르게 말한 물건을 누르세요. 다 같으면 '다 맞아요'를 누르세요.":k==="add"?"덧셈 문제의 답을 숫자로 써요.<br>천천히 생각해도 괜찮아요.":k==="mul"?"곱셈 문제의 답을 숫자로 써요.<br>구구단을 떠올려 보세요.":R?"화면에 나온 금액을 소리 내어 읽어요.<br>🎤 버튼을 누르고 읽으면 돼요.":"들려주는 금액을 숫자로 써요.<br>잘 안 들리면 🔊 버튼을 다시 누르세요."}</div>
+    <div>${k==="pos"?"지시를 소리로 들려줘요. 글은 보이지 않아요.<br>아래 물건을 눌러 끌어다가 말한 자리에 놓아요.":k==="odd"?"짧은 문장을 들려줘요. 문장은 보이지 않아요.<br>맞는 말이면 '맞아요', 이상한 말이면 '이상해요'를 눌러요.":k==="who"?"짧은 문장을 들려줘요. 문장은 보이지 않아요.<br>질문을 읽고 둘 중에서 맞는 것을 골라요. '가·를·한테'를 잘 들어 보세요.":k==="srep"?"문장을 들려줘요. 준비되면 마이크를 누르고 들은 문장을 그대로 따라 말해요.<br>다시 듣기를 누르면 또 들을 수 있어요. 놓친 말은 첫 글자를 알려 줘요.":k==="dict"?"문장을 들려줘요. 들은 문장을 그대로 쳐요.<br>띄어쓰기와 맞춤법도 맞혀 보세요. 틀린 칸은 빨갛게 보여요.":k==="tq"?"짧은 문장을 들려줘요. 질문에 맞는 답을 골라요.<br>시간·요일·장소·숫자를 잘 들어 보세요.":k==="verb"?"문장을 보고 빈칸에 들어갈 말을 🎤 버튼을 누르고 말해요.<br>첫소리 힌트 중에서 떠오르는 말 하나를 말하면 돼요.":k==="rep"?"금액을 들려줘요. 숫자는 보이지 않아요.<br>🎤 버튼을 누르고 들은 그대로 따라 말하세요.":k==="dig"?"숫자 몇 개를 차례로 들려줘요.<br>들은 순서대로 숫자를 쓰세요.":k==="cmd"?"지시를 듣고 그대로 그림을 누르세요.<br>잘 안 들리면 🔊 버튼을 다시 누르세요.":k==="seq"?"단어 몇 개를 차례로 들려줘요.<br>다 들은 다음, 들은 순서대로 그림을 누르세요.":k==="sent"?"가격표를 보면서 문장을 들어요.<br>가격표랑 다르게 말한 물건을 누르세요. 다 같으면 '다 맞아요'를 누르세요.":k==="add"?"덧셈 문제의 답을 숫자로 써요.<br>천천히 생각해도 괜찮아요.":k==="mul"?"곱셈 문제의 답을 숫자로 써요.<br>구구단을 떠올려 보세요.":R?"화면에 나온 금액을 소리 내어 읽어요.<br>🎤 버튼을 누르고 읽으면 돼요.":"들려주는 금액을 숫자로 써요.<br>잘 안 들리면 🔊 버튼을 다시 누르세요."}</div>
     ${test?`<div class="sub">먼저 실력 확인 ${TN(k)}문제로 시작 레벨을 정해요.</div>`:""}
     <button class="btn" type="button" id="introGo" style="width:100%">시작</button>
     <button class="link" type="button" id="introHome">처음 화면으로</button></div>`;
@@ -2536,13 +2599,13 @@ function onCorrect(){
   else if(first&&k==="seq")learnSeq(c,c.items);
   else if(first&&k==="dig")learnDig(c,null);
   else if(first&&k==="cmd")learnCmd(c,null);
-  else if(first&&!isMath(k)&&k!=="seq"&&k!=="cmd"&&k!=="verb"&&k!=="tq"&&k!=="who"&&k!=="odd"&&k!=="dict"&&k!=="srep")learn(k,c.t,null);
+  else if(first&&!isMath(k)&&k!=="seq"&&k!=="cmd"&&k!=="verb"&&k!=="tq"&&k!=="who"&&k!=="odd"&&k!=="pos"&&k!=="dict"&&k!=="srep")learn(k,c.t,null);
   const ch=record(scoreOf(c));
   chime();
   if(k==="seq"){seqTok++;seqBusy=false;}
   if(k==="cmd"){cmdTok++;cmdBusy=false;}
   let vx="";if(k==="verb"){const it=VERBQ[c.vi];vx=`${it[1].split(" ").pop()} ${c.hit||it[2]}`;}if(k==="tq")vx=TQ[c.qi][3];if(k==="who")vx=WHO[c.wi][2][c.qn][1];if(k==="odd")vx=ODD[c.oi][1];if(k==="dict"||k==="srep")vx=DICT[c.di][2];if(c.chk)vx=c.diff<0?"다 가격표대로 말했어요":`${c.items[c.diff][0]}: 가격표 ${won(c.tag[c.diff])} → 말한 값 ${won(c.items[c.diff][1])}`;
-  overlay(c.rv?(k==="read"?"잘 따라 읽었어요!":k==="rep"||k==="verb"||k==="srep"?"잘 따라 말했어요!":isMath(k)?"잘했어요!":k==="seq"||k==="cmd"?"잘 따라 했어요!":"잘 따라 썼어요!"):c.tries?"맞았어요!":"맞았어요! 👏",ch>0?`⭐ 레벨 업! ${SKILLS().length>1?TNAME[k]+" ":""}레벨 ${SK(k).level}`:"",
+  overlay(c.rv?(k==="read"?"잘 따라 읽었어요!":k==="rep"||k==="verb"||k==="srep"?"잘 따라 말했어요!":isMath(k)?"잘했어요!":k==="seq"||k==="cmd"||k==="pos"?"잘 따라 했어요!":"잘 따라 썼어요!"):c.tries?"맞았어요!":"맞았어요! 👏",ch>0?`⭐ 레벨 업! ${SKILLS().length>1?TNAME[k]+" ":""}레벨 ${SK(k).level}`:"",
     k==="verb"||k==="tq"||k==="who"||k==="odd"||k==="dict"||k==="srep"||c.chk?vx:(k==="read"||k==="rep")&&c.said?`들린 말: “${c.said}”`:"");
   // 동사 말하기: 기록은 끝났지만 화면은 그대로 두고(맞는 말 전부 열림) '다음 문제'를 눌러야 넘어감
   if(k==="verb"||k==="tq"||k==="who"||k==="odd"||c.chk){state.cur=c;save();setTimeout(()=>{hideOverlay();busy=false;c.fin=true;save();if(state.cur===c){if(k==="verb")renderRead();else{renderTq();if(k==="odd")tqPlay();}}},ch>0?2200:1300);return;}
@@ -2785,6 +2848,65 @@ function renderWho(c){
   O.querySelectorAll("button").forEach(b=>b.onclick=()=>tqPick(+b.dataset.i));
   $("qNext").hidden=!c.fin;
 }
+// 자리 지시: 식탁 그림의 점선 자리에 물건을 끌어다 놓음 (짧게 누르고 자리를 눌러도 됨)
+// 처음 틀리면 정답을 보여 주지 않고 지시를 천천히 다시 들려준 뒤 처음 상태로 되돌림, 두 번째 틀리면 맞는 자리를 초록으로 보여 줌
+let pzAudio=null,pzBusy=false,pzDrawn=false,pzSel=null;
+const pzEl=(t,a,p)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",t);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;};
+function pzScene(){if(pzDrawn)return;pzDrawn=true;const b=$("pzLbox");
+  pzEl("polygon",{points:"70,118 290,118 344,206 16,206",fill:"#d9b27c"},$("pzLback"));
+  pzEl("rect",{x:16,y:206,width:328,height:12,fill:"#b88c52"},$("pzLfront"));
+  pzEl("rect",{x:30,y:218,width:10,height:78,fill:"#b88c52"},$("pzLfront"));pzEl("rect",{x:320,y:218,width:10,height:78,fill:"#b88c52"},$("pzLfront"));
+  pzEl("polygon",{points:"112,134 208,134 198,148 102,148",fill:"#e7c48c",stroke:"#9a7444"},b);
+  pzEl("polygon",{points:"198,148 208,134 208,166 198,180",fill:"#c99a5c",stroke:"#9a7444"},b);
+  pzEl("rect",{x:102,y:148,width:96,height:32,fill:"#ddb06f",stroke:"#9a7444"},b);
+  pzEl("text",{x:150,y:169,"text-anchor":"middle","font-size":13,fill:"#6b4c22","font-weight":700},b).textContent="상자";
+  pzEl("ellipse",{cx:300,cy:142,rx:34,ry:8,fill:"#7c5a33"},$("pzLbasketback"));
+  pzEl("path",{d:"M266 142 L334 142 L324 184 L276 184 Z",fill:"#c58b4e",stroke:"#7c5a33"},$("pzLbasketfront"));
+  for(let i=0;i<4;i++)pzEl("line",{x1:268+i*2,y1:152+i*9,x2:332-i*2,y2:152+i*9,stroke:"#9c6a37","stroke-width":2},$("pzLbasketfront"));
+  pzEl("text",{x:300,y:198,"text-anchor":"middle","font-size":12,fill:"#6b4c22"},$("pzLbasketfront")).textContent="바구니";}
+function pzReset(c){c.tg=c.tg.filter(x=>!x.extra);c.tg.forEach(x=>{x.put=false;x.at=null;x.ok=false;});c.left=c.tg.length;pzSel=c.objs.length===1?c.objs[0]:null;}
+function pzStop(){try{if(pzAudio){pzAudio.pause();pzAudio.src="";}}catch(e){}pzBusy=false;}
+function pzPlay(slow){const c=state.cur;if(!c||c.k!=="pos")return;pzStop();pzBusy=true;renderPos();
+  const a=new Audio(`place/s${c.snd}_${slow?"x":"n"}.ogg`);pzAudio=a;const end=()=>{if(pzAudio===a){pzBusy=false;if(state.cur===c)renderPos();}};a.onended=end;a.onerror=end;a.play().catch(end);}
+function renderPos(){const c=state.cur;if(!c||c.k!=="pos")return;pzScene();
+  const[info,w]=progInfo();$("pzInfo").innerHTML=info;$("pzBar").style.width=w+"%";
+  $("pzSpeak").querySelector("span").textContent=pzBusy?"처음부터":c.rp>=1||c.tries?"천천히 다시":"다시 듣기";
+  document.querySelectorAll(".pzspot").forEach(n=>n.remove());
+  const sp=PZLV[c.plv].sp||Object.keys(PZSPOT),good=c.fin?c.tg.filter(x=>!x.extra).map(x=>PZQ[x.k].ok[0]):[];
+  for(const id of sp){const p=PZSPOT[id],g=pzEl("g",{class:"pzspot","data-id":id,tabindex:0,role:"button","aria-label":id},$(p.L));
+    pzEl("rect",{x:p.x-p.s/2-3,y:p.y-p.s-3,width:p.s+6,height:p.s+6,rx:7},g);
+    const put=c.tg.find(x=>x.at===id),gt=c.fin&&good.includes(id)?c.tg.find(x=>!x.extra&&PZQ[x.k].ok[0]===id):null,sh=put?put.o:gt?gt.o:null;
+    if(sh){const f=PZOBJ.find(x=>x[0]===sh)[1];pzEl("image",{href:`cards/${f}.webp`,x:p.x-p.s/2,y:p.y-p.s,width:p.s,height:p.s,preserveAspectRatio:"xMidYMid slice"},g);}
+    if(put)g.classList.add(put.ok?"good":"wrong");else if(gt)g.classList.add("good");
+    g.onclick=()=>pzPick(id);g.onkeydown=e=>{if(e.key==="Enter"||e.key===" "){e.preventDefault();pzPick(id);}};}
+  $("pzTray").innerHTML=c.objs.map(o=>`<button type="button" class="pzobj${c.tg.some(t=>t.o===o&&t.put)?" gone":""}" data-w="${o}" aria-pressed="${pzSel===o}"><img src="cards/${PZOBJ.find(x=>x[0]===o)[1]}.webp" alt="" draggable="false">${o}</button>`).join("");
+  $("pzTray").querySelectorAll(".pzobj").forEach(b=>{b.onclick=()=>{if(c.fin||busy||pzDrag.moved)return;pzSel=b.dataset.w;renderPos();};b.onpointerdown=e=>pzDragStart(e,b);});
+  $("pzMsg").textContent=c.fin?"초록 자리예요":c.msg||(pzBusy?"잘 들어 보세요":"말한 자리에 놓아요");
+  $("pzNext").hidden=!c.fin;}
+const pzDrag={on:false,moved:false,ghost:null,w:null,x0:0,y0:0,over:null};
+function pzDragStart(e,b){const c=state.cur;if(!c||c.fin||busy)return;const d=pzDrag;d.on=true;d.moved=false;d.w=b.dataset.w;d.x0=e.clientX;d.y0=e.clientY;
+  try{b.setPointerCapture(e.pointerId);}catch(_){}
+  b.onpointermove=ev=>{if(!d.on)return;if(!d.moved&&Math.hypot(ev.clientX-d.x0,ev.clientY-d.y0)>8){d.moved=true;pzSel=d.w;
+      const g=document.createElement("img");g.src=b.querySelector("img").src;g.className="pzghost";document.body.appendChild(g);d.ghost=g;b.classList.add("lift");}
+    if(d.moved){d.ghost.style.left=ev.clientX+"px";d.ghost.style.top=ev.clientY+"px";const el=document.elementFromPoint(ev.clientX,ev.clientY),s=el&&el.closest?el.closest(".pzspot"):null;
+      if(s!==d.over){if(d.over)d.over.classList.remove("sel");if(s)s.classList.add("sel");d.over=s;}}};
+  b.onpointerup=b.onpointercancel=ev=>{if(!d.on)return;d.on=false;b.onpointermove=null;
+    if(d.moved){if(d.ghost)d.ghost.remove();d.ghost=null;b.classList.remove("lift");if(d.over)d.over.classList.remove("sel");const s=d.over;d.over=null;
+      if(s&&ev.type==="pointerup")pzPick(s.dataset.id);else renderPos();setTimeout(()=>d.moved=false,0);}};}
+function pzPick(id){const c=state.cur;if(!c||c.k!=="pos"||c.fin||busy)return;
+  if(!pzSel){c.msg="먼저 아래 물건을 눌러요";renderPos();return;}
+  if(c.tg.some(x=>x.at===id))return;
+  const w=pzSel,t=c.tg.find(x=>x.o===w&&!x.put),right=!!t&&PZQ[t.k].ok.includes(id);att(`${w}→${id}`);
+  if(t){t.put=true;t.at=id;t.ok=right;}else c.tg.push({o:w,put:true,at:id,ok:false,extra:true});
+  pzSel=null;c.msg="";
+  if(right&&--c.left>0){c.msg="좋아요! 하나 더 남았어요";save();renderPos();return;}
+  if(right){pzStop();renderPos();onCorrect();return;}
+  if(!c.tries){c.tries=1;c.msg="다시 들어 봐요";save();renderPos();busy=true;
+    setTimeout(()=>{busy=false;if(state.cur!==c)return;pzReset(c);c.msg="";save();pzPlay(true);},1300);return;}
+  c.tries=2;pzStop();record(0);state.cur=c;c.fin=true;c.msg="";save();renderPos();setTimeout(()=>{if(state.cur===c)pzPlay(false);},400);}
+$("pzSpeak").onclick=()=>{const c=state.cur;if(!c||c.k!=="pos")return;c.rp=(c.rp||0)+1;save();pzPlay(c.rp>=2||c.tries>0);};
+$("pzNext").onclick=()=>{const c=state.cur;if(!c||c.k!=="pos"||!c.fin)return;pzStop();advance("pos");};
+$("pzBack").onclick=()=>{pzStop();show("home");};
 // 이상한 말 찾기 (시간·숫자 듣기 화면을 같이 씀): 맞아요 / 이상해요 중 하나만 고름 (둘 중 하나라 다시 고르게 하지 않음)
 // 고르면 맞든 틀리든 맞는 문장을 글로 보여 주고 소리로 한 번 들려줌. 이상한 말이었으면 틀린 말에 줄을 긋고 맞는 말을 초록으로
 function renderOdd(c){
