@@ -37,6 +37,8 @@ jobs:
         env:
           TEMPOS: "n:.70,x:.55"
         run: python scripts/who/tts.py scripts/place/place.json who_out "${{ inputs.ids }}" "${{ inputs.qids }}"
+      - name: 빠른 소리 속도 맞추기
+        run: python scripts/rate_fix.py who_out scripts/place/place.json n,x "${{ inputs.ids }}"
       - name: place-drafts 가지에 올리기
         run: |
           cp scripts/place/place.json who_out/
