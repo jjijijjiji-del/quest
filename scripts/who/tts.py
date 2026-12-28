@@ -42,7 +42,7 @@ def rush():
     W = [(w, e - s) for w, s, e in getattr(hear, "words", [])[:-1] if len(norm(w)) >= 2]
     if len(W) < 2: return 0.0
     r = [len(norm(w)) / max(d, .05) for w, d in W]; m = sorted(r)[len(r) // 2]
-    return max(r) / m
+    return float(max(r) / m)
 def maxgap(w):
     fr = int(sr * .01); n = len(w) // fr
     r = np.array([np.sqrt(np.mean(w[i*fr:(i+1)*fr] ** 2)) for i in range(n)])
@@ -62,7 +62,7 @@ def make(text, name, tags):
         a, b = norm(text), norm(heard)
         sim = difflib.SequenceMatcher(None, b, a).ratio(); ex = extra(a, b); gp = maxgap(w)
         ru = rush() if RUSH else 0.0
-        good = sim >= 0.9 and ex == 0 and gp <= GAP and (not RUSH or ru <= RUSH)
+        ru = float(ru); good = bool(sim >= 0.9 and ex == 0 and gp <= GAP and (not RUSH or ru <= RUSH))
         score = sim - 0.1 * ex - max(0, gp - GAP) - (0.2 * max(0, ru - RUSH) if RUSH else 0)
         if best is None or score > best[3]: best = (w, heard, good, score, steps, gp, ex, ru)
         if good: break
@@ -73,7 +73,7 @@ def make(text, name, tags):
     for tag, f in tags:
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", "/tmp/who.wav", "-af", f"atempo={f / SP * fix:.4f}",
                         "-ac", "1", "-ar", "24000", "-c:a", "libopus", "-b:a", "32k", f"{out}/{name}_{tag}.ogg"], check=True)
-    return {"heard": heard, "ok": good, "sim": round(sim, 2), "steps": steps, "rate": round(rate, 2), "slowed": round(fix, 2), "gap": round(gp, 2), "extra": ex, "rush": round(ru, 2)}
+    return {"heard": heard, "ok": good, "sim": round(float(sim), 2), "steps": steps, "rate": round(rate, 2), "slowed": round(fix, 2), "gap": round(gp, 2), "extra": ex, "rush": round(ru, 2)}
 only = set(int(x) for x in sys.argv[3].split(",")) if len(sys.argv) > 3 and sys.argv[3].strip() else None
 qonly = set(int(x) for x in sys.argv[4].split(",")) if len(sys.argv) > 4 and sys.argv[4].strip() else set()   # 다시 만들 질문 번호
 oldp = f"{out}/report.json"
@@ -84,7 +84,7 @@ for it in D["items"]:
     if only is not None and it["id"] not in only and k in old["items"]:
         rep["items"][k] = old["items"][k]; continue
     rep["items"][k] = r = make(it["text"], f"s{it['id']}", TEMPOS)
-    print(it["id"], r["ok"], r["rate"], r["heard"], flush=True)
+    print(it["id"], r["ok"], r["rate"], r.get("rush"), r["heard"], flush=True)
 oldq = json.load(open(f"{out}/who.json", encoding="utf-8"))["questions"] if only is not None and os.path.exists(f"{out}/who.json") else []
 # 질문은 앱에서 글로만 보여 줘서 소리를 만들지 않음
 for i, q in enumerate([] if os.environ.get("NOQ", "1") == "1" else D["questions"]):
