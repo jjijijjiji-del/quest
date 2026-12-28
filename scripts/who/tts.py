@@ -55,7 +55,20 @@ def extra(a, b):   # 받아 적은 글에 원래 문장보다 더 들어간 글�
     return sum((j2 - j1) - (i2 - i1) for op, i1, i2, j1, j2 in difflib.SequenceMatcher(None, a, b).get_opcodes() if op in ("insert", "replace") and (j2 - j1) > (i2 - i1))
 # 검토에서 걸린 소리 문제: ① 말 사이 쉼이 너무 긴 것 (0.62배에서 0.8초 넘는 쉼 = 0.7배에서 0.7초) ② 같은 말 반복 → 통과할 때까지 설정을 바꿔 다시 만듦
 GAP = 0.7
+# 문장 두 개를 쉼표로 이은 것(자리 지시 5단계 등)은 환경 변수 SPLIT=1이면 쉼표에서 나눠 따로 만들고 0.6초 쉼을 넣어 이음
+#  — 한 번에 만들면 긴 문장에서 어절 하나를 몰아서 말하고, 가운데 쉼도 짧아서
+SPLIT = os.environ.get("SPLIT", "") == "1"
 def make(text, name, tags):
+    if SPLIT and ", " in text:
+        parts = [choose(t) for t in text.split(", ")]
+        gapw = np.zeros(int(sr * .6), dtype=np.float32)
+        w = np.concatenate([x for p in parts for x in (p[0], gapw)][:-1])
+        heard = hear(w); ru = max(p[7] for p in parts); good = all(p[2] for p in parts)
+        best = (w, heard, good, min(p[3] for p in parts), "+".join(str(p[4]) for p in parts), max(p[5] for p in parts), sum(p[6] for p in parts), ru)
+    else:
+        best = choose(text)
+    return write(best, text, name, tags)
+def choose(text):
     best = None
     for steps in ((10, 12, 8, 14, 16, 6, 20, 24, 5) if RUSH else (10, 12, 8, 14, 16, 6)):
         w = synth(text, steps); heard = hear(w)
@@ -66,6 +79,8 @@ def make(text, name, tags):
         score = sim - 0.1 * ex - max(0, gp - GAP) - (0.2 * max(0, ru - RUSH) if RUSH else 0)
         if best is None or score > best[3]: best = (w, heard, good, score, steps, gp, ex, ru)
         if good: break
+    return best
+def write(best, text, name, tags):
     w, heard, good, sim, steps, gp, ex, ru = best
     rate = len(norm(text)) / max(voiced(w), .2)
     fix = RATE / rate if rate > FAST else 1.0
