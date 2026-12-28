@@ -1,0 +1,22 @@
+name: 문장 속 빠른 부분 찾기
+# 소리 가지(예: place-drafts)의 폴더를 받아 scripts/word_rate.py로 어절마다 빠르기를 잼 → 실행 기록과 결과 파일(artifact)
+on:
+  workflow_dispatch:
+    inputs:
+      branch: {description: "소리가 있는 가지", default: "place-drafts"}
+      folder: {description: "가지 안 폴더", default: "place"}
+      json: {description: "문장 json 파일 이름(폴더 안)", default: "place.json"}
+      ids: {description: "볼 번호(쉼표). 비우면 전부", default: ""}
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.11"}
+      - run: pip install -q faster-whisper && sudo apt-get install -y -qq ffmpeg >/dev/null
+      - run: git fetch -q origin ${{ inputs.branch }} && mkdir -p /tmp/a && git archive origin/${{ inputs.branch }} ${{ inputs.folder }} | tar -x -C /tmp/a
+      - run: python scripts/word_rate.py /tmp/a/${{ inputs.folder }} /tmp/a/${{ inputs.folder }}/${{ inputs.json }} n word_rate.json "${{ inputs.ids }}"
+      - uses: actions/upload-artifact@v4
+        with: {name: word_rate, path: word_rate.json}
