@@ -36,6 +36,7 @@ jobs:
       - name: 소리 만들기
         env:
           TEMPOS: "n:.70,x:.55"
+          RUSH: "1.6"
         run: python scripts/who/tts.py scripts/place/place.json who_out "${{ inputs.ids }}" "${{ inputs.qids }}"
       - name: 빠른 소리 속도 맞추기
         run: python scripts/rate_fix.py who_out scripts/place/place.json n,x "${{ inputs.ids }}"

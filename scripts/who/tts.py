@@ -32,8 +32,17 @@ def voiced(w):
     return (v[-1] - v[0]) * .01 if len(v) > 1 else len(w) / sr
 def hear(w):
     n = int(len(w) * 16000 / sr); x = np.interp(np.linspace(0, len(w) - 1, n), np.arange(len(w)), w).astype(np.float32)
-    segs, _ = asr.transcribe(x, language="ko", beam_size=3, vad_filter=False, condition_on_previous_text=False)
+    segs, _ = asr.transcribe(x, language="ko", beam_size=3, vad_filter=False, condition_on_previous_text=False, word_timestamps=RUSH > 0)
+    segs = list(segs); hear.words = [(w.word.strip(), w.start, w.end) for s in segs for w in (s.words or [])]
     return " ".join(s.text for s in segs).strip()
+# ③ 문장 안에서 한 어절만 몰아서 빨리 말하는 것 (예: "상자 뒤에"의 '뒤에'): 환경 변수 RUSH(예: 1.6)를 주면
+#    두 글자 넘는 어절의 초당 글자 수가 그 문장 가운데값의 RUSH배를 넘지 않을 때까지 다시 만듦 (끝 어절은 시간 재기가 부정확해서 뺌)
+RUSH = float(os.environ.get("RUSH", "0"))
+def rush():
+    W = [(w, e - s) for w, s, e in getattr(hear, "words", [])[:-1] if len(norm(w)) >= 2]
+    if len(W) < 2: return 0.0
+    r = [len(norm(w)) / max(d, .05) for w, d in W]; m = sorted(r)[len(r) // 2]
+    return max(r) / m
 def maxgap(w):
     fr = int(sr * .01); n = len(w) // fr
     r = np.array([np.sqrt(np.mean(w[i*fr:(i+1)*fr] ** 2)) for i in range(n)])
@@ -48,22 +57,23 @@ def extra(a, b):   # 받아 적은 글에 원래 문장보다 더 들어간 글�
 GAP = 0.7
 def make(text, name, tags):
     best = None
-    for steps in (10, 12, 8, 14, 16, 6):
+    for steps in ((10, 12, 8, 14, 16, 6, 20, 24, 5) if RUSH else (10, 12, 8, 14, 16, 6)):
         w = synth(text, steps); heard = hear(w)
         a, b = norm(text), norm(heard)
         sim = difflib.SequenceMatcher(None, b, a).ratio(); ex = extra(a, b); gp = maxgap(w)
-        good = sim >= 0.9 and ex == 0 and gp <= GAP
-        score = sim - 0.1 * ex - max(0, gp - GAP)
-        if best is None or score > best[3]: best = (w, heard, good, score, steps, gp, ex)
+        ru = rush() if RUSH else 0.0
+        good = sim >= 0.9 and ex == 0 and gp <= GAP and (not RUSH or ru <= RUSH)
+        score = sim - 0.1 * ex - max(0, gp - GAP) - (0.2 * max(0, ru - RUSH) if RUSH else 0)
+        if best is None or score > best[3]: best = (w, heard, good, score, steps, gp, ex, ru)
         if good: break
-    w, heard, good, sim, steps, gp, ex = best
+    w, heard, good, sim, steps, gp, ex, ru = best
     rate = len(norm(text)) / max(voiced(w), .2)
     fix = RATE / rate if rate > FAST else 1.0
     sf.write("/tmp/who.wav", w, sr)
     for tag, f in tags:
         subprocess.run(["ffmpeg", "-loglevel", "error", "-y", "-i", "/tmp/who.wav", "-af", f"atempo={f / SP * fix:.4f}",
                         "-ac", "1", "-ar", "24000", "-c:a", "libopus", "-b:a", "32k", f"{out}/{name}_{tag}.ogg"], check=True)
-    return {"heard": heard, "ok": good, "sim": round(sim, 2), "steps": steps, "rate": round(rate, 2), "slowed": round(fix, 2), "gap": round(gp, 2), "extra": ex}
+    return {"heard": heard, "ok": good, "sim": round(sim, 2), "steps": steps, "rate": round(rate, 2), "slowed": round(fix, 2), "gap": round(gp, 2), "extra": ex, "rush": round(ru, 2)}
 only = set(int(x) for x in sys.argv[3].split(",")) if len(sys.argv) > 3 and sys.argv[3].strip() else None
 qonly = set(int(x) for x in sys.argv[4].split(",")) if len(sys.argv) > 4 and sys.argv[4].strip() else set()   # 다시 만들 질문 번호
 oldp = f"{out}/report.json"
